@@ -1,0 +1,179 @@
+
+-- 自定义存档支持
+-- 启用方式：
+-- 在 Mod 的 RA3LuaBridge.json 中设置：
+--     "enableCustomSaveGameSupport": true
+--
+-- 启用后，游戏在保存存档时会尝试调用名为 OnSaveGame 的函数。
+-- 该函数需要由脚本自行定义。
+-- 游戏逻辑 Lua 环境和地图 Lua 环境都支持定义 OnSaveGame。
+--
+-- 【存档函数】
+-- function OnSaveGame(data)
+  -- 参数说明：
+	  --   data: 一个用于保存数据的数组（table）。
+  --
+  -- 注意事项：
+  -- 1. 必须使用 tinsert(data, value) 依次向数组中插入数据（顺序数组）。
+  --    或者，也可直接使用数字索引手动设置（从 1 开始）。
+	  --    如果手动设置索引，建议同时设置 data.n 表示数组长度（tinsert 会自动设置 data.n）。
+  --        data[1] = x
+  --        data[2] = y
+  --        data.n = 2
+  -- 2. 请勿直接用赋值方式替换整个 data 表，例如：
+  --        data = {...} 
+  --    因为这只会改变传入 OnSaveGame 局部变量，不会影响真正的 data。
+  --
+  -- 支持的类型：
+  --   • nil
+	  --   • boolean（布尔值）
+	  --   • number（数字）32位整数可以被精确保存；超过二进制32位的整数以及浮点数可能会有精度损失
+	  --   • string（字符串）
+  --   • 仅包含上述类型元素的数组（可嵌套）
+
+
+  -- 限制与注意事项：
+  -- • 不支持直接存储函数、自定义类型（例如 ObjectFilter 过滤器）。
+  --   尝试保存这些类型将导致存档失败。
+	  -- • table 中的非数字索引（如 data["abc"] 或 data.X）会被忽略。
+  -- • 单位 table 隐含的 ObjectId 也不会被保存。
+  -- 由于无法直接保存函数、自定义类型等，地图作者应在设计数据结构时考虑这一点。
+  --
+  -- 对于无法直接保存的数据，可考虑转换为字符串、数字等基本类型后再保存。
+  -- 例如，将代码以字符串形式保存；从存档数据中恢复字符串后再用 dostring() 执行。
+	  -- 但请注意：dostring 的性能不如普通的函数，大量使用可能造成卡顿。
+  --
+  -- 此外，也可以考虑直接重新执行一些开局执行过的 Lua 代码来重新初始化数据，
+  -- 而不是将这些数据存储在存档中。
+  -- 例如，不依靠存档数据，而是直接重新执行 CreateObjectFilter(...) 来在加载存档之后重新创建过滤器。
+  --
+  -- 建议根据具体情况合理取舍，避免存储不必要或无法恢复的数据。
+
+--   return true  -- 返回 true/1 表示保存成功
+               -- 返回 false/nil 表示保存失败，存档将被阻止
+-- end
+
+-- 【读取存档数据】
+-- 游戏在加载存档时，会将之前保存的数据赋值给全局变量：
+--     SavedGameDataTable
+-- 该表结构与保存时完全一致，可直接访问以恢复数据。
+	-- 游戏逻辑 Lua 和地图 Lua 各自拥有独立的 SavedGameDataTable，
+-- 它们互不影响。
+
+-- for i = 1, getn(SavedGameDataTable) do
+--   local v = SavedGameDataTable[i]
+--   -- 恢复数据逻辑 ...
+-- end
+
+-- -- 建议在使用完毕后清空表以释放内存：
+-- SavedGameDataTable = nil
+
+
+-- 本地化 / 翻译文本
+-- 【功能说明】
+-- 函数 TextTranslate 可根据当前语言环境从 map.str 文件或游戏语言包中
+-- 获取指定名称（如 "NAME:AlliedMCV"）对应的本地化文本。
+-- 如果找不到对应翻译，将返回原始字符串本身。
+-- 【重要注意事项】
+-- 不要将本地化文本参与游戏逻辑判断！
+-- 因为不同玩家的翻译内容可能不同，使用这些字符串参与具体游戏逻辑，会导致联机不同步。
+	-- 仅在传递给用户界面（UI）时使用是安全的。
+-- 【使用场景】
+-- 该功能仅用于用户界面层面的文本显示：
+	--   1. 公屏文本（例如 exAddTextToPublicBoard）
+	--   2. 左下角消息区（例如 exMessageAppendToMessageArea）
+	--   3. 正上方提示框（例如 exInfoBoxTopCenterShowForPlayer）
+--   4. 自定义界面（按钮、对话框、计分板等）
+--      例如 exCenterTopBtnShowForPlayer、exShowLongTextDialogForPlayer、exScoreBoardSetTextForPlayer 等
+--
+-- 【示例代码 - 基本用法】
+-- local text = TextTranslate("NAME:AlliedMCV") -- text 可能为 "基地车" 或 "MCV"
+-- local text2 = TextTranslate("UPGRADENAME:Upgrade_CelestialAuxiliaryAimingSystem")
+-- if text2 == "UPGRADENAME:Upgrade_CelestialAuxiliaryAimingSystem" then
+--   text2 = "英文版日冕的翻译较为落后，许多升级名称暂时还没有翻译"
+-- end
+
+--- 翻译文本
+--- @param name string 文本名称
+--- @return string 翻译后的文本, 如果翻译失败则返回原始文本
+function TextTranslate(name) end
+
+--
+-- 【示例代码 - 格式化文本】
+-- 假设 map.str 中包含以下条目：
+-- SCRIPT:MISSION_1
+--   "Enemy %s has been attacked by %s and has %d HP left!"
+-- END
+-- SCRIPT:MISSION_1?chinese
+	--   "敌方%s被%s攻击，还剩%d点生命值！"
+-- END
+-- DisplayNames = {
+--   ["Player_1"] = "$p1Name",
+--   ["Player_2"] = "$p2Name",
+--   ["Player_3"] = "$p3Name",
+--   ["Player_4"] = "$p4Name",
+--   ["Player_5"] = "$p5Name",
+--   ["Player_6"] = "$p6Name",
+-- }
+-- local attackerPlayer = ObjectPlayerScriptName(attacker)
+-- local enemyHP = ObjectGetCurrentHealth(enemy)
+-- exAddTextToPublicBoard(
+--   format(
+--     TextTranslate("SCRIPT:MISSION_1"),
+--     TextTranslate("NAME:SOVIETBOMBERAIRCRAFT"),
+--     DisplayNames[attackerPlayer] or "???",
+--     enemyHP
+--   ),
+--   10
+-- )
+-- 公屏文本有可能会显示：
+--   英文环境："Enemy Kirov Airship has been attacked by 爱丽丝玛格特洛依德 and has 1500 HP left!"
+	--   中文环境："敌方基洛夫空艇被爱丽丝玛格特洛依德攻击，还剩1500点生命值！"
+-- 具体内容取决于玩家使用的语言
+-- 【格式化说明】
+-- • format 函数的格式化占位符：
+--   %s - 字符串
+--   %d - 整数
+--   %f - 浮点数
+--   详细语法参考：
+--   https://www.lua.org/manual/4.0/manual.html#format
+-- • 玩家名称占位符：
+--   $p1Name, $p2Name, ... 等由 EnhancerCorona 提供，
+--   会在公屏文字中自动替换为对应玩家名称。
+--   更多说明参见：
+--   https://www.yuque.com/muzeqaq/ra3mapwiki/eksx1whrfix7tlno#r3X8J
+
+
+-- 获取下一个单位 ID
+-- 【功能说明】
+-- GetNextObjectId() 返回当前游戏中“即将被创建”的单位 ID。
+-- 单位 ID 通常是全局递增的，因此可以据此推测下一个新单位的 ID。
+	-- （虽然游戏引擎理论上允许非自增的 ID，但目前暂未发现实际例外）
+--
+-- 【示例代码 - 基本用法】
+-- local nextId = GetNextObjectId()
+-- -- 此时该 ID 对应的单位尚未创建，因此 GetObjectById(nextId) 会返回 nil
+-- if GetObjectById(nextId) == nil then
+--   -- ...
+-- end
+-- --
+-- -- 【示例代码 - 获取最后创建的单位】
+-- -- 由于 ID 通常是自增的，可以通过 “下一个 ID - 1” 获取最后创建的单位
+-- local lastCreatedObjectId = GetNextObjectId() - 1
+-- local lastCreatedObject = GetObjectById(lastCreatedObjectId)
+-- if lastCreatedObject ~= nil and ObjectIsAlive(lastCreatedObject) then
+--   -- 可在此对最近创建的单位进行处理
+-- end
+-- -- 倒查最后十个创建的单位
+-- for i = 0, 9, 1 do
+--   local objId = lastCreatedObjectId - i
+--   local obj = GetObjectById(objId)
+--   if obj ~= nil and ObjectIsAlive(obj) then
+--     -- 处理最近创建的单位
+--   end
+-- end
+-- 
+
+--- 获取下一个单位 ID
+--- @return number 下一个单位 ID
+function GetNextObjectId() end

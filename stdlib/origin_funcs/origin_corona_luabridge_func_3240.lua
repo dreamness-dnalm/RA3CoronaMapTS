@@ -1,0 +1,103 @@
+-- TODO: package
+--- 获取玩家队伍调试信息
+--- @return table 玩家队伍调试信息
+function GetPlayersSquadDebugData() end
+
+-- [[46]]
+-- 地编队伍调试信息（针对日冕 AI 在自定义地图的闪退问题）
+-- 【功能说明】
+-- GetPlayersSquadDebugData 函数返回当前地图中所有玩家（Player）的 Squad（队伍实例）占用情况。
+-- 数据来源于游戏引擎内部结构：
+--   • 每个 Player 拥有固定数量的 Squad（共 85 个，实际可用数量为 70 左右）
+--   • 创建 Team 时，引擎会从该数组里找一个空闲 Squad 分配给 Team
+--   • 如果所有 Squad 被占满，继续创建 Team 将导致游戏崩溃
+-- 用途：
+--   ✔ 查看每个玩家当前占用了多少 Squad
+--   ✔ 分析 AI 或地图脚本创建 Team 的行为，协助日冕制作组修复自定义地图闪退问题
+--   ✔ 调试 Squad 与 Team 的关系
+--   ✔ 输出调试信息到日志文件或 UI（消息区、公屏文本、自定义文本等）
+-- 【重要注意事项】
+--   - 不要依赖此函数返回的数据控制游戏逻辑
+--     例如：不要直接在代码里根据 Squad 数量决定是否创建 Team
+--   - 数据仅用于调试和观察，不能保证实时或跨版本一致
+--
+-- 【返回值数据结构】
+-- 返回值是一个数组，每个元素表示一个玩家：
+--   debugData[1], debugData[2], ... 表示玩家 1、玩家 2 ...
+-- 每个玩家有可能是 table 或者 nil，假如是 table，则包含字段：
+--   PlayerId              → 玩家 ID（整数）
+--   PlayerName            → 玩家名称（字符串）
+--   SkirmishAIInstanceId  → AI ID 哈希值（整数）
+--   SkirmishAITypeName    → AI 类型名称（字符串）
+--   SkirmishAIUIName      → AI UI 名称（字符串）
+--   Squads                → 玩家 Squad 数组，长度固定
+-- 每个 Squad 包含字段：
+--   TeamId        → 该 Squad 分配的 Team ID（整数），若 Squad 空闲则为 nil
+--   TeamName      → Team 名称（字符串），若 Squad 空闲则为 nil
+--   ObjectIdList  → Squad 内单位 ID 数组
+--     ObjectIdList[1], [2], ... → 单位 ObjectId
+--     ObjectIdList.n            → 单位数量（也可使用 getn(ObjectIdList) 获取）
+--
+-- 【示例代码】
+-- 打印每个玩家的 Squad 使用情况
+-- local debugData = GetPlayersSquadDebugData()
+-- -- 该示例中使用 exCreateCustomText 输出调试信息到屏幕上
+-- -- exCreateCustomText 的自动换行长度取决于第一行的畅度
+-- -- 更多信息请参考 EnhancerCorona 文档
+-- local text = strrep('-', 96) .. "\n"
+-- for i = 1, getn(debugData), 1 do
+--   local player = debugData[i]
+--   if player == nil then
+--     -- 玩家不存在
+--     text = text .. format("Player %d: [不存在]\n", i)
+--   else
+--     -- 打印玩家基本信息
+--     local aiText = "并非 AI"
+--     if player.SkirmishAIInstanceId ~= 0 then
+--       aiText = format("AI %X %s %s",
+--         player.SkirmishAIInstanceId,
+--         player.SkirmishAITypeName,
+--         TextTranslate(player.SkirmishAIUIName)
+--       )
+--     end
+--     text = text .. format("Player %d: %s %s\n",
+--       player.PlayerId,
+--       player.PlayerName,
+--       aiText
+--     )
+--   end
+--   -- 遍历玩家的每个 Squad
+--   for slotIndex = 1, getn(player.Squads), 1 do
+--     local squad = player.Squads[slotIndex]
+--     -- Squad 空闲
+--     if squad.TeamId == nil then
+--       -- text = text .. format("  Squad %d: [空闲]\n", slotIndex)
+--     else
+--       -- Squad 已分配给 Team
+--       text = text .. format(
+--         "  Squad %d: Team %d (%s) — Units: %d\n",
+--         slotIndex,
+--         squad.TeamId,
+--         squad.TeamName,
+--         getn(squad.ObjectIdList)
+--       )
+--     end
+--     -- 遍历 Squad 内所有单位
+--     for i = 1, getn(squad.ObjectIdList), 1 do
+--       local objectId = squad.ObjectIdList[i]
+--       -- 可根据 objectId 进一步获取对象信息
+--       -- local obj = GetObjectById(objectId)
+--     end
+--   end
+-- end
+-- -- 输出调试信息
+-- exCreateCustomText({
+--     Index = 1,
+--     Content = text,
+--     X = 50,
+--     Y = 50,
+--     Color = HexToUInt32("FFFFFF"),
+--     Size = 15,
+--     AlignX = "left",
+--     AlignY = "top",
+--   })

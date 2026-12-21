@@ -1,0 +1,873 @@
+AbilityModule.unit_use_ability unknown string|SystemUnitTable AbilityEnum
+AbilityModule.unit_use_ability_at_waypoint unknown string|SystemUnitTable AbilityEnum string
+AbilityModule.unit_use_ability_on_unit unknown string AbilityEnum string
+AllegianceModule.get_player_relation AllegianceEnum|nil PlayerEnum PlayerEnum
+AllegianceModule.set_allegiance_both_way unknown PlayerEnum PlayerEnum AllegianceEnum
+AllegianceModule.set_allegiance_single_way unknown PlayerEnum PlayerEnum AllegianceEnum
+ArchiveModule.__load_data unknown
+ArchiveModule.allow_save unknown boolean
+ArchiveModule.disable_save_feature unknown
+ArchiveModule.fetch_and_clean_saved_data any
+ArchiveModule.get_last_load_data_frame_number number|nil
+ArchiveModule.set_auto_load_lua_files unknown string|string[]
+ArchiveModule.set_save_data_callback unknown function|nil
+ArchiveModule.set_save_data_function unknown function|nil
+AreaModule.is_unit_in_area number|nil SystemUnitTable|string string
+AttributeModifierModule.add_modifier unknown SystemUnitTable AttributeModifierEnum|AttributeModifierEnum[] number|nil
+AttributeModifierModule.remove_modifier unknown SystemUnitTable AttributeModifierEnum|AttributeModifierEnum[]
+AudioModule.enable_eva unknown boolean
+AudioModule.enable_sound unknown SoundEnum|nil boolean
+AudioModule.play_eva_sound unknown EvaSoundEnum boolean string|nil? number|nil?
+AudioModule.play_music unknown MusicEnum
+AudioModule.play_sound unknown SoundEnum SystemUnitTable|string|nil? string|nil? string|nil?
+AudioModule.resume_dynamic_music unknown
+AudioModule.set_sound_volume unknown SoundEnum|nil number|nil
+AudioModule.stop_music unknown
+BuildModule.allow_build_a_unit unknown PlayerEnum ThingEnum boolean
+BuildModule.allow_build_building unknown PlayerEnum boolean
+BuildModule.allow_build_unit unknown PlayerEnum boolean
+CameraModule.enable_camera_bloom_effect unknown boolean
+CameraModule.enable_camera_interpolate unknown boolean
+CameraModule.enable_camera_letter_mode unknown boolean boolean?
+CameraModule.is_camera_moving_finished number|nil
+CameraModule.reset_camera unknown string number number number
+CameraModule.rotate_by_euler unknown PlayerEnum|nil number number number
+CameraModule.set_camera_pos unknown PlayerEnum|nil number number number
+CameraModule.set_camera_pos_by_vec unknown PlayerEnum|nil number[]
+CameraModule.set_camera_rotation unknown PlayerEnum|nil number|nil number|nil? number|nil?
+CameraModule.set_player_follow unknown PlayerEnum number number number number number number
+CameraModule.translate_relative unknown PlayerEnum|nil number number number
+ChatLuaHelper.setup unknown
+ChatMsgModule.print_on_chat unknown string
+ChatMsgModule.register_chat_listener unknown function
+ColorUtil.__to_color_name string|nil number number number
+ColorUtil.get_color_from_hex Color|nil string
+ColorUtil.get_color_from_rgb Color number number number
+ColorUtil.is_color_equal boolean Color Color
+ConfigModule.boolean boolean|nil string boolean|nil?
+ConfigModule.eval any string any?
+ConfigModule.get any string any?
+ConfigModule.number number|nil string number|nil?
+ConfigModule.set_enabled unknown boolean
+ConfigModule.string string|nil string string|nil?
+CopyGlobalRegisteredObjectSet table string
+CopyPlayerRegisteredObjectSet table table|string string
+CounterModule.enable_visible_counter_or_timer unknown boolean
+CounterModule.get_counter_value number string
+CounterModule.hide_counter unknown string
+CounterModule.hide_timer unknown string
+CounterModule.set_counter_value unknown string number
+CounterModule.show_counter unknown string string
+CounterModule.show_timer unknown string string
+CreateObjectFilter SystemFilter table
+CustomButtonModule.create number|nil number string string number number number|nil string string PlayerEnum|nil?
+CustomButtonModule.get_auto_button_id number
+CustomButtonModule.register_click_event unknown function|nil
+CustomButtonModule.remove unknown number
+CustomButtonModule.set_enable unknown number boolean PlayerEnum|nil?
+CustomButtonModule.set_enable_highlight unknown number boolean PlayerEnum|nil?
+CustomButtonModule.set_health_bar_value unknown number number PlayerEnum|nil?
+CustomButtonModule.set_health_bar_visibility unknown number boolean PlayerEnum|nil?
+CustomButtonModule.set_selected unknown number boolean PlayerEnum|nil?
+CustomButtonModule.set_timer_overlay_value unknown number number PlayerEnum|nil?
+CustomButtonModule.set_timer_overlay_visibility unknown number boolean PlayerEnum|nil?
+CustomButtonModule.set_visibility unknown number boolean PlayerEnum|nil?
+CustomImageModule.create number|nil,string|nil number string|number number number number|nil string string number number PlayerEnum|nil?
+CustomImageModule.get_auto_image_id number
+CustomImageModule.remove unknown number
+CustomImageModule.set_enable unknown number boolean PlayerEnum|nil?
+CustomImageModule.set_visibility unknown number boolean PlayerEnum|nil?
+CustomTextModule.create_text number|nil number|nil string number number Color number string string PlayerEnum|nil?
+CustomTextModule.get_auto_text_id number
+CustomTextModule.update_pos unknown number number number string string PlayerEnum|nil?
+CustomTextModule.update_text unknown number string PlayerEnum|nil?
+CustomTextModule.update_visibility unknown number boolean PlayerEnum|nil?
+DialogModule.get_auto_dialog_id number
+DialogModule.hide_choice_dialog unknown PlayerEnum|PlayerEnum[]|nil
+DialogModule.hide_long_text_dialog unknown PlayerEnum|PlayerEnum[]|nil
+DialogModule.register_dialog_click_listener unknown function|nil
+DialogModule.show_choice_dialog unknown number string string[] PlayerEnum|PlayerEnum[]|nil
+DialogModule.show_long_text_dialog unknown number string string[] PlayerEnum|PlayerEnum[]|nil
+EvaluateCondition boolean string ...
+EventHelper.register_hot_key unknown string string|nil function|nil
+EventHelper.register_mission_hotspot_event unknown string function|nil
+EventHelper.register_mouse_position_event unknown PlayerEnum boolean
+EventHelper.register_top_button_click_event unknown number function|nil
+EventHelper.register_unit_create_event unknown ThingEnum function|nil
+EventHelper.register_unit_die_event unknown ThingEnum function|nil
+EventHelper.register_unit_top_button_click_event unknown Unit function|nil
+EventSys._dispatch_one unknown table
+EventSys._snapshot_list table table|nil
+EventSys.emit unknown string any table|nil
+EventSys.make_event table string any table|nil
+EventSys.process_frame unknown
+EventSys.push_event unknown table|nil
+EventSys.subscribe number string function
+EventSys.take_over_engine_event unknown string|nil boolean
+EventSys.unsubscribe unknown number
+ExecuteAction unknown string ...
+FP.filter table table function
+FP.fold_left any table function any
+FP.fold_right any table function any
+FP.foreach unknown table function
+FP.map table table function
+FP.reduce any table function
+FastHash number string
+Filter:filter_units Unit[]|nil,number|nil AreaConfig Unit|nil
+Filter:is_pass boolean|nil Unit Unit|nil
+FilterBuilder:add_exclude_kind_ofs FilterBuilder KindOfEnum[]|KindOfEnum
+FilterBuilder:add_exclude_statuses FilterBuilder StatusEnum[]|StatusEnum
+FilterBuilder:add_exclude_things FilterBuilder ThingEnum[]|ThingEnum
+FilterBuilder:add_include_kind_ofs FilterBuilder KindOfEnum[]|KindOfEnum
+FilterBuilder:add_include_statuses FilterBuilder StatusEnum[]|StatusEnum
+FilterBuilder:add_include_things FilterBuilder ThingEnum[]|ThingEnum
+FilterBuilder:add_relationships FilterBuilder FilterRelationshipEnum[]|FilterRelationshipEnum
+FilterBuilder:build Filter
+FilterBuilder:set_rule FilterBuilder FilterRuleEnum|nil
+FilterHelper.new_area_config AreaConfig number number number number AreaDistTypeEnum
+FilterHelper.new_filter_builder FilterBuilder
+FilterModule.create_area_config AreaConfig number number number number AreaDistTypeEnum
+FilterModule.create_filter SystemFilter FilterRuleEnum|nil FilterRelationshipEnum[]|nil KindOfEnum[]|nil KindOfEnum[]|nil StatusEnum[]|nil StatusEnum[]|nil ThingEnum[]|nil ThingEnum[]|nil
+FilterModule.create_filter_by_config SystemFilter table
+FilterModule.filter_units SystemUnitTable[]|nil,number|nil SystemUnitTable|nil AreaConfig SystemFilter|nil
+FilterModule.is_unit_pass_filter boolean|nil SystemUnitTable SystemUnitTable|nil SystemFilter
+FindAttributeModifier AttributeModifier string
+FloatingTextModule.show_text_at_pos unknown string number number number Color PlayerEnum[]|nil
+FogModule.is_unit_in_sight number|nil PlayerEnum SystemUnitTable|string
+FogModule.reveal_area unknown PlayerEnum string string
+FogModule.reveal_map unknown PlayerEnum|nil boolean
+FogModule.reveal_waypoint unknown PlayerEnum|nil string number string
+FogModule.unreveal_area unknown string
+FreezeTimeModule.enable_freeze_time unknown boolean boolean
+FxModule.play_fx_particle_system_template unknown string number number number
+FxModule.play_show_fx_list unknown string number number number
+GameModule.enable_script unknown string boolean
+GameModule.from_ra3_boolean number|nil any
+GameModule.game_over_with_defeat_screen unknown
+GameModule.game_over_with_game_over_screen unknown
+GameModule.game_over_with_quick_victory_screen unknown
+GameModule.game_over_with_victory_screen unknown
+GameModule.get_duration_from_last_call_millisecond number
+GameModule.get_duration_from_last_call_nanosecond number
+GameModule.get_frame_number number
+GameModule.get_next_unit_id number
+GameModule.get_string_fast_hash number string
+GameModule.set_world_builder_this_player PlayerEnum|nil PlayerEnum
+GameModule.to_ra3_boolean boolean any
+GarrisonModule.empty unknown string
+GarrisonModule.garrison unknown string string
+GarrisonModule.get_child_units SystemUnitTable[]|nil,number SystemUnitTable
+GarrisonModule.get_parent_unit SystemUnitTable|nil SystemUnitTable
+GarrisonModule.leave unknown SystemUnitTable|string
+GetFrame number
+GetNextObjectId number
+GetObjectById SystemUnitTable|nil number
+GetObjectByScriptName SystemUnitTable|nil string
+GetPlayerAllUnitsValue number SystemUnitTable|string
+GetPlayersSquadDebugData table
+GetRandomNumber number
+HexToUInt32 number string
+HighResolutionClock number
+HomogeneousCoordinatesUtil.copy number[][] number[][]
+HomogeneousCoordinatesUtil.get_axis_vecs_by_hc number[],number[],number[] number[][]
+HomogeneousCoordinatesUtil.get_direction_vec number[] number[][]
+HomogeneousCoordinatesUtil.get_mirror_matrix number[][] boolean boolean boolean
+HomogeneousCoordinatesUtil.get_move_back_translation_matrix_by_hc number[][] number[][]
+HomogeneousCoordinatesUtil.get_move_origin_translation_matrix_by_hc number[][] number[][]
+HomogeneousCoordinatesUtil.get_position_vec_by_hc number[] number[][]
+HomogeneousCoordinatesUtil.get_rotation_matrix_by_vec number[][] number[] number
+HomogeneousCoordinatesUtil.get_scale_by_hc number,number,number number[][]
+HomogeneousCoordinatesUtil.get_scale_matrix number[][] number number number
+HomogeneousCoordinatesUtil.get_transform_matrix_by_hc number[][] number[][]
+HomogeneousCoordinatesUtil.get_translation_matrix_by_vec number[][]|nil number[]
+HomogeneousCoordinatesUtil.get_uniform_scale_matrix number[][] number
+HomogeneousCoordinatesUtil.homogeneous_coordinates_to_system_matrix number[] number[][]
+HomogeneousCoordinatesUtil.merge number[][] number[][] number[]
+HomogeneousCoordinatesUtil.set_position_vec number[][] number[][] number[]
+HomogeneousCoordinatesUtil.system_matrix_to_homogeneous_coordinates number[][] number[]
+InvokeAptFunction unknown string string ...
+KeyboardModule.register_hot_key unknown string string|nil number
+KeyboardModule.register_hot_key_listener unknown function|nil
+KeyboardModule.unregister_hot_key unknown number
+LightModule.set_light_color unknown number Color
+LightModule.set_light_direction unknown number Vector
+LoggerModule._log unknown string string any LoggerTargetEnum[]
+LoggerModule.debug unknown string string
+LoggerModule.error unknown string string
+LoggerModule.info unknown string string
+LoggerModule.log unknown string LoggerTargetEnum
+LoggerModule.setup unknown LoggerLevelEnum LoggerTargetEnum[]
+LoggerModule.trace unknown string string
+LoggerModule.warn unknown string string
+MathUtil.acos number number
+MathUtil.asin number number
+MathUtil.atan number number
+MathUtil.atan2 number number number
+MathUtil.cos number number
+MathUtil.dec_to_hex string number
+MathUtil.hex_to_dec number|nil string
+MathUtil.is_in_error_range boolean|nil number number number
+MathUtil.is_integer boolean|nil number
+MathUtil.sin number number
+MathUtil.tan number number
+MatrixUtil.__add2 number[][]|nil number[][] number[][]
+MatrixUtil.__dot2 number[][]|nil number[][] number[][]
+MatrixUtil.add number[][]|nil ...number[][]
+MatrixUtil.dot number[][]|nil ...number[][]
+MatrixUtil.dot_vector number[]|nil number[][] number[]
+MatrixUtil.m_tostring string number[][]
+MatrixUtil.multiply number[][]|nil number[][] number
+MatrixUtil.transpose number[][] number[][]
+MatrixUtil.unit_matrix number[][]|nil number
+MissionHotSpotModule.is_active number|nil string
+MissionHotSpotModule.link unknown string boolean SystemUnitTable|string|nil string|nil
+MissionHotSpotModule.set_visible unknown string boolean
+MissionModule.link_mission_objective unknown string boolean MissionObjectiveCategoryEnum|nil SystemUnitTable|string|nil string|nil
+MissionModule.set_mission_objective_status unknown string MissionObjectStatusEnum
+MissionModule.show_mission_objective unknown string boolean
+MoneyModule.add_player_money unknown PlayerEnum number
+MoneyModule.get_cheat_multiplier number
+MoneyModule.get_player_all_units_money_value number SystemUnitTable|string
+MoneyModule.get_player_money number|nil PlayerEnum
+MoneyModule.get_unit_money_value number|nil SystemUnitTable SystemUnitTable|nil number|nil
+MoneyModule.set_player_money unknown PlayerEnum number
+MouseModule.__register_mouse_pos_event_callback unknown function
+MouseModule.enable_mouse_pos_event unknown string boolean
+MouseModule.get_mouse_screen_pos number|nil,number|nil string
+MouseModule.get_mouse_world_pos number|nil,number|nil,number|nil string
+MsgBoxModule.remove_msg_box_on_unit unknown string|SystemUnitTable
+MsgBoxModule.show_msg_box_on_unit unknown string|SystemUnitTable string number ButtonTextureEnum|nil?
+MsgBoxModule.show_msg_caption unknown string number PlayerEnum|nil?
+ObjectAddVirtualDamage unknown SystemUnitTable SystemVirtualDamageTable
+ObjectCapturingObjectPlayerSide string SystemUnitTable
+ObjectChooseLocomotorSet number|nil SystemUnitTable string
+ObjectCreateAndFireTempWeapon unknown table string
+ObjectCreateAndFireTempWeaponToTarget boolean|number|nil,any SystemUnitTable string table SystemUnitTable|nil
+ObjectDescription string unknown
+ObjectDetonateProjectile unknown SystemUnitTable SystemUnitTable|nil
+ObjectDoSpecialPower unknown table string
+ObjectFindObjects SystemUnitTable[]|nil,number|nil SystemUnitTable|nil AreaConfig SystemFilter|nil
+ObjectFindTarget SystemUnitTable|nil SystemUnitTable
+ObjectForceBezierProjectileMakeNewPath unknown SystemUnitTable
+ObjectGetAttachees SystemUnitTable[],number SystemUnitTable|number
+ObjectGetAttachers SystemUnitTable[],number SystemUnitTable|number
+ObjectGetAttributeModifier number table string table
+ObjectGetBezierProjectileBeginPoint number SystemUnitTable
+ObjectGetBezierProjectileDebugData table SystemUnitTable
+ObjectGetBezierProjectileEndPoint number SystemUnitTable
+ObjectGetBezierProjectileProgress number SystemUnitTable
+ObjectGetBezierProjectileTargetId number SystemUnitTable
+ObjectGetBuildPagesNextIndices table table
+ObjectGetContainedPassengers SystemUnitTable[]|nil,number SystemUnitTable
+ObjectGetContainerObject SystemUnitTable|nil SystemUnitTable
+ObjectGetCurrentHealth number SystemUnitTable
+ObjectGetGatheredOreAmount number SystemUnitTable
+ObjectGetId number|nil SystemUnitTable
+ObjectGetInitialHealth number|nil SystemUnitTable|number
+ObjectGetInitialOreAmount number SystemUnitTable
+ObjectGetInstanceId number number|SystemUnitTable
+ObjectGetInstanceIdHexString string number|SystemUnitTable
+ObjectGetPosition number,number,number SystemUnitTable
+ObjectGetPreviousPosition number,number,number SystemUnitTable
+ObjectGetProducerObject SystemUnitTable|nil SystemUnitTable
+ObjectGetProductionQueues ProductionQueueInfo[],number SystemUnitTable
+ObjectGetRedAlertCurrentThreatLevel number table|string
+ObjectGetTarget table table
+ObjectGetTransform number[] SystemUnitTable
+ObjectGetValue number SystemUnitTable SystemUnitTable|nil? number|nil?
+ObjectGetVirtualDamages SystemVirtualDamageTable SystemUnitTable
+ObjectGetWeaponSetUpdateWeaponCurrentAmmoCount number SystemUnitTable number number number
+ObjectGetWeaponSetUpdateWeaponCurrentWeaponLaunchBoneIndex number table number number number
+ObjectGetWeaponSetUpdateWeaponMaxAmmoCount number SystemUnitTable number number number
+ObjectGrantUpgrade unknown table string
+ObjectHasUpgrade boolean table string
+ObjectHideSubObject unknown table string boolean
+ObjectHideSubObjectPermanently unknown table string boolean
+ObjectIsAlive boolean SystemUnitTable
+ObjectIsDisabled boolean SystemUnitTable string|number?
+ObjectIsInGlobalRegisteredObjectSet boolean table string
+ObjectIsInPlayerRegisteredObjectSet boolean table string
+ObjectIsTargetAssignedTarget boolean SystemUnitTable
+ObjectLoadAttributeModifier unknown SystemUnitTable AttributeModifierEnum number?
+ObjectPlayerScriptName PlayerEnum SystemUnitTable|string
+ObjectPlayerSide string SystemUnitTable
+ObjectRemoveUpgrade unknown table string
+ObjectResetOreNodeBehaviorEvaState unknown SystemUnitTable
+ObjectSetAssignedTarget unknown SystemUnitTable SystemUnitTable|nil
+ObjectSetBezierProjectileBeginPoint unknown SystemUnitTable number number number
+ObjectSetBezierProjectileEndPoint unknown SystemUnitTable number number number
+ObjectSetBezierProjectileProgress unknown SystemUnitTable number number number
+ObjectSetBezierProjectileTargetId unknown SystemUnitTable number
+ObjectSetBuildPagesNextIndices unknown table table
+ObjectSetCustomTargetChooserData unknown SystemUnitTable table
+ObjectSetGatheredOreAmount unknown SystemUnitTable number
+ObjectSetObjectStatus boolean table string
+ObjectSetPosition unknown SystemUnitTable number number number?
+ObjectSetRedAlertCurrentThreatLevel unknown table|string number
+ObjectSetTargetChooserNextAutoAcquireDelay unknown SystemUnitTable number
+ObjectSetTransform unknown SystemUnitTable number[]
+ObjectSetVirtualDamages unknown SystemUnitTable SystemVirtualDamageTable[]
+ObjectSetWeaponSetUpdateWeaponCurrentAmmoCount unknown SystemUnitTable number number number number
+ObjectTeamName string table
+ObjectTemplateName string SystemUnitTable
+ObjectTestModelCondition boolean table string
+ObjectTestTargetObjectWithFilter boolean|nil SystemUnitTable|nil SystemUnitTable SystemFilter
+ObjectUnloadAttributeModifier unknown SystemUnitTable AttributeModifierEnum
+ObjectsDistance2D number SystemUnitTable SystemUnitTable
+ObjectsDistance3D number SystemUnitTable SystemUnitTable
+ObjectsIsSame boolean SystemUnitTable SystemUnitTable
+OreModule.get_ore_gathered_amount number|nil SystemUnitTable
+OreModule.get_ore_initial_amount number|nil SystemUnitTable
+OreModule.get_tiberium_crystal_left_box_cnt number|nil number
+OreModule.get_tiberium_crystal_max_box_cnt number|nil number
+OreModule.is_loose_ore_enable boolean
+OreModule.reset_ore_eva unknown SystemUnitTable
+OreModule.set_ore_gathered_amount unknown SystemUnitTable number boolean
+OreModule.set_tiberium_crystal_left_box_cnt unknown number number
+ParseDisabledBitFlags number string
+PlayerHelper.get_player_from_name Player PlayerEnum
+PlayerModule.enable_cooperate_operation_with_other_player unknown string string boolean
+PlayerModule.get_ai_cheat_multiplier number
+PlayerModule.get_player_cnt number|nil
+PlayerModule.get_player_color Color|nil PlayerEnum
+PlayerModule.get_player_faction FactionEnum|nil PlayerEnum
+PlayerModule.get_player_formation table|nil,number|nil PlayerEnum number
+PlayerModule.get_player_name PlayerEnum SystemUnitTable|PlayerEnum|PlayerStrEnum
+PlayerModule.get_player_selected_unit_ids number[]|nil,number|nil PlayerEnum
+PlayerModule.is_player_human boolean|nil PlayerEnum
+PlayerModule.kill_player_everything unknown PlayerEnum
+PlayerModule.sell_player_everything unknown PlayerEnum
+PlayerModule.set_player_protocol_tech_faction unknown PlayerEnum FactionEnum
+PowerModule.__deprecated_get_player_power_excess number PlayerEnum number|nil?
+PowerModule.get_player_power_consumed number PlayerEnum
+PowerModule.get_player_power_excess number PlayerEnum
+PowerModule.get_player_power_produced number PlayerEnum
+PowerModule.is_player_has_power boolean|nil PlayerEnum
+PowerModule.power_excess_compare number|nil PlayerEnum string number
+PowerModule.set_base_power unknown PlayerEnum number
+ProductionQueueModule.get_queues ProductionQueueInfo[],number SystemUnitTable
+ProtocolModule.grant_protocol unknown PlayerEnum ProtocolEnum
+ProtocolModule.is_ready number|nil PlayerEnum ProtocolEnum
+ProtocolModule.set_max_point unknown PlayerEnum number
+ProtocolModule.set_player_protocol_tech_faction unknown PlayerEnum FactionEnum
+ProtocolModule.set_point unknown PlayerEnum number
+ProtocolModule.set_protocol_availability unknown PlayerEnum ProtocolEnum ProtocolAvailableEnum
+ProtocolModule.unlock_rank_tech unknown PlayerEnum number
+PublicBoardModule.set_color unknown Color
+PublicBoardModule.show_text unknown string number PlayerEnum|PlayerEnum[]|nil
+RadarEventModule.create_radar_event unknown RadarEventTypeEnum SystemUnitTable|string|nil string|nil number[]|nil
+RandomHelper.choice any table
+RandomHelper.choices table table number
+RandomHelper.random_float number
+RandomHelper.random_range_int number number number
+RandomHelper.randon_range_float number number number
+RandomHelper.shuffle table table
+RegisterBezierModification unknown table
+RichArray:add RichArray any number?
+RichArray:clear RichArray
+RichArray:clone RichArray
+RichArray:contains boolean any
+RichArray:distinct RichArray
+RichArray:filter RichArray function
+RichArray:foreach unknown function
+RichArray:get any number
+RichArray:group_by RichArray|nil function
+RichArray:index_of number|nil any
+RichArray:map RichArray function
+RichArray:remove RichArray number
+RichArray:reverse RichArray
+RichArray:set RichArray number any
+RichArray:size number
+RichArray:sort RichArray function?
+RichArray:to_string string
+RichArray:to_table table
+SchedulerModule.__delay_call_scheduler_runner_function unknown
+SchedulerModule.__runner_function unknown
+SchedulerModule.__scheduler_runner_function unknown
+SchedulerModule.call_every_x_frame number|nil function number number|nil table|nil
+SchedulerModule.delay_call unknown function number table|nil
+SchedulerModule.get_config SchedulerConfig|nil number
+SchedulerModule.pause_scheduler unknown number
+SchedulerModule.restart_scheduler unknown number
+SchedulerModule.resume_scheduler unknown number
+ScoreBoardModule.clear unknown PlayerEnum|PlayerEnum[]|nil
+ScoreBoardModule.set_cell unknown string number number PlayerEnum|PlayerEnum[]|nil
+ScoreBoardModule.set_table_content unknown table PlayerEnum|PlayerEnum[]|nil
+ScoreBoardModule.set_title unknown string PlayerEnum|PlayerEnum[]|nil
+ScoreBoardModule.set_visible unknown boolean PlayerEnum|PlayerEnum[]|nil
+ScrapeSetBool unknown string string boolean
+ScrapeSetFloat unknown string string number
+SerializeUtil.deserialize any string
+SerializeUtil.serialize string|nil,number|nil,string any
+SetWorldBuilderThisPlayer PlayerEnum any
+SpecialPowerModule.get_remaining_cooldown_frame_cnt number number SpecialPowerEnum
+SpecialPowerModule.is_ready number|nil PlayerEnum SpecialPowerEnum|ProtocolEnum
+StateMachine.new StateMachine
+StateMachine:add_state unknown string function function table|nil?
+StateMachine:execute unknown string table
+StateMachine:set_state unknown string
+StateMachine:switch_state unknown string
+StatusModule.is_unit_has_status number|nil SystemUnitTable|string StatusEnum
+StatusModule.unit_change_status unknown SystemUnitTable|string StatusEnum|StatusEnum[] boolean|number|nil
+StringUtil.LPad string string number string|nil?
+StringUtil.make_string string string[]|FilterRelationshipEnum[]|KindOfEnum[]|StatusEnum[]|UnitDisabledStatusEnum[] string
+StringUtil.split string[],number string string
+TableHelper.new_rich_array RichArray
+TableHelper.rich_array_from_table RichArray table boolean|number?
+TableUtil.__unpack any,any... table number?
+TableUtil.arr_to_string string table
+TableUtil.array_shallow_copy table table
+TableUtil.dict_shallow_copy table table
+TableUtil.dict_to_string string table
+TableUtil.distinct table table
+TableUtil.get_or_default any table string|number any
+TableUtil.is_ele_in_array number|nil table any
+TableUtil.make_array table any number
+TableUtil.merge_array table ...table
+TableUtil.to_string string table
+TableUtil.unpack any,any... table
+Team:hunt unknown
+TeamAttackModule.attack_move_to_waypoint unknown string string
+TeamAttackModule.hunt unknown string
+TeamHelper.get_team_from_name Team|nil string
+TeamHelper.get_team_from_player_and_subname Team|nil Player string|nil
+TeamModule.from_player_name string|nil PlayerEnum
+TeamModule.get_members table|nil,number TeamEnum|string
+TextTranslate string string
+TextureModule.create_from_base64 string string TextureCompressionEnum|nil? boolean|nil?
+TextureModule.create_packed_texture_image number|nil string number number number number number number boolean
+ThreatLevelModule.get_threat_level number PlayerEnum
+ThreatLevelModule.set_threat_level unknown PlayerEnum number
+TopButtonModule.add_or_update_button unknown number string string PlayerEnum|PlayerEnum[]|nil?
+TopButtonModule.register_button_click_callback unknown function
+TopButtonModule.set_button_enabled unknown number boolean PlayerEnum|PlayerEnum[]|nil?
+TopButtonModule.set_button_highlight unknown number boolean PlayerEnum|PlayerEnum[]|nil?
+TopButtonModule.set_button_hp_bar_value unknown number number PlayerEnum|PlayerEnum[]|nil?
+TopButtonModule.set_button_hp_bar_visible unknown number boolean PlayerEnum|PlayerEnum[]|nil?
+TopButtonModule.set_button_selected unknown number boolean PlayerEnum|PlayerEnum[]|nil?
+TopButtonModule.set_button_time_overlay_value unknown number number PlayerEnum|PlayerEnum[]|nil?
+TopButtonModule.set_button_time_overlay_visible unknown number boolean PlayerEnum|PlayerEnum[]|nil?
+TopButtonModule.set_button_visible unknown number boolean PlayerEnum|PlayerEnum[]|nil?
+TopButtonModule.set_visible unknown boolean PlayerEnum|PlayerEnum[]|nil?
+UIModule.enable_coop_command_panel unknown boolean
+UIModule.enable_input unknown boolean
+UIModule.hide_top_right_ui_components unknown PlayerEnum|PlayerEnum[]|nil
+UIModule.set_all_ui_visible unknown boolean
+UIModule.set_protocol_button_visible unknown boolean
+UIModule.set_skill_ui_visible unknown boolean
+UIModule.show_unit_intro unknown ThingEnum
+Unit:add_attacher unknown Unit
+Unit:add_attacher_by_name Unit|nil AttachableThingEnum string
+Unit:add_model_state unknown ModelStateEnum|ModelStateEnum[] number|nil
+Unit:add_modifier unknown AttributeModifierEnum|AttributeModifierEnum[] number|nil
+Unit:add_status unknown StatusEnum|StatusEnum[]
+Unit:add_top_button unknown number string|string[]|nil
+Unit:attach_to_other_unit unknown Unit
+Unit:attack_unit unknown Unit boolean
+Unit:attack_waypoint unknown string
+Unit:cancel_garrison unknown
+Unit:delete unknown
+Unit:detonate_projectile unknown Unit|nil
+Unit:empty_garrison_inside unknown
+Unit:enable_upgrade unknown UpgradeEnum boolean
+Unit:equals boolean|nil Unit|nil
+Unit:fire_with_temp_weapon unknown WeaponEnum number number number Unit|nil
+Unit:garrison_other_unit unknown Unit
+Unit:get_attachee Unit[],number
+Unit:get_attachers Unit[],number
+Unit:get_child_units Unit[],number
+Unit:get_direction_vec number[]|nil
+Unit:get_distance_2D number|nil Unit
+Unit:get_distance_3D number|nil Unit
+Unit:get_freeze_damage number|nil
+Unit:get_health number|nil
+Unit:get_homogeneous_coordinates number[][]|nil
+Unit:get_instance_id number
+Unit:get_instance_id_hex string
+Unit:get_max_health number|nil
+Unit:get_money_value number|nil Unit|nil
+Unit:get_owner_player PlayerEnum
+Unit:get_parent_unit Unit|nil
+Unit:get_position number|nil,number|nil,number|nil
+Unit:get_position_vec number[]|nil
+Unit:get_producer_unit Unit|nil
+Unit:get_rally_pos number|nil,number|nil,number|nil
+Unit:get_scale number|nil,number|nil,number|nil
+Unit:get_speed number|nil
+Unit:get_target_unit Unit|nil
+Unit:get_temporary_owned_unit Unit|nil
+Unit:get_weapon_ammo_cnt number|nil number number number
+Unit:get_weapon_max_ammo_cnt number|nil number number number
+Unit:highlight_flash unknown number
+Unit:highlight_outline unknown UnitOutlineTypeEnum
+Unit:highlight_tint_color unknown Color number number number number number
+Unit:highlight_white_flash unknown number
+Unit:hunt unknown
+Unit:is_alive boolean
+Unit:is_disabled boolean|nil UnitDisabledStatusEnum|UnitDisabledStatusEnum[]|nil?
+Unit:is_enabled_upgrade number|nil UpgradeEnum
+Unit:is_has_model_state number|nil string
+Unit:is_has_status number|nil StatusEnum
+Unit:is_in_area number|nil string
+Unit:is_in_player_sight number|boolean|nil PlayerEnum
+Unit:is_thing boolean ThingEnum
+Unit:kill unknown
+Unit:move_attack_to_nearest_thing unknown ThingEnum
+Unit:move_attack_to_waypoint unknown string
+Unit:move_to unknown number number number
+Unit:move_to_waypoint unknown WaypointEnum
+Unit:remove_model_state unknown ModelStateEnum|ModelStateEnum[]
+Unit:remove_modifier unknown AttributeModifierEnum|AttributeModifierEnum[]
+Unit:remove_msg_box unknown
+Unit:remove_status unknown StatusEnum|StatusEnum[]
+Unit:remove_top_button unknown string|string[]|nil
+Unit:remove_top_text unknown
+Unit:rotate_by_euler unknown number number number
+Unit:sell unknown
+Unit:set_fixed_scale unknown number
+Unit:set_fog_clearing_distance unknown number
+Unit:set_health unknown number
+Unit:set_health_percentage unknown number
+Unit:set_homogeneous_coordinates unknown number[][]
+Unit:set_max_health unknown number
+Unit:set_mirror unknown boolean boolean boolean
+Unit:set_model_radius unknown number
+Unit:set_name unknown string
+Unit:set_owner_player unknown PlayerEnum
+Unit:set_position unknown number number number|nil
+Unit:set_position_by_vec unknown number[]
+Unit:set_rally_pos unknown number number number
+Unit:set_scale unknown number
+Unit:set_speed unknown number
+Unit:set_stance unknown StanceEnum|string|number
+Unit:set_top_button_visible unknown boolean string|string[]|nil
+Unit:set_top_text unknown string number Color string|string[]|nil
+Unit:set_vision_range unknown number
+Unit:set_weapon_ammo_cnt unknown number number number number
+Unit:show_float_int_number unknown number
+Unit:show_msg_box unknown string number ButtonTextureEnum|nil
+Unit:suffer_damage unknown number
+Unit:suffer_freeze_damage unknown number
+Unit:translate unknown number[]
+Unit:translate_relative unknown number[]
+Unit:use_ability unknown AbilityEnum
+Unit:use_ability_at_waypoint unknown AbilityEnum string
+Unit:use_ability_on_unit unknown AbilityEnum Unit
+UnitAttachModule.attach_to_object unknown number number
+UnitAttachModule.get_attachee SystemUnitTable[],number SystemUnitTable|number
+UnitAttachModule.get_attachers SystemUnitTable[],number SystemUnitTable|number
+UnitAttackModule.attack_unit unknown SystemUnitTable|string SystemUnitTable|string boolean
+UnitAttackModule.attack_waypoint unknown SystemUnitTable|string string
+UnitAttackModule.detonate_projectile unknown SystemUnitTable SystemUnitTable|nil
+UnitAttackModule.get_target_unit SystemUnitTable|nil SystemUnitTable
+UnitAttackModule.hunt unknown SystemUnitTable|string
+UnitAttackModule.move_attack_to_nearest_thing unknown SystemUnitTable|string ThingEnum
+UnitAttackModule.move_attack_to_waypoint unknown SystemUnitTable|string string
+UnitAttackModule.move_to_waypoint unknown SystemUnitTable string
+UnitAttackModule.set_stance unknown SystemUnitTable|string StanceEnum|string|number
+UnitCreateHelper.create_refinery Unit|nil Unit FactionEnum PlayerEnum string
+UnitCreateHelper.create_unit_at_waypoint Unit|nil string string TeamEnum|string string AttributeModifierEnum|AttributeModifierEnum[]|nil? number|nil? StatusEnum|StatusEnum[]|nil?
+UnitCreateHelper.create_unit_with_garrison Unit|nil,Unit[]|nil ThingEnum ThingEnum[] TeamEnum|string string
+UnitHealthModule.get_health number|nil SystemUnitTable
+UnitHealthModule.get_max_health number|nil number
+UnitHealthModule.kill_unit unknown SystemUnitTable|string
+UnitHealthModule.register_die_event_callback unknown function
+UnitHealthModule.register_unit_die_event unknown ThingEnum
+UnitHealthModule.set_health unknown SystemUnitTable number
+UnitHealthModule.set_max_health unknown string number
+UnitHealthModule.set_unit_health_percentage unknown string number
+UnitHealthModule.unit_suffer_damage unknown SystemUnitTable|string number
+UnitHelper.build_unit Unit|nil SystemUnitTable|nil string|nil
+UnitHelper.get_unit_auto_name string
+UnitHelper.get_unit_from_id Unit|nil number
+UnitHelper.get_unit_from_name Unit|nil string
+UnitHelper.get_unit_from_table Unit|nil SystemUnitTable|nil
+UnitHighlightModule.unit_flash unknown SystemUnitTable|string number
+UnitHighlightModule.unit_outline unknown SystemUnitTable|string UnitOutlineTypeEnum
+UnitHighlightModule.unit_tint_color unknown number Color number number number number number
+UnitHighlightModule.unit_white_flash unknown SystemUnitTable|string number
+UnitModelStateModule.add_unit_model_state unknown string|SystemUnitTable string number|nil
+UnitModelStateModule.is_unit_has_model_state number|nil string|SystemUnitTable string
+UnitModelStateModule.remove_unit_model_state unknown string|SystemUnitTable string
+UnitModule.alive boolean SystemUnitTable
+UnitModule.create_and_name_unit_at_waypoint unknown string string string string
+UnitModule.delete unknown SystemUnitTable|string
+UnitModule.equals boolean SystemUnitTable SystemUnitTable
+UnitModule.from_id SystemUnitTable|nil number
+UnitModule.from_name SystemUnitTable|nil string
+UnitModule.get_freeze_damage number|nil number
+UnitModule.get_instance_id number number
+UnitModule.get_instance_id_hex string number
+UnitModule.get_producer_object SystemUnitTable|nil SystemUnitTable
+UnitModule.get_temporary_owned_unit_id number|nil number
+UnitModule.is_disabled boolean|nil SystemUnitTable UnitDisabledStatusEnum|UnitDisabledStatusEnum[]|nil?
+UnitModule.is_in_player_sight number|boolean|nil SystemUnitTable|string PlayerEnum
+UnitModule.name_unit unknown string SystemUnitTable
+UnitModule.register_create_event unknown ThingEnum
+UnitModule.register_create_event_callback unknown function
+UnitModule.sell unknown SystemUnitTable|string
+UnitModule.set_fog_clearing_distance unknown number number
+UnitModule.set_owner_player unknown SystemUnitTable|string PlayerEnum
+UnitModule.set_vision_range unknown number number
+UnitModule.suffer_freeze_damage unknown number number
+UnitModule.to_id number|nil SystemUnitTable
+UnitPhysicsModule.get_direction_vec number[]|nil SystemUnitTable
+UnitPhysicsModule.get_distance_2D number|nil SystemUnitTable SystemUnitTable
+UnitPhysicsModule.get_distance_3D number|nil SystemUnitTable SystemUnitTable
+UnitPhysicsModule.get_homogeneous_coordinates number[][]|nil SystemUnitTable
+UnitPhysicsModule.get_position number|nil,number|nil,number|nil SystemUnitTable
+UnitPhysicsModule.get_previous_position number,number,number SystemUnitTable
+UnitPhysicsModule.get_scale number|nil,number|nil,number|nil SystemUnitTable
+UnitPhysicsModule.get_speed number|nil number
+UnitPhysicsModule.move_to unknown number number number number
+UnitPhysicsModule.rotate_by_euler unknown SystemUnitTable number number number
+UnitPhysicsModule.set_fixed_scale unknown number number
+UnitPhysicsModule.set_homogeneous_coordinates unknown SystemUnitTable number[][]
+UnitPhysicsModule.set_mirror unknown SystemUnitTable boolean boolean boolean
+UnitPhysicsModule.set_model_radius unknown number number
+UnitPhysicsModule.set_position unknown SystemUnitTable number number number|nil
+UnitPhysicsModule.set_scale unknown SystemUnitTable number
+UnitPhysicsModule.set_speed unknown number number
+UnitPhysicsModule.translate unknown SystemUnitTable number[]
+UnitPhysicsModule.translate_relatively unknown SystemUnitTable number[]
+UnitRallyModule.get_rally_pos number|nil,number|nil,number|nil number
+UnitRallyModule.set_rally_pos unknown number number number number
+UnitTopButtonModule.add_button unknown number number string|string[]|nil
+UnitTopButtonModule.register_button_click_callback unknown function
+UnitTopButtonModule.remove_button unknown number string|string[]|nil
+UnitTopButtonModule.set_button_visible unknown number boolean string|string[]|nil
+UnitTopTextModule.set_or_update unknown number string number number string|string[]|nil
+UnitTopTextModule.show_float_int_number unknown number number
+UnitWeaponModule.fire_with_temp_weapon unknown SystemUnitTable WeaponEnum number number number SystemUnitTable|nil
+UnitWeaponModule.get_weapon_ammo_cnt number|nil SystemUnitTable number number number
+UnitWeaponModule.get_weapon_max_ammo_cnt number|nil SystemUnitTable number number number
+UnitWeaponModule.set_weapon_ammo_cnt unknown SystemUnitTable number number number number
+UpgradeModule.allow_upgrade unknown PlayerEnum UpgradeEnum boolean
+UpgradeModule.enable_upgrade unknown string UpgradeEnum boolean
+UpgradeModule.enable_upgrade_complete_event unknown string
+UpgradeModule.has_upgrade boolean|nil string UpgradeEnum
+UpgradeModule.register_upgrade_complete_callback unknown function
+UpgradeModule.unit_enable_upgrade unknown string|SystemUnitTable UpgradeEnum boolean
+UpgradeModule.unit_has_upgrade number|nil string|SystemUnitTable UpgradeEnum
+VectorUtil.add number[]|nil number[] number[]
+VectorUtil.angle number|nil number[] number[]
+VectorUtil.angle_v2 number|nil number[] number[]
+VectorUtil.copy number[] number[]
+VectorUtil.cross2 number|nil number[] number[]
+VectorUtil.cross3 number[]|nil number[] number[]
+VectorUtil.dot number|nil number[] number[]
+VectorUtil.multiply number[]|nil number[] number
+VectorUtil.norm number number[]
+VectorUtil.point_distance number|nil number[] number[]
+VectorUtil.subtract number[]|nil number[] number[]
+VectorUtil.to_string string|nil number[]
+VectorUtil.to_unit_vec number[] number[]
+WaypointModule.get_position number|nil,number|nil,number|nil string
+WaypointModule.set_position unknown string number number number
+WinAndFailedHelper.kill_player unknown PlayerEnum KillPlayerMethodEnum|nil
+WorldModule.get_terrain_height number|nil number number
+WorldModule.get_terrain_texture_name string|nil number number
+exAddTextToPublicBoard unknown string number
+exAddTextToPublicBoardForPlayer unknown string string number
+exAptHideObjectDetailsArea unknown
+exAptHidePlayerTechButton unknown
+exAptShowObjectDetailsArea unknown
+exAptShowPlayerTechButton unknown
+exAttributeModifierCreate number number table
+exCameraAdjustPitch unknown number
+exCameraAdjustPitchBy unknown number
+exCameraAdjustPitchByForPlayer unknown PlayerEnum number
+exCameraAdjustPitchForPlayer unknown PlayerEnum number
+exCameraAdjustPos unknown number number number
+exCameraAdjustPosBy unknown number number number
+exCameraAdjustPosByForPlayer unknown PlayerEnum number number number
+exCameraAdjustPosForPlayer unknown PlayerEnum number number number
+exCameraAdjustRoll unknown number
+exCameraAdjustRollBy unknown number
+exCameraAdjustRollByForPlayer unknown PlayerEnum number
+exCameraAdjustRollForPlayer unknown PlayerEnum number
+exCameraAdjustRotation unknown number
+exCameraAdjustRotationBy unknown number
+exCameraAdjustRotationByForPlayer unknown PlayerEnum number
+exCameraAdjustRotationForPlayer unknown PlayerEnum number
+exCenterTopBtnSetEnable unknown number number
+exCenterTopBtnSetEnableForPlayer unknown string number number
+exCenterTopBtnSetHealthBarValue unknown number number
+exCenterTopBtnSetHealthBarValueForPlayer unknown string number number
+exCenterTopBtnSetHealthBarVisibility unknown number number
+exCenterTopBtnSetHealthBarVisibilityForPlayer unknown string number number
+exCenterTopBtnSetSelected unknown number number
+exCenterTopBtnSetSelectedForPlayer unknown string number number
+exCenterTopBtnSetTimerOverlayValue unknown number number
+exCenterTopBtnSetTimerOverlayValueForPlayer unknown string number number
+exCenterTopBtnSetTimerOverlayVisibility unknown number number
+exCenterTopBtnSetTimerOverlayVisibilityForPlayer unknown string number number
+exCenterTopBtnSetVisibility unknown number number
+exCenterTopBtnSetVisibilityForPlayer unknown string number number
+exCenterTopBtnShow unknown number string string
+exCenterTopBtnShowForPlayer unknown string number string string
+exCenterTopBtnToggleHighLight unknown number number
+exCenterTopBtnToggleHighLightForPlayer unknown string number number
+exCenterTopBtnsChangeVisibility unknown number
+exCenterTopBtnsChangeVisibilityForPlayer unknown string number
+exCounterGetByName number string
+exCounterSetByName unknown string number
+exCreateCustomButton number table
+exCreateCustomButtonForPlayer number string table
+exCreateCustomButtons table table
+exCreateCustomButtonsForPlayer table string table
+exCreateCustomImage number|nil,string|nil table
+exCreateCustomImageForPlayer number|nil,string|nil string table
+exCreateCustomImages nil table
+exCreateCustomImagesForPlayer nil string table
+exCreateCustomText unknown table
+exCreateCustomTextForPlayer unknown string table
+exCreateObject number table
+exCreateObjects table table
+exCustomBtnGroupSetEnable unknown number number
+exCustomBtnGroupSetEnableForPlayer unknown string number number
+exCustomBtnGroupSetHealthBarValue unknown number number
+exCustomBtnGroupSetHealthBarValueForPlayer unknown string number number
+exCustomBtnGroupSetHealthBarVisibility unknown number number
+exCustomBtnGroupSetHealthBarVisibilityForPlayer unknown string number number
+exCustomBtnGroupSetSelected unknown number number
+exCustomBtnGroupSetSelectedForPlayer unknown string number number
+exCustomBtnGroupSetTimerOverlayValue unknown number number
+exCustomBtnGroupSetTimerOverlayValueForPlayer unknown string number number
+exCustomBtnGroupSetTimerOverlayVisibility unknown number number
+exCustomBtnGroupSetTimerOverlayVisibilityForPlayer unknown string number number
+exCustomBtnGroupSetVisibility unknown number number
+exCustomBtnGroupSetVisibilityForPlayer unknown string number number
+exCustomBtnGroupSortDepthAboveAnotherGroup unknown number number
+exCustomBtnGroupSortDepthByIndex unknown number
+exCustomBtnGroupToggleHighLight unknown number number
+exCustomBtnGroupToggleHighLightForPlayer unknown string number number
+exCustomBtnRemove unknown number
+exCustomBtnRemoveForPlayer unknown
+exCustomBtnSetEnable unknown number number
+exCustomBtnSetEnableForPlayer unknown string number number
+exCustomBtnSetHealthBarValue unknown number number
+exCustomBtnSetHealthBarValueForPlayer unknown string number number
+exCustomBtnSetHealthBarVisibility unknown number number
+exCustomBtnSetHealthBarVisibilityForPlayer unknown string number number
+exCustomBtnSetSelected unknown number number
+exCustomBtnSetSelectedForPlayer unknown string number number
+exCustomBtnSetTimerOverlayValue unknown number number
+exCustomBtnSetTimerOverlayValueForPlayer unknown string number number
+exCustomBtnSetTimerOverlayVisibility unknown number number
+exCustomBtnSetTimerOverlayVisibilityForPlayer unknown string number number
+exCustomBtnSetVisibility unknown number number
+exCustomBtnSetVisibilityForPlayer unknown string number number
+exCustomBtnToggleHighLight unknown number number
+exCustomBtnToggleHighLightForPlayer unknown string number number
+exCustomImageGroupSetColor unknown number number
+exCustomImageSetColor unknown number number
+exCustomImageSetColorForPlayer unknown string number number
+exCustomTextUpdatePos unknown number number number string string
+exCustomTextUpdatePosForPlayer unknown string number number number string string
+exCustomTextUpdateText unknown number string
+exCustomTextUpdateTextForPlayer unknown string number string
+exCustomTextUpdateVisibility unknown number number
+exCustomTextUpdateVisibilityForPlayer unknown string number number
+exDisableCameraInterpolate unknown
+exDisableMousePosEvent unknown string
+exDisableWBScript unknown string
+exEnableCameraInterpolate unknown
+exEnableMousePosEvent unknown string
+exEnableWBScript unknown string
+exFXShowFXList unknown string number number number
+exFXShowFXTemplate unknown string number number number
+exGetPlayerNickNameByScriptName string string
+exHideCustomBtnChoiceDialog unknown
+exHideCustomBtnChoiceDialogForPlayer unknown string
+exHideLongTextDialog unknown
+exHideLongTextDialogForPlayer unknown string
+exHideTopRightUIComponents unknown
+exHideTopRightUIComponentsForPlayer unknown string
+exInfoBoxTopCenterShowForPlayer unknown string string number
+exIsLooseOreEnable number
+exLightSetAccent1Color unknown number number number
+exLightSetAccent1Direction unknown number number number
+exLightSetAccent2Color unknown number number number
+exLightSetAccent2Direction unknown number number number
+exLightSetMainLightColor unknown number number number
+exLightSetMainLightDirection unknown number number number
+exMessageAppendToMessageArea unknown string
+exModeGetAICheatMultiplier number
+exModeGetCheatMultiplier number
+exObjectAttachToObject unknown number number
+exObjectChangeBtnAtTopVisibility unknown number number
+exObjectChangeBtnAtTopVisibilityForPlayer unknown string number number
+exObjectDealSecondaryDamage unknown number number
+exObjectDeleteBtnAtTop unknown number
+exObjectDeleteBtnAtTopForPlayer unknown string number
+exObjectDeleteTextAtTop unknown number
+exObjectDeleteTextAtTopForPlayer unknown string number
+exObjectGetCurrentHealth number number
+exObjectGetCurrentLocomotorSpeed number number
+exObjectGetCurrentSecondaryDamage number number
+exObjectGetInstanceId unknown number
+exObjectGetMaxHealth number number
+exObjectGetRallyPointPos number[]|nil number
+exObjectGetShroudClearingDistance number number
+exObjectGetSpecialCountDownFrame number number string
+exObjectGetTemporaryOwnedObjectId number number
+exObjectMoveTo unknown number number number number
+exObjectRegisterCreateEvent unknown string
+exObjectRegisterDieEvent unknown ThingEnum
+exObjectSetCurrentLocomotorSpeed unknown number number
+exObjectSetFixedScale unknown number number
+exObjectSetGeometryMajorRadius unknown number number
+exObjectSetHealth unknown SystemUnitTable|number number
+exObjectSetRallyPointPos unknown number number number number
+exObjectSetShroudClearingDistance unknown number number
+exObjectSetVisionRange unknown number number
+exObjectShowBtnAtTop unknown number number
+exObjectShowBtnAtTopForPlayer unknown string number number
+exObjectShowTextAtTop unknown number string number number
+exObjectShowTextAtTopForPlayer unknown string number string number number
+exObjectTintColor unknown number number number number number number number number number
+exObjectUnRegisterCreateEvent unknown
+exObjectUnRegisterDieEvent unknown
+exObjectUpdateTextAtTop unknown number string number number
+exObjectUpdateTextAtTopForPlayer unknown string number string number number
+exPackedTextureImageCreate number table
+exPlayerGetColor number[] string
+exPlayerGetConsumePower number PlayerEnum
+exPlayerGetCurrentMoney number PlayerEnum
+exPlayerGetFormationTeam table|nil,number|nil string number
+exPlayerGetProducePower number PlayerEnum
+exPlayerGetRelationShip number PlayerEnum PlayerEnum
+exPlayerGetSelectedObjectIds number[]|nil,number|nil PlayerEnum
+exPlayerTechChangeTechFaction unknown string string
+exPlayerTechUnlockBaseTechForPlayer unknown string
+exPrintln unknown string
+exRegisterHotKey unknown number number number
+exRegisterUpgradeCompleteEvent unknown string
+exScoreBoardSetText unknown string number number
+exScoreBoardSetTextForPlayer unknown string string number number
+exScoreBoardSetTitle unknown string
+exScoreBoardSetTitleForPlayer unknown string string
+exScoreBoardSetVisibility unknown number
+exScoreBoardSetVisibilityForPlayer unknown string number
+exSetFollowCameraParam unknown string number number number number number number
+exSetPublicBoardColor unknown number
+exShowCustomBtnChoiceDialog unknown number string string string string string string string string
+exShowCustomBtnChoiceDialogForPlayer unknown string number string string string string string string string string
+exShowFloatingIntAtObject unknown number number
+exShowLongTextDialog unknown number string string string string
+exShowLongTextDialogForPlayer unknown string number string string string string
+exShowTextAtPos unknown string number number number number
+exShowTextAtPosForPlayer unknown string string number number number number
+exTeamGetMembers table|nil,number string
+exTerrainGetHeightByPos number number number
+exTerrainGetTextureNameByPos string number number
+exTextureCreateFromBase64 string string string number
+exTiberiumCrystalGetLeftBoxes number number
+exTiberiumCrystalGetMaxBoxes number number
+exTiberiumCrystalSetLeftBoxes unknown number number
+exTogglePlayerGetTechEvent unknown number
+exUnlockPlayerGenericRankTech unknown string number
+exUnregisterHotKey unknown number
+exWaypointGetPos number[]|nil string
+exWaypointSetPos unknown string number number number
