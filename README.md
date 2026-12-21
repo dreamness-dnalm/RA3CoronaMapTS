@@ -1,6 +1,10 @@
 ﻿# RA3 Corona Map TS
 
+[阅读 ra3ts 语言手册](LANGUAGE.md)，按主题学习语法、运行示例并查看与标准 TypeScript 的差异。
+
 ra3ts 是面向日冕地图的静态类型脚本方言。Rust 编译器输出 RA3 Lua 4 源码。离线解释器在 Lua 4.0.1 上实现独立的 boolean 类型，按地图脚本顺序执行标准库、初始化代码和每帧代码。
+
+v0.1.2 提供 [证明优先工作流](VERIFICATION.md)，可用 `ra3ts prove --all examples` 检查全部示例，用 `ra3ts verify examples/proofs.ts 5` 联合检查契约并离线运行。
 
 ## 安装和运行
 
@@ -25,6 +29,10 @@ ra3ts run examples/mission/main.ts 5
 ra3ts stdlib
 ```
 
+`build` 和 `run` 默认只编译入口及其导入文件所需的标准库脚本，包含间接依赖、对应的逐帧任务和读档依赖。裁剪以脚本文件为单位。外部 Lua 或动态脚本可能使用编译器看不到的依赖，可用 `ra3ts build main.ts out --full-stdlib` 保留全部标准库。`ra3ts stdlib` 始终列出完整目录。
+
+标准库的字符串枚举允许直接传入自定义资源名，例如 `UIModule.show_unit_intro("MyModTank");`。已知资源仍推荐 `ThingEnum.SovietMiner`。字符串按原值传给游戏，编译器无法验证资源是否存在。
+
 check 检查类型、执行 prove 并校验 Lua 语法。run 默认执行一帧，指定 0 只做初始化。build 覆盖输出目录中的同名文件。按 manifest.json 的数组顺序导入独立脚本，保留文件名、enabled、runOnce 和 interval 配置。以清单为准，避免导入之前构建残留的文件。超级地编还没有接入该清单。
 
 ## 示例
@@ -38,11 +46,11 @@ check 检查类型、执行 prove 并校验 Lua 语法。run 默认执行一帧�
 | [events.ts](examples/events.ts) | 订阅、延迟派发、取消订阅和调度器 |
 | [project/main.ts](examples/project/main.ts) | 多文件导入、依赖去重和跨帧状态 |
 
-示例中的 guard 是离线测试单位。真实地图须创建相应单位、计数器和文本资源。离线环境会加载整份脚本清单，但 [游戏模拟接口](tools/mock.lua) 只覆盖部分游戏行为。未模拟的函数可能在执行时失败。游戏版本、存档恢复和多人同步仍需要实机验证。
+示例中的 guard 是离线测试单位。真实地图须创建相应单位、计数器和文本资源。离线环境按构建时的依赖规则加载脚本，但 [游戏模拟接口](tools/mock.lua) 只覆盖部分游戏行为。未模拟的函数可能在执行时失败。游戏版本、存档恢复和多人同步仍需要实机验证。
 
 详见 [语法对照表](SYNTAX.md)、[设计文档](DESIGN.md) 和 [迁移说明](stdlib/README.md)。
 
-## 形式化验证（v0.1.1）
+## 形式化验证（v0.1.2）
 
 [证明示例](examples/proofs.ts) 包含数值命题、函数契约、类不变量、循环归纳和有限状态模型。详见 [验证指南](VERIFICATION.md)。Windows x64 发布包已附带 Z3，解压后请将 z3.exe 与 ra3ts.exe 放在同一目录。数值验证和完整测试套件需要 Z3，运行已编译的地图无需安装求解器。
 
@@ -62,3 +70,9 @@ cargo fmt --check
 仅在更新上游库接口后执行 `python tools/import.py`，需要 Python 3.10 以上。它会重建原生声明、字段、接口、枚举索引和部署顺序。请检查生成的差异。
 
 上游 [Ra3CoronaMapLuaLib 1.5.2](https://github.com/dreamness-dnalm/Ra3CoronaMapLuaLib/tree/e118b1c2b32438023818c71c2f731f26f585112f) 遵循 [MIT 许可](stdlib/LICENSE)。[Lua 4.0.1](https://www.lua.org/ftp/lua-4.0.1.tar.gz) 修改版见 [版权声明](vendor/lua/COPYRIGHT)。
+
+## Codex 技能
+
+Windows 发布包内含 `skills/ra3ts`。将整个 `ra3ts` 文件夹复制到 `$CODEX_HOME/skills/`（默认 `~/.codex/skills/`），也可直接将 [ra3ts-skill.zip](https://github.com/dreamness-dnalm/RA3CoronaMapTS/releases/download/v0.1.2/ra3ts-skill.zip) 解压到该目录。确认 `skills/ra3ts/SKILL.md` 存在。
+
+独立技能包不含编译器。将 `ra3ts.exe` 和 `z3.exe` 放在同一目录，将该目录加入 PATH 或在提示中提供路径。新建 Codex 会话后可输入 `$ra3ts 检查 main.ts，离线运行 5 帧并编译到 dist`。

@@ -9,7 +9,17 @@ fn run(args: &[&str]) -> std::process::Output {
 #[test]
 fn distribution() {
     let dir = format!("target/package-test-{}", std::process::id());
-    let result = run(&["build", "examples/project/main.ts", &dir]);
+    let minimal = format!("{dir}/minimal");
+    assert!(
+        run(&["build", "examples/project/main.ts", &minimal])
+            .status
+            .success()
+    );
+    let manifest: Vec<Value> =
+        serde_json::from_slice(&fs::read(format!("{minimal}/manifest.json")).unwrap()).unwrap();
+    assert_eq!(manifest.len(), 2);
+    assert!(!std::path::Path::new(&minimal).join("lib").exists());
+    let result = run(&["build", "examples/project/main.ts", &dir, "--full-stdlib"]);
     assert!(
         result.status.success(),
         "{}",
@@ -68,23 +78,16 @@ fn standard_library_report() {
     assert!(result.status.success());
     let report: Value = serde_json::from_slice(&result.stdout).unwrap();
     let rows = report["scripts"].as_array().unwrap();
-    assert_eq!(rows.len(), corona::LEGACY_LIBRARY.len());
-    let mut migrated = 0;
-    for (row, &(phase, path, original)) in rows.iter().zip(corona::LEGACY_LIBRARY) {
+    let library = corona::library().unwrap();
+    assert_eq!(rows.len(), library.len());
+    for (row, (phase, path, bytes)) in rows.iter().zip(library) {
         assert_eq!(row["phase"], phase);
         assert_eq!(row["path"], path);
-        let changed = corona::library()
-            .unwrap()
-            .into_iter()
-            .find(|s| s.1 == path)
-            .unwrap()
-            .2
-            != original;
-        assert_eq!(row["source"], if changed { "ra3ts" } else { "lua" });
-        migrated += usize::from(changed);
+        assert_eq!(row["source"], "ra3ts");
+        assert_ne!(bytes, fs::read(format!("stdlib/{path}")).unwrap());
     }
-    assert_eq!(report["ra3ts"], migrated);
-    assert_eq!(report["lua"], rows.len() - migrated);
+    assert_eq!(report["ra3ts"], rows.len());
+    assert_eq!(report["lua"], 0);
 }
 
 #[test]
@@ -142,4 +145,93 @@ fn verification_cli_reports_and_rejects_before_packaging() {
             .contains('7')
     );
     assert!(!std::path::Path::new(&dir).exists());
+}
+
+#[test]
+fn proof_workflow() {
+    let base = format!("target/proof-workflow-{}", std::process::id());
+    let rules = format!("{base}/rules");
+    let entry = format!("{base}/main.ts");
+    let out = format!("{base}/out");
+    fs::create_dir_all(&rules).unwrap();
+    fs::write(format!("{rules}/reward.ts"),"export function reward(n:int):int requires n>=0 && n<=100; ensures result==n*100; {return n*100;}").unwrap();
+    fs::write(
+        &entry,
+        r#"import {reward} from "./rules/reward";
+function plain():boolean{return true;}
+print(reward(2)); frame {assert(GetFrame()<3);}"#,
+    )
+    .unwrap();
+    let parse = |args: &[&str]| -> Value {
+        let r = run(args);
+        assert!(r.status.success(), "{}", String::from_utf8_lossy(&r.stderr));
+        serde_json::from_slice(&r.stdout).unwrap()
+    };
+    assert!(parse(&["prove", &entry])["solverChecks"].as_u64().unwrap() > 0);
+    let c = parse(&["coverage", &entry]);
+    assert_eq!(c["percent"], 50.0);
+    assert_eq!(c["functions"][1]["line"], 2);
+    assert_eq!(parse(&["verify", &entry, "2"])["frames"], 2);
+    assert!(!run(&["verify", &entry, "3"]).status.success());
+    assert!(
+        !run(&["build", &entry, &out, "--strict-proof"])
+            .status
+            .success()
+    );
+    assert!(!std::path::Path::new(&out).exists());
+    assert!(
+        run(&[
+            "build",
+            &entry,
+            &out,
+            "--strict-proof",
+            "--core",
+            &rules,
+            "--full-stdlib"
+        ])
+        .status
+        .success()
+    );
+    assert_eq!(
+        parse(&["prove", "--all", &base])["entries"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+    fs::write(format!("{base}/bad.ts"), "prove bad(x:boolean){return x;}").unwrap();
+    let failed = run(&["prove", "--all", &base]);
+    assert!(!failed.status.success());
+    assert_eq!(
+        serde_json::from_slice::<Value>(&failed.stderr).unwrap()["errors"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+}
+
+#[test]
+fn language_manual_examples() {
+    let text = include_str!("../LANGUAGE.md").replace("\r\n", "\n");
+    let dir = format!("target/manual-test-{}", std::process::id());
+    fs::create_dir_all(&dir).unwrap();
+    let mut count = 0;
+    for block in text.split("```ts\n").skip(1) {
+        let (code, _) = block.split_once("\n```").expect("unterminated example");
+        let file = if code.starts_with("export function ready") {
+            format!("{dir}/rules.ts")
+        } else {
+            format!("{dir}/example{count}.ts")
+        };
+        fs::write(&file, code).unwrap();
+        let result = run(&["run", &file, "5"]);
+        assert!(
+            result.status.success(),
+            "{code}\n{}",
+            String::from_utf8_lossy(&result.stderr)
+        );
+        count += 1;
+    }
+    assert!(count >= 23);
 }

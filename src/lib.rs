@@ -21,6 +21,15 @@ static FIELDS: LazyLock<std::collections::HashSet<&str>> =
 fn numeric_enum(name: &str) -> bool {
     matches!(name, "StanceEnum" | "LoggerLevelEnum" | "LoggerTargetEnum")
 }
+fn string_enum(name: &str) -> bool {
+    static NAMES: LazyLock<std::collections::HashSet<&str>> = LazyLock::new(|| {
+        ENUMS
+            .lines()
+            .filter_map(|row| row.split_once('.').map(|x| x.0))
+            .collect()
+    });
+    name.ends_with("Enum") && name != "ColorEnum" && !numeric_enum(name) && NAMES.contains(name)
+}
 pub const API: &str = include_str!("../stdlib/api.txt");
 pub const MEMBERS: &str = include_str!("../stdlib/fields.txt");
 static ATTRS: LazyLock<HashMap<&str, &str>> =
@@ -37,7 +46,9 @@ pub struct Program {
     pub init: String,
     pub frame: String,
     pub cases: usize,
+    pub functions: std::collections::BTreeMap<usize, Value>,
     pub checks: Vec<Value>,
+    pub methods: std::collections::HashSet<String>,
 }
 #[derive(Clone)]
 struct Sig {
@@ -551,11 +562,9 @@ impl<'a> Parser<'a> {
                 || (actual == "never[]" && expected.ends_with("[]"))
                 || (expected == "table"
                     && (actual.ends_with("[]") || actual.starts_with("Record<")))
-                || (expected == "string"
-                    && actual.ends_with("Enum")
-                    && actual != "ColorEnum"
-                    && !numeric_enum(actual)
-                    && FIELDS.iter().any(|k| k.starts_with(&format!("{actual}."))))
+                || (expected == "string" && string_enum(actual))
+                || (actual == "string" && string_enum(expected))
+                || (actual == "string[]" && expected.strip_suffix("[]").is_some_and(string_enum))
                 || (expected == "number" && numeric_enum(actual))
                 || self.implements(actual, expected)
                 || self.record_matches(actual, expected)
@@ -1068,6 +1077,9 @@ impl<'a> Parser<'a> {
     }
     fn call(&mut self, pos: usize, name: &str, callee: &str) -> R<Expr> {
         self.access(pos, name)?;
+        if name.contains(':') {
+            self.out.methods.insert(name.to_owned());
+        }
         let sig = self
             .funcs
             .get(name)
@@ -1291,6 +1303,17 @@ impl<'a> Parser<'a> {
         self.need(")")?;
         Ok((array, sig))
     }
+    fn register_function(&mut self, pos: usize, name: &str) {
+        let at = self.t[pos].1;
+        let covered =
+            self.out.checks.iter().any(|c| {
+                c["contractOffset"].as_u64() == Some(at as u64) && c["status"] == "proved"
+            });
+        let line = self.src[..at].matches('\n').count() + 1;
+        self.out
+            .functions
+            .insert(at, json!({"name":name,"line":line,"covered":covered}));
+    }
     fn procedure(&mut self, namespace: Option<&str>, class: Option<&str>) -> R<()> {
         let pos = self.i;
         let id = self.id()?;
@@ -1303,6 +1326,7 @@ impl<'a> Parser<'a> {
         if self.funcs.contains_key(&name) || self.vars.contains_key(&name) {
             return Err(self.at(pos, "E204", "名称重复"));
         }
+        self.register_function(pos, &name);
         let old_scope = self.generic.scope.clone();
         if self.peek() == "<" {
             let params = self.type_parameters()?;
@@ -1454,6 +1478,9 @@ impl<'a> Parser<'a> {
     fn function(&mut self, proof: bool) -> R<()> {
         let pos = self.i;
         let name = self.id()?;
+        if !proof {
+            self.register_function(pos, name);
+        }
         if self.funcs.contains_key(name) || self.vars.contains_key(name) {
             return Err(self.at(pos, "E204", "名称重复，请重命名"));
         }
@@ -1741,53 +1768,35 @@ impl<'a> Parser<'a> {
     }
 }
 
-pub const LEGACY_LIBRARY: &[(&str, &str, &[u8])] =
-    include!(concat!(env!("OUT_DIR"), "/library.rs"));
+#[cfg(test)]
+const LEGACY_LIBRARY: &[(&str, &str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/library.rs"));
 pub type Script = (&'static str, &'static str, &'static [u8]);
 const MIGRATIONS: &[(&str, &str, &str)] = include!(concat!(env!("OUT_DIR"), "/migrations.rs"));
-static MIGRATED: LazyLock<R<HashMap<&'static str, String>>> = LazyLock::new(|| {
-    let mut compiled = HashMap::new();
-    for &(path, ns, source) in MIGRATIONS {
-        let p = compile_source(source, Some(ns)).map_err(|mut e| {
-            e["file"] = json!(path);
-            e
-        })?;
-        if !p.frame.is_empty() || !LEGACY_LIBRARY.iter().any(|(_, name, _)| *name == path) {
-            return Err(json!({"code":"E402","path":path}));
-        }
-        compiled.insert(path, p.init);
-    }
-    Ok(compiled)
-});
-/// Validate all replacements and report the implementation in deployment order.
+mod linker;
+pub use linker::{library, library_for};
 pub fn library_status() -> R<Value> {
-    let modules = MIGRATED.as_ref().map_err(Clone::clone)?;
-    let scripts: Vec<_> = LEGACY_LIBRARY.iter().map(|&(phase,path,_)| {
-        json!({"phase":phase,"path":path,"source":if modules.contains_key(path) {"ra3ts"} else {"lua"}})
-    }).collect();
-    Ok(json!({"ra3ts":modules.len(),"lua":scripts.len()-modules.len(),"scripts":scripts}))
-}
-/// Preserve the original path, run mode and position of each migrated module.
-pub fn library() -> R<Vec<Script>> {
-    let modules = MIGRATED.as_ref().map_err(Clone::clone)?;
-    Ok(LEGACY_LIBRARY
-        .iter()
-        .map(|&(phase, path, data)| {
-            (
-                phase,
-                path,
-                modules.get(path).map_or(data, |s| s.as_bytes()),
-            )
-        })
-        .collect())
+    let scripts: Vec<_> = library()?
+        .into_iter()
+        .map(|(phase, path, _)| json!({"phase":phase,"path":path,"source":"ra3ts"}))
+        .collect();
+    Ok(json!({"ra3ts":scripts.len(),"lua":0,"scripts":scripts}))
 }
 /// Compile first, then run in an isolated RA3 Lua 4 state with a small offline host.
 pub fn simulate(src: &str, frames: usize) -> R<()> {
     run_program(&compile(src)?, frames)
 }
 pub fn run_program(p: &Program, frames: usize) -> R<()> {
+    execute(p, frames, false)
+}
+pub fn verify_program(p: &Program, frames: usize) -> R<()> {
+    execute(p, frames, true)
+}
+fn execute(p: &Program, frames: usize, quiet: bool) -> R<()> {
     let vm = Vm::new();
-    let scripts = library()?;
+    let scripts = library_for(p)?;
+    if quiet && !vm.run("function print(...) end") {
+        return Err(json!({"code":"E501","stage":"verify"}));
+    }
     if !vm.run(include_str!("../tools/mock.lua")) {
         return Err(json!({"code":"E501","stage":"mock"}));
     }
@@ -1802,9 +1811,10 @@ pub fn run_program(p: &Program, frames: usize) -> R<()> {
     // Initialization happens once, then periodic scripts follow manifest order.
     for tick in 0..=frames {
         run("host", &format!("mock_frame = {tick}"), tick)?;
-        for &(phase, path, bytes) in &scripts {
+        for (phase, path, bytes) in &scripts {
+            let phase = *phase;
             if (tick == 0 && phase == "once") || (tick > 0 && phase == "frame") {
-                run(path, std::str::from_utf8(bytes).unwrap(), tick)?;
+                run(path, bytes, tick)?;
             }
         }
         if tick == 0 {

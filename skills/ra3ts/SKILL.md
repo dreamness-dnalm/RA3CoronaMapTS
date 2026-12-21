@@ -1,0 +1,42 @@
+---
+name: ra3ts
+description: 编写、迁移、检查和编译 RA3 日冕地图的 ra3ts 脚本。适用于 ra3ts CLI、日冕 Lua4 标准库、地图帧序、prove 契约和 manifest.json 部署问题。普通 TypeScript、Node.js 或其他 Lua 项目不适用。
+---
+
+# ra3ts 日冕地图开发
+
+## 找到入口和工具
+
+- 先确认地图入口、依赖和项目已有的构建命令。已有地图沿用其资源名、玩家标识和触发时机。新项目可复制 [最小入口](assets/main.ts) 到用户项目，修改副本。
+- 用 `ra3ts --version` 确认版本。在解压目录用 `.\ra3ts.exe`，在其他目录用可执行文件绝对路径或 PATH 中的命令。技能单独安装时不含编译器，可从 [GitHub Releases](https://github.com/dreamness-dnalm/RA3CoronaMapTS/releases) 获取。源码仓库中可用 `cargo run --locked -- check <入口>`。
+- 先用 `ra3ts api UnitHelper.get_unit_from_name`、`ra3ts api Unit:is_alive` 等查实际签名。结果按名称、返回类型、参数类型排列。冒号表示隐式 self，源码中仍写 `unit.is_alive()`。返回类型 unknown 的接口只能独立调用。不要凭空补游戏 API 或用空实现让检查通过。
+
+## 编写脚本
+
+- 使用 UTF-8 的 .ts 文件、分号和大括号。普通变量必须初始化。函数先声明后调用，写明参数和返回类型。文件开头使用相对路径具名导入。依赖按源码顺序深度优先初始化一次。
+- 顶层只运行一次。把需要跨帧保留的状态放在顶层，把每帧逻辑写在 `frame { ... }` 中。一次性动作加状态判断，避免反复创建单位或注册回调。箭头回调按值捕获局部变量，顶层变量在调用时读取。
+- RA3 Lua4 中只有 nil 和 false 为假，两者不相等。0 和空字符串为真。`&&` 和 `||` 短路并返回 boolean。判断归零写 `count === 0`，缺省值用 `value ?? fallback`。`0 && true` 为 true，`0 == true` 为 false。
+- 普通数组从 0 开始，读取可能返回 nil，写入只允许覆盖或在末尾追加。RichArray 从 1 开始。Record 保留原键。多返回值用 `const [a, b] = f();`，普通调用只取首值。
+- v0.1.2 支持直接向 ThingEnum 等字符串枚举传入自定义资源名，例如 `UIModule.show_unit_intro("ModTank");`。先查已有成员，未收录时向地图资源表核对字符串。数字枚举和颜色对象仍有类型限制。
+- 对象通过标准库工厂取得，先判空。不要手写 tag 或把游戏引擎声明打包为实现。涉及单位、调度和证明时查 [地图模式与诊断](references/patterns.md)。
+
+## 复杂业务先验证规则
+
+先从需求中提取边界、状态转移和失败条件，写 prove 或 model。存在反例时说明冲突，避免为了通过检查擅自放宽规则。再把前提和预期结果写进实际业务函数的 requires 和 ensures，最后接入游戏 API。独立模型不会自动证明实现与模型一致。
+
+先查看无参数 ra3ts 的 usage 判断命令支持情况。v0.1.2 可执行 `ra3ts prove --all .` 汇总各入口，`ra3ts coverage main.ts` 查看具名函数契约覆盖，`ra3ts verify main.ts 5` 联合检查并离线运行。选取实际导入的核心业务目录执行 `ra3ts build main.ts out --strict-proof --core rules`。范围相对工作目录，允许重复 --core。省略范围要求整个入口依赖图都有契约。只有 requires 也会计入覆盖，仍须核对 ensures 是否表达业务需求。已发布 v0.1.1 使用下方基础命令。
+
+## 检查、运行与交付
+
+按任务需要执行下列命令。替换示例路径，检查每条命令的退出码。编译地图用 ra3ts，避免让 tsc 改写方言语法。
+
+```powershell
+ra3ts check main.ts
+ra3ts run main.ts 5
+ra3ts build main.ts out
+```
+
+1. 检查失败时先读取 stderr 的 JSON，按 file、line、column 定位首个错误，结合 found、message、counterexample 或 trace 修改源文件并重跑。保留有意义的断言与契约。超时或缺少求解器不能计为证明通过。
+2. run 的帧数 0 只验证初始化。覆盖事件发生前、当帧和下一帧，必要时增加帧数。离线环境只模拟部分引擎，区分缺少模拟和脚本逻辑失败。不要在多人地图启用会执行聊天内容的 ChatLuaHelper.setup()。
+3. build 使用独立输出目录，会覆盖同名文件，旧输出可能残留。成功后读取 manifest.json，逐项确认路径存在，按清单顺序保留 enabled、runOnce、interval。清单中默认禁用的读档脚本仍须部署。v0.1.2 按需输出标准库，外部 Lua 动态依赖可用 `ra3ts build main.ts out --full-stdlib`。旧版 v0.1.1 默认全量输出，不支持该选项。不要自行排序、合并脚本或额外复制原版 Lua 库。
+4. 交付时说明入口、构建目录、清单位置、已运行的检查和仍需实机验证的条件。仅在实际完成时声称已导入地图或完成实机验证。

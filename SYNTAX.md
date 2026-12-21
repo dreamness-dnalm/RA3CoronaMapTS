@@ -1,5 +1,7 @@
 ﻿# ra3ts 与 TypeScript 语法对照
 
+[阅读 ra3ts 语言手册](LANGUAGE.md)，按主题学习语法、运行示例并查看与标准 TypeScript 的差异。
+
 依据当前 [Rust 编译器](src/lib.rs) 和 [回归测试](src/tests.rs)。标准 TS 一栏表示可表达的语法，实际代码还受编译选项和类型检查影响。运行时差异以 JavaScript 为参照。
 
 ## 当前能写到什么程度
@@ -79,6 +81,7 @@
 | Record<K, V> | 键为 string 或 number，值为单一非空类型。用 {} 初始化，按原键读写，读取包含 nil，写入 nil 删除该键。暂不支持嵌套字典 |
 | 数组 | 零基稠密数组，支持 length、push、for...of 和多维类型。读取为元素或 nil。`a[i] = v` 允许覆盖和末尾追加。复合赋值、后缀更新必须指向已有元素。负数、非整数、空洞及 nil 写入会失败。多维写入先取出并判空内层数组 |
 | 元组、解构 | 多返回函数可标注 `[number, boolean]`，使用 `return [n, ok];` 和 `const [n, ok] = f();`。普通调用只取首值。库内用 `[any, ...any[]]` 和尾部展开调用转发可变数量的 Lua 返回值 |
+| 标准库字符串枚举 | `ThingEnum` 等接受字符串字面量、`string` 变量和对应数组，如 `const ids: ThingEnum[] = [ThingEnum.SovietMiner, "ModTank"];`。直接引用不存在的成员仍报错。不同枚举不能直接混用。数字枚举、颜色对象和用户自定义枚举保留原检查。 |
 | enum | 支持显式数字和字符串常量，库枚举可直接引用。动态查询 `StanceEnum[key]` 要求字符串键，返回值可能为 nil，使用前须判空 |
 | class、constructor、this、new | 每类共享一个 tag。实例字段应先声明，再在构造器内初始化，实例方法放在构造器之后。支持 public、private、readonly、static 字段和静态方法。静态字段声明时初始化。无字段的静态工具类可省略构造器 |
 | 标准库对象 | Unit、FilterBuilder、Filter 等通过工厂获得。自动传递 self，支持字段读取、方法调用和链式构建 |

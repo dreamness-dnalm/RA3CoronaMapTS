@@ -1,10 +1,22 @@
+mod commands;
 use corona::{API, compile_file, library, run_program};
 use serde_json::{Value, json};
 use std::{env, fs, path::Path, process::ExitCode};
-fn build(dir: &Path, p: corona::Program) -> std::io::Result<()> {
+fn build(dir: &Path, p: corona::Program, full: bool) -> std::io::Result<()> {
     fs::create_dir_all(dir)?;
     let mut steps = vec![];
-    for (phase, path, data) in library().map_err(|e| std::io::Error::other(e.to_string()))? {
+    let scripts = if full {
+        library().map(|all| {
+            all.into_iter()
+                .map(|(phase, path, data)| {
+                    (phase, path, std::str::from_utf8(data).unwrap().to_owned())
+                })
+                .collect()
+        })
+    } else {
+        corona::library_for(&p)
+    };
+    for (phase, path, data) in scripts.map_err(|e| std::io::Error::other(e.to_string()))? {
         let file = dir.join(path);
         fs::create_dir_all(file.parent().unwrap())?;
         fs::write(file, data)?;
@@ -31,7 +43,7 @@ fn build(dir: &Path, p: corona::Program) -> std::io::Result<()> {
 fn cli() -> Result<(), Value> {
     let a: Vec<_> = env::args().skip(1).collect();
     let io = |e: std::io::Error| json!({"code":"E001","message":e.to_string()});
-    let usage = json!({"usage":"ra3ts --version | check FILE | build FILE DIR | run FILE [FRAMES] | api [FILTER] | stdlib"});
+    let usage = json!({"usage":"ra3ts --version | check FILE | prove FILE | prove --all [DIR] | coverage FILE | verify FILE [FRAMES] | build FILE DIR [--full-stdlib] [--strict-proof [--core PATH]...] | run FILE [FRAMES] | api [FILTER] | stdlib"});
     if a == ["--version"] || a == ["-V"] {
         println!("ra3ts {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
@@ -54,31 +66,55 @@ fn cli() -> Result<(), Value> {
     if a.len() < 2 {
         return Err(usage);
     }
+    if a[0] == "prove" && a[1] == "--all" && a.len() <= 3 {
+        return commands::all(Path::new(a.get(2).map_or(".", String::as_str)));
+    }
     let program = compile_file(&a[1])?;
     match a[0].as_str() {
-        "check" if a.len() == 2 => {
-            let p = program;
-            let obligations: u64 = p
-                .checks
-                .iter()
-                .filter_map(|v| v["obligations"].as_u64())
-                .sum();
-            let properties = p
-                .checks
-                .iter()
-                .filter(|v| v.get("property").is_some())
-                .count();
-            println!(
-                "{}",
-                json!({"ok":true,"proofCases":p.cases,"solverChecks":obligations,"temporalProperties":properties,"verification":p.checks})
-            );
+        "check" | "prove" if a.len() == 2 => println!("{}", commands::report(&program)),
+        "coverage" if a.len() == 2 => println!("{}", commands::coverage(&program, &[])?),
+        "verify" if a.len() <= 3 => {
+            let frames = a
+                .get(2)
+                .map_or(Ok(1), |n| n.parse::<usize>())
+                .map_err(|_| json!({"code":"E002","message":"帧数应为非负整数"}))?;
+            corona::verify_program(&program, frames)?;
+            let mut report = commands::report(&program);
+            report["frames"] = json!(frames);
+            report["coverage"] = commands::coverage(&program, &[])?;
+            println!("{report}");
         }
-        "build" if a.len() == 3 => build(Path::new(&a[2]), program).map_err(io)?,
+        "build" if a.len() >= 3 => {
+            let mut flags = a[3..].iter();
+            let (mut full, mut strict) = (false, false);
+            let mut cores = vec![];
+            while let Some(flag) = flags.next() {
+                match flag.as_str() {
+                    "--full-stdlib" => full = true,
+                    "--strict-proof" => strict = true,
+                    "--core" => cores.push(
+                        fs::canonicalize(flags.next().ok_or_else(|| usage.clone())?).map_err(io)?,
+                    ),
+                    _ => return Err(usage),
+                }
+            }
+            if strict {
+                let c = commands::coverage(&program, &cores)?;
+                if c["total"] == 0 || c["total"] != c["covered"] {
+                    return Err(
+                        json!({"code":"E340","message":"严格构建要求选定范围内每个函数都有已验证契约，或使用 --core 选择业务模块","coverage":c}),
+                    );
+                }
+            } else if !cores.is_empty() {
+                return Err(usage);
+            }
+            build(Path::new(&a[2]), program, full).map_err(io)?
+        }
         "run" if a.len() <= 3 => run_program(
             &program,
             a.get(2)
                 .map_or(Ok(1), |s| s.parse())
-                .map_err(|_| json!({"code":"E002","message":"帧数应为非负整数"}))?,
+                .map_err(|_| json!({"code":"E002","message":"甯ф暟搴斾负闈炶礋鏁存暟"}))?,
         )?,
         _ => return Err(usage),
     }

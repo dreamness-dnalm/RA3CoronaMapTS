@@ -1065,7 +1065,7 @@ impl<'a> Plan<'a> {
         let end = c.body.1 + 1;
         let id = owner.map_or_else(|| name.to_string(), |class| format!("{class}.{name}"));
         self.proofs.push(
-            json!({"name":id,"status":"proved","obligations":checker.solver.count,"engine":"z3","assumptions":checker.assumptions}),
+            json!({"name":id,"contractOffset":if !proof && (!c.post.is_empty() || !c.pre.is_empty() || !inv.is_empty()) {Some(p.t[start].1)} else {None},"status":"proved","obligations":checker.solver.count,"engine":"z3","assumptions":checker.assumptions}),
         );
         self.reads.extend(checker.reads);
         self.verified.push((start, end));

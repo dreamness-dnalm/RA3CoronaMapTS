@@ -2059,3 +2059,69 @@ fn module_members_do_not_alias_lexical_names() {
     std::fs::write(&main,r#"import {Rank as LocalRank} from "./unit"; const level=7; const r=new LocalRank();assert(r.level()==3 && level==7);"#).unwrap();
     run_program(&compile_file(main).unwrap(), 0).unwrap();
 }
+
+#[test]
+fn open_resource_names() {
+    let p = compile(r#"
+        const mod: string = "ModTank";
+        const kind: ThingEnum = mod;
+        const kinds: ThingEnum[] = ["ModTank", "ModPlane"];
+        FilterHelper.new_filter_builder().add_include_things([ThingEnum.SovietMiner, mod]).add_exclude_things(kinds).build();
+        UIModule.show_unit_intro(kind);
+        UIModule.show_unit_intro("ModTank");
+        UIModule.show_unit_intro(mod);
+    "#).unwrap();
+    assert!(p.init.contains("\"ModTank\""));
+    for bad in [
+        "UIModule.show_unit_intro(4);",
+        "let x: StanceEnum = \"guard\";",
+        "let c: ColorEnum = \"red\";",
+        "enum LocalEnum { A=\"a\" } let x:LocalEnum=\"other\";",
+        "UIModule.show_unit_intro(FactionEnum.ALLIED);",
+    ] {
+        assert!(compile(bad).is_err(), "{bad}");
+    }
+    assert_eq!(
+        compile("print(ThingEnum.Missing);").unwrap_err()["code"],
+        "E201"
+    );
+}
+
+#[test]
+fn selective_library() {
+    let select = |src: &str| library_for(&compile(src).unwrap()).unwrap();
+    assert!(select(r#"print("ThingEnum SchedulerModule");"#).is_empty());
+    let one = select("frame {print(ThingEnum.SovietMiner);}");
+    assert_eq!(one.len(), 1);
+    assert_eq!(one[0].1, "lib/enums/ThingEnum.lua");
+    let custom = select(r#"UIModule.show_unit_intro("ModTank");"#);
+    assert!(custom.iter().any(|m| m.1.ends_with("/UIModule.lua")));
+    assert!(!custom.iter().any(|m| m.1.ends_with("/ThingEnum.lua")));
+    let unit = select("const u=UnitHelper.get_unit_from_id(7); if(u!==nil){u.hunt();}");
+    assert!(unit.iter().any(|m| m.1.ends_with("/Unit_attack_part.lua")));
+    assert!(
+        !unit
+            .iter()
+            .any(|m| m.1.ends_with("/Team_attack_part.lua") || m.1.ends_with("/Unit_ui_part.lua"))
+    );
+    let events = select(include_str!("../examples/events.ts"));
+    for runner in ["SchedulerModuleRunner.lua", "EventSysRunner.lua"] {
+        assert!(
+            events
+                .iter()
+                .any(|m| m.0 == "frame" && m.1.ends_with(runner))
+        );
+    }
+    let scripts = select("ArchiveModule.disable_save_feature();");
+    assert!(
+        scripts
+            .iter()
+            .any(|m| m.0 == "disabled" && m.1.ends_with("LuaLibAutoLoadRunner.lua"))
+    );
+    let loader = &scripts.last().unwrap().2;
+    assert!(loader.contains("\"_meta.lua\""));
+    assert!(!loader.contains("\"MusicEnum.lua\""));
+    for (_, path, _) in scripts.iter().filter(|m| m.0 == "once") {
+        assert!(loader.contains(&format!("\"{}\"", path.rsplit('/').next().unwrap())));
+    }
+}

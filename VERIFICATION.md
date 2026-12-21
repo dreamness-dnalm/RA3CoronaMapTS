@@ -2,6 +2,25 @@
 
 完整可运行示例见 [examples/proofs.ts](examples/proofs.ts)。示例需要 ra3ts v0.1.1 或更高版本。Windows x64 发布包已包含 Z3，可直接运行下方的 ra3ts 命令。从源码安装时先准备 Z3。
 
+## 证明优先的开发流程
+
+先把胜负互斥、奖励上限等需求写成 `prove` 或有限状态 `model`。用反例修正规则，再为纯函数写契约和实现。最后接入引擎，在关键帧前后运行断言。需求证明不会自动约束另一段实现，应在实际函数上声明 `ensures`。
+
+```powershell
+ra3ts prove examples/proofs.ts
+ra3ts prove --all examples
+ra3ts coverage examples/proofs.ts
+ra3ts verify examples/proofs.ts 5
+ra3ts build examples/proofs.ts target/verified --strict-proof
+```
+
+- `prove FILE` 与 `check` 共用类型检查和验证器，不执行地图。检查成功时仍须看 proofCases、solverChecks 和 temporalProperties，三者都为零表示没有执行证明。
+- `prove --all [DIR]` 默认扫描当前目录，按路径排序，每个 .ts 文件作为独立入口并解析其依赖。共享依赖可能重复验证，不能把各入口的检查数当作去重总数。跳过符号链接、隐藏目录、target、node_modules、dist、out、stdlib、vendor 和 .d.ts。空目录报 E342。失败时 stderr 的 errors 汇总全部失败入口，entries 保留成功入口。
+- `coverage FILE` 先执行检查，再统计该入口和导入模块的具名函数、显式构造函数及方法。已验证的 requires、ensures 或类不变量计为覆盖。仅有 int、循环检查或独立 prove 不计入。匿名回调、frame、宿主声明和标准库不计入。无函数时 percent 为 null。覆盖率不衡量契约强度，只有前置条件无法保证返回值正确。
+- `ra3ts build main.ts out --strict-proof --core rules --core src/economy.ts` 对入口依赖中指定的文件或目录要求全部覆盖。路径相对当前工作目录，可重复指定。省略 --core 时检查整个入口依赖图。未覆盖或无函数报 E340，每个指定范围必须匹配函数，否则报 E341。失败时不写入地图，之前的输出仍可能存在。可与 --full-stdlib 同用。范围外已有的证明仍必须通过。
+- `verify FILE [FRAMES]` 检查成功后离线执行，默认一帧，0 只运行初始化。成功时 stdout 输出单个 JSON，含帧数、证明报告和覆盖率。脚本 print 静默，需要日志时使用 run。离线通过仍需实机验证引擎假设。
+- v0.1.2 支持以上命令。已发布的 v0.1.1 使用下方基础命令。
+
 ## 环境与命令
 
 ```powershell
