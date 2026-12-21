@@ -6,6 +6,8 @@ import subprocess
 import zipfile
 from pathlib import Path
 
+from package_skill import write_skill
+
 root = Path(__file__).resolve().parents[1]
 
 
@@ -31,13 +33,10 @@ def package():
         files[path.relative_to(root).as_posix()] = path
 
     skill = args.out / "ra3ts-skill.zip"
-    with zipfile.ZipFile(skill, "w", zipfile.ZIP_DEFLATED) as z:
-        for item in ("SKILL.md", "agents/openai.yaml", "assets/main.ts", "references/patterns.md"):
-            key = "skills/ra3ts/" + item
-            files[key] = root / key
-            z.write(files[key], "ra3ts/" + item)
-
+    resources = write_skill(skill, version)
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for item, data in resources.items():
+            z.writestr(f"{name}/skills/ra3ts/{item}", data)
         for item, path in files.items():
             z.write(path, f"{name}/{item}")
         for doc in ("README.md", "LANGUAGE.md", "SYNTAX.md", "VERIFICATION.md", "DESIGN.md"):

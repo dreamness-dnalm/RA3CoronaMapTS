@@ -5,6 +5,16 @@ description: 编写、迁移、检查和编译 RA3 日冕地图的 ra3ts 脚本�
 
 # ra3ts 日冕地图开发
 
+## 按任务查阅离线资料
+
+只读当前任务相关的小节。遇到不确定的语法先查手册，再用目标版本的编译器验证。随包资料版本见技能目录内的 `references/VERSION`。若与 `ra3ts --version` 不同，以实际编译器的签名和检查结果为准。
+
+- 新写脚本查[语言手册](../../LANGUAGE.md)。迁移 TS 或处理不支持的写法查[语法对照](../../SYNTAX.md)。
+- 设计业务规则、检查反例或配置严格构建查[验证指南](../../VERIFICATION.md)和[证明示例](../../examples/proofs.ts)。
+- 使用 Unit、Filter、事件和读档查[标准库说明](../../stdlib/README.md)、[过滤器示例](../../examples/filter.ts)和[事件示例](../../examples/events.ts)。诊断报错查[地图模式与诊断](references/patterns.md)。
+- 查函数搜[函数签名](../../stdlib/api.txt)，查字段搜[字段类型](../../stdlib/fields.txt)，查资源搜[枚举成员](../../stdlib/enums.txt)。按名称精确搜索，避免整表加载。例如在技能目录执行 `rg "^Unit:is_alive " references/api.txt`。字段每行是字段名和类型，枚举每行是一个完整成员名。原生声明见[引擎签名](../../stdlib/native/engine.d.ts)。
+- 示例路径以资料目录为基准。把多文件示例复制到独立目录时保留相对路径。没有编译器时可离线查阅和编写，明确说明尚未运行验证。
+
 ## 找到入口和工具
 
 - 先确认地图入口、依赖和项目已有的构建命令。已有地图沿用其资源名、玩家标识和触发时机。新项目可复制 [最小入口](assets/main.ts) 到用户项目，修改副本。

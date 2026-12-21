@@ -73,6 +73,10 @@ cargo fmt --check
 
 ## Codex 技能
 
-Windows 发布包内含 `skills/ra3ts`。将整个 `ra3ts` 文件夹复制到 `$CODEX_HOME/skills/`（默认 `~/.codex/skills/`），也可直接将 [ra3ts-skill.zip](https://github.com/dreamness-dnalm/RA3CoronaMapTS/releases/download/v0.1.2/ra3ts-skill.zip) 解压到该目录。确认 `skills/ra3ts/SKILL.md` 存在。
+v0.1.3 起，技能包内置语言手册、语法对照、证明指南、标准库索引和示例，可离线查阅。
+
+Windows 发布包内含 `skills/ra3ts`。将整个 `ra3ts` 文件夹复制到 `$CODEX_HOME/skills/`（默认 `~/.codex/skills/`），也可直接将 [ra3ts-skill.zip](https://github.com/dreamness-dnalm/RA3CoronaMapTS/releases/download/v0.1.3/ra3ts-skill.zip) 解压到该目录。确认 `skills/ra3ts/SKILL.md` 存在。
 
 独立技能包不含编译器。将 `ra3ts.exe` 和 `z3.exe` 放在同一目录，将该目录加入 PATH 或在提示中提供路径。新建 Codex 会话后可输入 `$ra3ts 检查 main.ts，离线运行 5 帧并编译到 dist`。
+
+从源码生成离线技能包可用 Python 3.11+ 执行 `python tools/package_skill.py --out target/dist`，将生成的 `ra3ts-skill.zip` 解压到技能目录。仓库内的 `skills/ra3ts` 引用仓库原文，单独复制该源码目录会缺少参考资料。Windows 打包脚本会自动生成同一套离线文档、示例、引擎声明和 API 索引。更改手册时只需维护仓库原文。

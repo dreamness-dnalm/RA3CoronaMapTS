@@ -62,4 +62,4 @@ prove capped(n: int)
 | E330 至 E332 | 检查模型声明、trace 和 loopStart，确认触发条件可达 |
 | E501 / E502 | 按 stage、frame、path 缩小到初始化、帧执行或缺失的引擎模拟 |
 
-进一步查阅 [语法对照](https://github.com/dreamness-dnalm/RA3CoronaMapTS/blob/v0.1.2/SYNTAX.md) 与 [验证指南](https://github.com/dreamness-dnalm/RA3CoronaMapTS/blob/v0.1.2/VERIFICATION.md)。
+进一步查阅 [语法对照](../../../SYNTAX.md) 与 [验证指南](../../../VERIFICATION.md)。
