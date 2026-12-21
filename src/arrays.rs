@@ -83,6 +83,7 @@ impl Parser<'_> {
                 ty: format!("{value}|nil"),
             });
         }
+        let safe = self.proven_reads.contains(&self.t[self.i - 1].1);
         let ty = base
             .ty
             .strip_suffix("[]")
@@ -93,7 +94,7 @@ impl Parser<'_> {
         self.need("]")?;
         Ok(Expr {
             code: format!("{}[({}) + 1]", base.code, e.code),
-            ty: format!("{ty}|nil"),
+            ty: if safe { ty.into() } else { format!("{ty}|nil") },
         })
     }
 

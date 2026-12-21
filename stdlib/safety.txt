@@ -1,0 +1,14 @@
+# method  zero-based argument  lower bound  upper bound
+SchedulerModule.delay_call 1 1 2147483647
+SchedulerModule.call_every_x_frame 1 1 2147483647
+TopButtonModule.add_or_update_button 0 1 6
+TopButtonModule.set_button_enabled 0 1 6
+TopButtonModule.set_button_highlight 0 1 6
+TopButtonModule.set_button_hp_bar_value 0 1 6
+TopButtonModule.set_button_hp_bar_visible 0 1 6
+TopButtonModule.set_button_selected 0 1 6
+TopButtonModule.set_button_time_overlay_value 0 1 6
+TopButtonModule.set_button_time_overlay_visible 0 1 6
+TopButtonModule.set_button_visible 0 1 6
+# Explicit host postcondition assumed when verifying a wrapper.
+GetFrame result 0 2147483647

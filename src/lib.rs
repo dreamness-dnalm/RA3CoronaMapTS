@@ -1,7 +1,10 @@
 mod generics;
 mod project;
 mod records;
+mod solver;
 mod syntax;
+mod temporal;
+mod verify;
 pub use project::compile_file;
 mod arrays;
 mod callbacks;
@@ -34,6 +37,7 @@ pub struct Program {
     pub init: String,
     pub frame: String,
     pub cases: usize,
+    pub checks: Vec<Value>,
 }
 #[derive(Clone)]
 struct Sig {
@@ -49,6 +53,8 @@ struct Expr {
 }
 struct Parser<'a> {
     generic: generics::Generics,
+    guards: HashMap<usize, String>,
+    proven_reads: std::collections::HashSet<usize>,
     in_arrow: bool,
     expected: HashMap<usize, Sig>,
     arrow_signatures: HashMap<usize, Sig>,
@@ -81,6 +87,8 @@ fn parser(src: &str, funcs: HashMap<String, Sig>) -> Parser<'_> {
     t.push(("", src.len()));
     Parser {
         generic: Default::default(),
+        guards: Default::default(),
+        proven_reads: Default::default(),
         in_arrow: false,
         expected: Default::default(),
         arrow_signatures: Default::default(),
@@ -146,8 +154,22 @@ fn compile_source(src: &str, replace: Option<&str>) -> R<Program> {
         funcs.retain(|n, _| !n.starts_with(&prefix));
     }
     let mut p = parser(src, funcs);
+    if replace.is_none()
+        && p.t.iter().any(|t| {
+            matches!(
+                t.0,
+                "int" | "invariant" | "decreases" | "ensures" | "requires" | "prove"
+            )
+        })
+    {
+        verify::prepare(&mut p)?;
+    }
     while !p.peek().is_empty() {
-        if replace.is_some() && p.eat("extend") {
+        if replace.is_none() && p.peek() == "model" && p.t.get(p.i + 2).is_some_and(|t| t.0 == "{")
+        {
+            p.i += 1;
+            p.model()?;
+        } else if replace.is_some() && p.eat("extend") {
             let name = p.id()?;
             if !matches!(name, "Unit" | "Team") {
                 return Err(p.err("E225", "不支持该库类的扩展"));
@@ -244,7 +266,14 @@ fn compile_source(src: &str, replace: Option<&str>) -> R<Program> {
         } else if p.eat("function") {
             let start = p.i;
             let vars = p.vars.clone();
-            if let Err(e) = p.function(false) {
+            if !p.guards.is_empty()
+                && p.t[start..]
+                    .iter()
+                    .find(|t| t.0 == "{")
+                    .is_some_and(|t| p.guards.contains_key(&t.1))
+            {
+                p.procedure(None, None)?;
+            } else if let Err(e) = p.function(false) {
                 if !matches!(e["code"].as_str(), Some("E101" | "E301" | "E201" | "E102")) {
                     return Err(e);
                 }
@@ -666,6 +695,9 @@ impl<'a> Parser<'a> {
             if prec >= 4 {
                 self.check(pos, &lhs, ty)?;
                 self.check(pos, &rhs, ty)?;
+            }
+            if matches!(op, "/" | "%") && rhs.code.parse::<f64>() == Ok(0.0) {
+                return Err(self.at(pos, "E315", "除数不能为零"));
             }
             let lua = match op {
                 "&&" => "and",
@@ -1093,6 +1125,32 @@ impl<'a> Parser<'a> {
                     );
                 }
                 let e = self.expr(1)?;
+                if let Some(range) = verify::SAFETY.get(name)
+                    && range.arg == Some(args.len())
+                {
+                    let literal = e.code.parse::<f64>().ok().or_else(|| {
+                        e.code
+                            .strip_prefix("(- ")?
+                            .strip_suffix(')')?
+                            .parse::<f64>()
+                            .ok()
+                            .map(|v| -v)
+                    });
+                    if let Some(n) = literal
+                        && (n.fract() != 0.0 || n < range.low as f64 || n > range.high as f64)
+                    {
+                        return Err(self.at(
+                            i,
+                            "E319",
+                            &format!(
+                                "{name} 的第 {} 个参数须为 {} 到 {} 之间的整数",
+                                args.len() + 1,
+                                range.low,
+                                range.high
+                            ),
+                        ));
+                    }
+                }
                 if args.is_empty() {
                     first_callback = self.funcs.get(&e.ty).cloned();
                     if matches!(name, "FP.map" | "FP.filter" | "FP.foreach") {
@@ -1356,7 +1414,12 @@ impl<'a> Parser<'a> {
                 user: namespace.is_none() && class.is_none(),
             },
         );
-        let mut body = defaults + &self.block()?;
+        let guard = self
+            .guards
+            .get(&self.t[self.i].1)
+            .cloned()
+            .unwrap_or_default();
+        let mut body = defaults + &guard + &self.block()?;
         if ret != "void" && !self.returned {
             return Err(self.at(pos, "E215", "函数存在未返回结果的路径"));
         }
@@ -1755,3 +1818,6 @@ pub fn run_program(p: &Program, frames: usize) -> R<()> {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod proof_tests;

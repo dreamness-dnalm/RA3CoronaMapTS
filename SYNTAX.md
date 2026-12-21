@@ -111,7 +111,8 @@ frame { assert(delivered === 2); }
 ## 方言专用语法
 
 - frame 块按源码顺序合并，每帧执行。普通顶层语句只执行一次。
-- prove 对至多 12 个布尔形参做穷举证明，允许引用此前的单表达式纯函数。
+- 无契约的布尔 prove 对至多 12 个布尔形参做穷举证明。数值命题和带 requires 的命题由 Z3 检查。
+- 验证子集支持 int、requires、ensures、result、old、类和 while 的 invariant、整数 decreases。有限 model 支持 always、next、eventually。见 [验证指南](VERIFICATION.md) 和 [完整示例](examples/proofs.ts)。
 - `declare function` 只提供检查签名。游戏原生函数由引擎提供，离线运行还需相应模拟实现。
 
 ## P0、P1、P2 验证清单

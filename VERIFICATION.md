@@ -1,0 +1,90 @@
+# ra3ts 形式化验证指南
+
+完整可运行示例见 [examples/proofs.ts](examples/proofs.ts)。示例需要 ra3ts v0.1.1 或更高版本。Windows x64 发布包已包含 Z3，可直接运行下方的 ra3ts 命令。从源码安装时先准备 Z3。
+
+## 环境与命令
+
+```powershell
+python -m pip install --user z3-solver
+cargo install --path . --locked
+ra3ts check examples/proofs.ts
+ra3ts run examples/proofs.ts 2
+ra3ts build examples/proofs.ts target/proofs
+```
+
+数值验证调用 Z3 命令行程序。本机测试使用 Z3 5.5.0。可设置 `$env:RA3TS_Z3` 指向可信的 z3.exe 绝对路径。未设置时依次查找 ra3ts 可执行文件同目录、Windows 用户的 Python/bin 和 PATH。纯布尔枚举、有限模型检查和运行已生成的 Lua 无需求解器。
+
+check、build 和 run 共享编译验证入口。失败时返回非零退出码及 JSON 诊断，build 不生成新包，也不会删除旧包。成功时 check 输出以下数据。
+
+| 字段 | 含义 |
+|---|---|
+| proofCases | 原有 Lua 4 VM 布尔穷举的输入组合总数 |
+| solverChecks | 数值检查次数，包含入口可满足性、路径安全及契约检查 |
+| temporalProperties | 显式模型中验证的时序属性数 |
+| verification | 分项结果、引擎假设、可达状态数等 |
+
+编译通过只说明登记的检查通过。空清单不能解释成整个程序已经得到验证。
+
+## P0 数值和契约
+
+```ts
+function reward(level: int): int
+    requires level >= 1 && level <= 100;
+    ensures result == level * 100;
+{
+    return level * 100;
+}
+
+prove capped(n: int)
+    requires n >= 1 && n <= 100;
+{
+    return reward(n) <= 10000;
+}
+```
+
+- 每条 requires 是入口约束。验证器先检查约束是否有解，再证明所有可达返回路径满足每条 ensures。result 表示返回值，old(x) 或 old(this.money) 读取入口值。普通名字在后置条件中表示退出值。
+- int 是验证子集中的精确整数，范围为 ±9007199254740991，在 Lua 中仍是 number。整数加减乘和余数需要证明中间值也在范围内。除法产生 number。number 使用 IEEE 754 双精度、最近偶数舍入，要求输入和结果有限。目标游戏若采用不同的精度，需要重新核对这些结论。
+- 带契约或 int 签名的普通函数进入符号验证。支持标量、可空参数、int[]、局部变量、顺序赋值、if/else、三元表达式、短路、assert 和部分先前声明的非递归标量函数。未建模操作会拒绝验证。复杂程序宜先提取较小的纯规则函数。int 目前用于验证签名、受检局部变量和类字段，普通地图脚本继续使用 number。
+- 受检函数内的直接标量调用和可以静态求值的外部字面量调用会检查前置条件。普通脚本的动态调用、类方法入口等保留运行时类型、数值范围和 requires 断言。int[] 入口逐项检查，成本随数组长度增加。证明主体、后置条件、归纳条件和模型不进入地图。
+- 检查除零、空值使用、数组读取和写入的边界。受检数组按零基索引，需要证明 `0 <= i && i < a.length`。写入限单一数组上的元素替换。归纳循环不支持数组写入。普通数组读取仍可能是 nil，普通脚本中不会自动对任意动态表达式求解。
+
+## P1 对象、循环和标准库
+
+- 含 invariant 的类在构造后建立不变量，各方法以它为入口假设，并在所有正常退出路径重新证明它。字段限 private 或 readonly 标量，需要显式构造器。检查依赖于通过 ra3ts 接口使用对象，手写 Lua 直接改表可能破坏假设。
+- while 必须提供 invariant 和 decreases。先证明入口，再用新的符号表示可能被修改的变量。对任意满足不变量且循环条件成立的状态，证明一步后不变量仍成立，整数度量在循环头非负并严格下降。退出后使用不变量与条件为假的事实。归纳体暂不支持 break、continue 或提前返回。
+- [stdlib/safety.txt](stdlib/safety.txt) 登记了顶栏按钮位置 1 至 6 和调度帧数 1 至 2147483647 的参数约束。普通调用检查可识别的字面量，验证函数中支持已登记的数值参数表达式。GetFrame 的整数范围是建模假设，显示在 assumptions 中。调度帧数上限是验证模型选取的保守范围。没有证明游戏原生函数的实现或全部标准库行为。
+
+## P2 有限状态和跨帧性质
+
+```ts
+model Mission {
+    state Waiting initial;
+    state Running { started };
+    state Done { finished };
+    transition Waiting -> Running;
+    transition Running -> Done;
+    prove always { !(started && finished); }
+    prove next { Waiting implies Running; }
+    prove eventually { started implies finished; }
+}
+```
+
+每个 state 声明状态名和当帧为真的标志，其余标志为假。只有一个 initial。每条 transition 表示一个可能的下一帧，可声明多个后继。无出边的状态永久停留在自身。若允许等待，必须显式添加等待边。最多 4096 个状态。
+
+- always 检查所有可达状态。next 检查触发状态的每一个直接后继。eventually 要求从每一个可达的触发状态出发，所有路径最终满足目标，允许当前帧已经满足。省略 implies 时后两者从初始状态检查。
+- 给 Running 添加自身到自身的转移，模型就允许永远等待。eventually 将返回 E331，trace 给出路径，loopStart 是重复段的零基起点。不默认假定公平调度。
+- 结论仅覆盖显式模型。验证器不会自动从 frame、StateMachine、地图事件或引擎提取转移关系。模型必须覆盖实际可能发生的每一种转移，才能用于分析真实地图。
+
+## 诊断和边界
+
+| 错误码 | 含义 |
+|---|---|
+| E303 | 命题存在反例。Z3 反例中 variables 将符号映射回源码名，values 使用 SMT-LIB 表示 |
+| E310 | 无法启动求解器、超时、unknown 或验证资源超限，结论未定 |
+| E311 / E312 | 入口矛盾或超出当前验证子集 |
+| E313 / E314 | 调用不满足前置条件，或断言、后置条件失败 |
+| E315 至 E319 | 除零、越界、空值、数值范围及标准库参数问题 |
+| E320 至 E323 | 类不变量、循环初始条件、归纳保持、终止度量失败 |
+| E330 至 E332 | 模型声明无效、属性反例、触发条件不可达 |
+
+每个求解查询设置 5 秒限时，Z3 进程另设 10 秒限时。验证依赖词法分析、符号建模、编译器、Z3、修改版 Lua VM 和显式假设。它没有证明编译器自身的语义等价性，也不替代游戏内测试。

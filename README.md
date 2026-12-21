@@ -8,6 +8,7 @@ Windows x64 用户可从 [GitHub Releases](https://github.com/dreamness-dnalm/RA
 
 ```powershell
 .\ra3ts.exe --version
+.\ra3ts.exe check examples/proofs.ts
 .\ra3ts.exe run examples/mission/main.ts 5
 ```
 
@@ -40,6 +41,15 @@ check 检查类型、执行 prove 并校验 Lua 语法。run 默认执行一帧�
 示例中的 guard 是离线测试单位。真实地图须创建相应单位、计数器和文本资源。离线环境会加载整份脚本清单，但 [游戏模拟接口](tools/mock.lua) 只覆盖部分游戏行为。未模拟的函数可能在执行时失败。游戏版本、存档恢复和多人同步仍需要实机验证。
 
 详见 [语法对照表](SYNTAX.md)、[设计文档](DESIGN.md) 和 [迁移说明](stdlib/README.md)。
+
+## 形式化验证（v0.1.1）
+
+[证明示例](examples/proofs.ts) 包含数值命题、函数契约、类不变量、循环归纳和有限状态模型。详见 [验证指南](VERIFICATION.md)。Windows x64 发布包已附带 Z3，解压后请将 z3.exe 与 ra3ts.exe 放在同一目录。数值验证和完整测试套件需要 Z3，运行已编译的地图无需安装求解器。
+
+```powershell
+python -m pip install --user z3-solver
+cargo run --locked -- check examples/proofs.ts
+```
 
 ## 开发
 

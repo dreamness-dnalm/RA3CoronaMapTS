@@ -98,3 +98,48 @@ fn cli_version_matches_package() {
         );
     }
 }
+
+#[test]
+fn solver_absence_is_not_success() {
+    let output = Command::new(env!("CARGO_BIN_EXE_ra3ts"))
+        .env("RA3TS_Z3", "target/missing-z3-for-integration-test")
+        .args(["check", "examples/proofs.ts"])
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    let error: Value = serde_json::from_slice(&output.stderr).unwrap();
+    assert_eq!(error["code"], "E310");
+    let ok = Command::new(env!("CARGO_BIN_EXE_ra3ts"))
+        .env("RA3TS_Z3", "target/missing-z3-for-integration-test")
+        .args(["check", "examples/counter.ts"])
+        .output()
+        .unwrap();
+    assert!(ok.status.success());
+}
+
+#[test]
+fn verification_cli_reports_and_rejects_before_packaging() {
+    let output = run(&["check", "examples/proofs.ts"]);
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let report: Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert!(report["solverChecks"].as_u64().unwrap() > 0);
+    assert_eq!(report["temporalProperties"], 3);
+    let dir = format!("target/bad-proof-{}", std::process::id());
+    let src = format!("{dir}.ts");
+    fs::write(&src, "prove bad(n:int) requires n==7; {return n<7;}").unwrap();
+    let failed = run(&["build", &src, &dir]);
+    assert!(!failed.status.success());
+    let err: Value = serde_json::from_slice(&failed.stderr).unwrap();
+    assert_eq!(err["code"], "E303");
+    assert!(
+        err["counterexample"]["values"]
+            .as_str()
+            .unwrap()
+            .contains('7')
+    );
+    assert!(!std::path::Path::new(&dir).exists());
+}

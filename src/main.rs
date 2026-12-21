@@ -58,7 +58,20 @@ fn cli() -> Result<(), Value> {
     match a[0].as_str() {
         "check" if a.len() == 2 => {
             let p = program;
-            println!("{}", json!({"ok":true,"proofCases":p.cases}));
+            let obligations: u64 = p
+                .checks
+                .iter()
+                .filter_map(|v| v["obligations"].as_u64())
+                .sum();
+            let properties = p
+                .checks
+                .iter()
+                .filter(|v| v.get("property").is_some())
+                .count();
+            println!(
+                "{}",
+                json!({"ok":true,"proofCases":p.cases,"solverChecks":obligations,"temporalProperties":properties,"verification":p.checks})
+            );
         }
         "build" if a.len() == 3 => build(Path::new(&a[2]), program).map_err(io)?,
         "run" if a.len() <= 3 => run_program(
