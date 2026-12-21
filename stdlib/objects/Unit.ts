@@ -50,6 +50,11 @@ export class Unit {
         UnitHealthModule.kill_unit(this.unit_table);
     }
 
+    /**
+     * 检查当前单位是否存活。
+     * @returns 引擎返回的存活状态。
+     * @example if (guard !== nil && guard.is_alive()) { print(guard.name); }
+     */
     is_alive(): boolean {
         return UnitModule.alive(this.unit_table);
     }

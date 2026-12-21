@@ -71,11 +71,32 @@ cargo fmt --check
 
 上游 [Ra3CoronaMapLuaLib 1.5.2](https://github.com/dreamness-dnalm/Ra3CoronaMapLuaLib/tree/e118b1c2b32438023818c71c2f731f26f585112f) 遵循 [MIT 许可](stdlib/LICENSE)。[Lua 4.0.1](https://www.lua.org/ftp/lua-4.0.1.tar.gz) 修改版见 [版权声明](vendor/lua/COPYRIGHT)。
 
+## 证明回归保护（v0.1.4）
+
+在地图目录首次执行 `ra3ts prove --baseline .`，提交生成的 `ra3ts.proofs.json`。修改后用 `ra3ts prove --diff .` 查看变更，构建前用 `ra3ts prove --locked .` 检查。参阅[基线、需求编号、变更历史与模型绑定](VERIFICATION.md)。
+
+## 标准库离线查询（v0.1.4）
+
+```powershell
+ra3ts api UnitHelper --json
+ra3ts describe UnitHelper
+ra3ts describe SchedulerModule.delay_call --json
+ra3ts source UnitHelper.get_unit_from_name
+ra3ts source Unit:is_alive --lua
+ra3ts stdlib --export ./stdlib-inspect
+```
+
+普通 `api` 保留文本搜索，`--json` 返回 version 和 items。函数项提供名称、参数类型、返回类型和声明，字段提供类型，枚举列出成员。`describe` 按完整名称查询模块或成员，已注释的接口另有说明。bounds 的数字 target 从 0 开始，result 表示引擎返回值假设。signatureOverrides 是签名修订，不能当成证明。
+
+`source` 输入模块名返回所在文件，输入函数或方法名返回定义。用 `Unit:hunt` 可直接定位扩展文件。`--lua` 查看编译结果，单个片段可能依赖同文件定义及其他模块。游戏原生函数只能查看声明，不能查看引擎实现。
+
+导出会新建目录并写入全部内嵌 ra3ts 脚本、原生声明、签名、执行顺序和许可文件。已有目录会报 E404，避免覆盖。导出副本只供阅读，修改它不会改变编译器。未找到实现时返回 E403。已发布的 v0.1.3 请使用普通 `api` 和 Skill 离线资料。
+
 ## Codex 技能
 
 v0.1.3 起，技能包内置语言手册、语法对照、证明指南、标准库索引和示例，可离线查阅。
 
-Windows 发布包内含 `skills/ra3ts`。将整个 `ra3ts` 文件夹复制到 `$CODEX_HOME/skills/`（默认 `~/.codex/skills/`），也可直接将 [ra3ts-skill.zip](https://github.com/dreamness-dnalm/RA3CoronaMapTS/releases/download/v0.1.3/ra3ts-skill.zip) 解压到该目录。确认 `skills/ra3ts/SKILL.md` 存在。
+Windows 发布包内含 `skills/ra3ts`。将整个 `ra3ts` 文件夹复制到 `$CODEX_HOME/skills/`（默认 `~/.codex/skills/`），也可直接将 [ra3ts-skill.zip](https://github.com/dreamness-dnalm/RA3CoronaMapTS/releases/download/v0.1.4/ra3ts-skill.zip) 解压到该目录。确认 `skills/ra3ts/SKILL.md` 存在。
 
 独立技能包不含编译器。将 `ra3ts.exe` 和 `z3.exe` 放在同一目录，将该目录加入 PATH 或在提示中提供路径。新建 Codex 会话后可输入 `$ra3ts 检查 main.ts，离线运行 5 帧并编译到 dist`。
 

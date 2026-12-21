@@ -1,3 +1,4 @@
+pub mod baseline;
 mod generics;
 mod project;
 mod records;
@@ -169,17 +170,21 @@ fn compile_source(src: &str, replace: Option<&str>) -> R<Program> {
         && p.t.iter().any(|t| {
             matches!(
                 t.0,
-                "int" | "invariant" | "decreases" | "ensures" | "requires" | "prove"
+                "int" | "invariant" | "decreases" | "ensures" | "requires" | "prove" | "implements"
             )
         })
     {
         verify::prepare(&mut p)?;
     }
     while !p.peek().is_empty() {
-        if replace.is_none() && p.peek() == "model" && p.t.get(p.i + 2).is_some_and(|t| t.0 == "{")
+        if replace.is_none()
+            && p.peek() == "model"
+            && p.t
+                .get(p.i + 2)
+                .is_some_and(|t| matches!(t.0, "{" | "implements"))
         {
             p.i += 1;
-            p.model()?;
+            p.model(false)?;
         } else if replace.is_some() && p.eat("extend") {
             let name = p.id()?;
             if !matches!(name, "Unit" | "Team") {
@@ -1772,6 +1777,7 @@ impl<'a> Parser<'a> {
 const LEGACY_LIBRARY: &[(&str, &str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/library.rs"));
 pub type Script = (&'static str, &'static str, &'static [u8]);
 const MIGRATIONS: &[(&str, &str, &str)] = include!(concat!(env!("OUT_DIR"), "/migrations.rs"));
+pub mod inspect;
 mod linker;
 pub use linker::{library, library_for};
 pub fn library_status() -> R<Value> {

@@ -134,6 +134,9 @@ export class FilterBuilder {
 }
 
 export namespace FilterHelper {
+    /**
+     * 创建独立的过滤器构造器。添加筛选条件后调用 build()。
+     */
     export function new_filter_builder(): FilterBuilder {
         return new FilterBuilder();
     }

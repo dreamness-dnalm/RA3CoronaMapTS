@@ -179,3 +179,10 @@ pub fn library_for(p: &Program) -> R<Vec<Output>> {
     }
     Ok(out)
 }
+
+/// Compile only the requested deployment script for offline inspection.
+pub(super) fn module_lua(index: usize) -> R<&'static str> {
+    Ok(&INDEX.as_ref().map_err(Clone::clone)?.modules[index]
+        .program()?
+        .init)
+}

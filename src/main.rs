@@ -1,4 +1,5 @@
 mod commands;
+mod lock;
 use corona::{API, compile_file, library, run_program};
 use serde_json::{Value, json};
 use std::{env, fs, path::Path, process::ExitCode};
@@ -43,7 +44,7 @@ fn build(dir: &Path, p: corona::Program, full: bool) -> std::io::Result<()> {
 fn cli() -> Result<(), Value> {
     let a: Vec<_> = env::args().skip(1).collect();
     let io = |e: std::io::Error| json!({"code":"E001","message":e.to_string()});
-    let usage = json!({"usage":"ra3ts --version | check FILE | prove FILE | prove --all [DIR] | coverage FILE | verify FILE [FRAMES] | build FILE DIR [--full-stdlib] [--strict-proof [--core PATH]...] | run FILE [FRAMES] | api [FILTER] | stdlib"});
+    let usage = json!({"usage":"ra3ts --version | check FILE | prove FILE | prove --all [DIR] | prove --baseline|--diff|--locked|--history [DIR] [--update] | coverage FILE | verify FILE [FRAMES] | build FILE DIR [--full-stdlib] [--strict-proof [--core PATH]...] | run FILE [FRAMES] | api [FILTER] [--json] | source NAME [--lua] | describe NAME [--json] | stdlib [--export DIR]"});
     if a == ["--version"] || a == ["-V"] {
         println!("ra3ts {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
@@ -51,6 +52,40 @@ fn cli() -> Result<(), Value> {
     if a == ["stdlib"] {
         println!("{}", corona::library_status()?);
         return Ok(());
+    }
+    match a.as_slice() {
+        [cmd, flag, dir] if cmd == "stdlib" && flag == "--export" => {
+            println!("{}", corona::inspect::export(Path::new(dir))?);
+            return Ok(());
+        }
+        [cmd, name, flags @ ..] if cmd == "source" && (flags.is_empty() || flags == ["--lua"]) => {
+            println!("{}", corona::inspect::source(name, !flags.is_empty())?);
+            return Ok(());
+        }
+        [cmd, name, flags @ ..]
+            if cmd == "describe" && (flags.is_empty() || flags == ["--json"]) =>
+        {
+            let v = corona::inspect::describe(name)?;
+            if flags.is_empty() {
+                commands::print_description(&v);
+            } else {
+                println!("{v}");
+            }
+            return Ok(());
+        }
+        [cmd, args @ ..] if cmd == "api" && args.iter().any(|x| x == "--json") => {
+            let filters: Vec<_> = args.iter().filter(|x| *x != "--json").collect();
+            if args.len() != filters.len() + 1 || filters.len() > 1 {
+                return Err(usage);
+            }
+            println!(
+                "{}",
+                corona::inspect::api(filters.first().map_or("", |s| s.as_str()))
+            );
+            return Ok(());
+        }
+        [cmd, ..] if matches!(cmd.as_str(), "source" | "describe" | "stdlib") => return Err(usage),
+        _ => (),
     }
     if a.first().is_some_and(|s| s == "api") {
         for line in API
@@ -65,6 +100,14 @@ fn cli() -> Result<(), Value> {
     }
     if a.len() < 2 {
         return Err(usage);
+    }
+    if a[0] == "prove"
+        && matches!(
+            a[1].as_str(),
+            "--baseline" | "--diff" | "--locked" | "--history"
+        )
+    {
+        return lock::run(&a[1..]);
     }
     if a[0] == "prove" && a[1] == "--all" && a.len() <= 3 {
         return commands::all(Path::new(a.get(2).map_or(".", String::as_str)));

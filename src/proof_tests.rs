@@ -165,3 +165,15 @@ fn old_values_and_short_circuit() {
     rejects(&src.replace("old(x)+1", "old(x)+2"), "E314");
     compile("prove guarded(n:int){return n===0 || 10%n===10%n;}").unwrap();
 }
+
+#[test]
+fn transition_refinement() {
+    let src = "function step(s:int):int requires s>=0 && s<=1; {return 1;} model Match implements step {state Ready initial; state Done; transition Ready -> Done; prove eventually {Ready implies Done;} }";
+    let p = crate::compile(src).unwrap();
+    assert!(p.checks.iter().any(|v| v["implementation"] == "step"));
+    assert_eq!(
+        crate::compile(&src.replace("return 1", "return 0")).unwrap_err()["code"],
+        "E333"
+    );
+    assert!(crate::compile(&src.replace("implements step", "implements absent")).is_err());
+}

@@ -24,6 +24,7 @@ fn main() {
     for path in ["stdlib/helpers", "stdlib/objects", "stdlib/utils"] {
         println!("cargo:rerun-if-changed={path}");
     }
+    let mut ports = Vec::new();
     let mut migrations = String::from("&[");
     let mut table = String::from("&[");
     for line in fs::read_to_string("stdlib/order.txt").unwrap().lines() {
@@ -47,10 +48,16 @@ fn main() {
             } else {
                 stem
             };
+            ports.push(port.clone());
             migrations.push_str(&format!("({path:?},{stem:?},include_str!(concat!(env!(\"CARGO_MANIFEST_DIR\"),\"/{port}\"))),"));
         }
         table.push_str(&format!("({phase:?},{path:?},include_bytes!(concat!(env!(\"CARGO_MANIFEST_DIR\"),\"/stdlib/{path}\")) as &[u8]),"));
     }
+    fs::write(
+        Path::new(&std::env::var("OUT_DIR").unwrap()).join("ports.rs"),
+        format!("&{ports:?}"),
+    )
+    .unwrap();
     migrations.push(']');
     fs::write(
         Path::new(&std::env::var("OUT_DIR").unwrap()).join("migrations.rs"),

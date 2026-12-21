@@ -111,6 +111,12 @@ export namespace SchedulerModule {
         LoggerModule.trace("SchedulerModuleRunner", "SchedulerModuleRunner finished");
     }
 
+    /**
+     * 注册一次性延迟回调。
+     * @param callback 到期时调用的函数。
+     * @param delay 等待的帧数，使用正整数。
+     * @param args 参数表，无参数时传 nil。
+     */
     export function delay_call(callback: function, delay: number, args: table | nil): void {
         if (type(callback) !== "function") {
             LoggerModule.error("SchedulerModule.delay_call", "callback must be a function");

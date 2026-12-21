@@ -97,8 +97,21 @@ impl Parser<'_> {
         self.depth -= 1;
         Ok(states)
     }
-    pub(super) fn model(&mut self) -> R<()> {
+    pub(super) fn model(&mut self, checking_edges: bool) -> R<Vec<Vec<usize>>> {
         let name = self.id()?;
+        if self.eat("implements") {
+            let at = self.i;
+            self.id()?;
+            if !checking_edges
+                && !self
+                    .out
+                    .checks
+                    .iter()
+                    .any(|c| c["transitionOffset"] == self.t[at].1)
+            {
+                return Err(self.at(at, "E333", "状态转移函数未验证"));
+            }
+        }
         self.need("{")?;
         let mut initial = None;
         let mut names = vec![];
@@ -224,6 +237,6 @@ impl Parser<'_> {
             self.out.checks.push(json!({"model":name,"property":kind,"reachable":g.reachable.len(),"states":g.names.len(),"status":"proved"}));
         }
         self.need("}")?;
-        Ok(())
+        Ok(g.edges)
     }
 }

@@ -235,3 +235,122 @@ fn language_manual_examples() {
     }
     assert!(count >= 23);
 }
+
+#[test]
+fn offline_inspection() {
+    let query = |args: &[&str]| -> Value {
+        let r = run(args);
+        assert!(r.status.success(), "{}", String::from_utf8_lossy(&r.stderr));
+        serde_json::from_slice(&r.stdout).unwrap()
+    };
+    let api = query(&["api", "UnitHelper.get_unit_from_name", "--json"]);
+    let item = &api["items"][0];
+    assert_eq!(item["returns"], "Unit|nil");
+    assert_eq!(item["parameters"][0], "string");
+    assert!(
+        item["documentation"]
+            .as_str()
+            .unwrap()
+            .contains("@param name")
+    );
+    let desc = query(&["describe", "SchedulerModule.delay_call", "--json"]);
+    assert_eq!(desc["bounds"][0]["min"], 1);
+    assert_eq!(desc["bounds"][0]["target"], "1");
+    assert_eq!(
+        query(&["describe", "GetFrame", "--json"])["bounds"][0]["target"],
+        "result"
+    );
+    let unit = query(&["describe", "Unit:hunt", "--json"]);
+    assert_eq!(unit["file"], "stdlib/objects/Unit_attack_part.ts");
+    let r = run(&["source", "Unit:is_alive", "--lua"]);
+    let lua = String::from_utf8(r.stdout).unwrap();
+    assert!(lua.contains("UnitModule.alive") && !lua.contains(":sell("));
+    assert!(!run(&["source", "GetFrame", "--lua"]).status.success());
+    assert!(!run(&["describe", "Unit:missing"]).status.success());
+    let dir = format!("target/export-{}", std::process::id());
+    assert_eq!(query(&["stdlib", "--export", &dir])["scripts"], 117);
+    for path in [
+        "helpers/UnitHelper.ts",
+        "native/engine.d.ts",
+        "order.txt",
+        "LICENSE",
+    ] {
+        assert_eq!(
+            fs::read(format!("{dir}/{path}")).unwrap(),
+            fs::read(format!("stdlib/{path}")).unwrap()
+        );
+    }
+    assert!(!run(&["stdlib", "--export", &dir]).status.success());
+}
+
+#[test]
+fn proof_lock_lifecycle() {
+    let root = format!("target/lock-test-{}", std::process::id());
+    fs::create_dir_all(&root).unwrap();
+    let path = format!("{root}/main.ts");
+    let prop = format!("{root}/prop.ts");
+    let original = "// @requirement ECON-1\nfunction pay(n:int):int requires n>=0; ensures result==n; {return n;}";
+    fs::write(&path, original).unwrap();
+    fs::write(&prop, "prove safe(x:boolean){return x || !x;}").unwrap();
+    let check = |mode: &str, ok: bool| -> Value {
+        let r = run(&["prove", mode, &root]);
+        assert_eq!(
+            r.status.success(),
+            ok,
+            "{} {}",
+            String::from_utf8_lossy(&r.stderr),
+            String::from_utf8_lossy(&r.stdout)
+        );
+        serde_json::from_slice(if ok { &r.stdout } else { &r.stderr }).unwrap()
+    };
+    assert_eq!(check("--baseline", true)["revision"], 1);
+    check("--baseline", false);
+    assert_eq!(check("--locked", true)["changes"], serde_json::json!([]));
+    fs::write(&path, original.replace("n>=0", "n>0")).unwrap();
+    assert_eq!(
+        check("--locked", false)["changes"][0]["status"],
+        "strongerPrecondition"
+    );
+    fs::write(&path, original.replace("result==n", "result>=n")).unwrap();
+    assert_eq!(check("--diff", true)["blocked"], true);
+    assert_eq!(
+        check("--locked", false)["changes"][0]["status"],
+        "weakerPostcondition"
+    );
+    fs::write(&path, original.replace("result==n", "n==result")).unwrap();
+    check("--locked", true);
+    fs::write(&prop, "prove safe(x:boolean){return x;}").unwrap();
+    assert!(
+        !check("--locked", false)["errors"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    assert!(
+        !run(&["prove", "--baseline", &root, "--update"])
+            .status
+            .success()
+    );
+    fs::remove_file(&prop).unwrap();
+    let r = check("--locked", false);
+    assert!(
+        r["changes"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|v| v["status"] == "removed")
+    );
+    assert!(
+        run(&["prove", "--baseline", &root, "--update"])
+            .status
+            .success()
+    );
+    assert_eq!(
+        check("--history", true)["history"]
+            .as_array()
+            .unwrap()
+            .len(),
+        2
+    );
+    check("--locked", true);
+}

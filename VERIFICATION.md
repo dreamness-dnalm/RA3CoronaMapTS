@@ -2,6 +2,47 @@
 
 完整可运行示例见 [examples/proofs.ts](examples/proofs.ts)。示例需要 ra3ts v0.1.1 或更高版本。Windows x64 发布包已包含 Z3，可直接运行下方的 ra3ts 命令。从源码安装时先准备 Z3。
 
+## 证明基线和回归检查（v0.1.4）
+
+在地图项目根目录操作。首次运行前先检查扫描范围。下列命令接受可选目录，默认当前目录，与 prove --all 使用同一套递归扫描和排除规则。每个入口都会重新验证。独立证明放在扫描范围内，避免把导出的库或其他项目混入。
+
+```powershell
+ra3ts prove --baseline .
+git add ra3ts.proofs.json
+# 需求或实现变更后
+ra3ts prove --diff .
+ra3ts prove --locked .
+ra3ts prove --history .
+```
+
+基线文件含按相对路径、声明类别和名称索引的源码标记、需求编号和已接受版本的变更摘要。它会包含业务逻辑和字符串，按源码管理并与项目一起提交，勿导入地图。初次创建要求存在可验证内容且所有入口通过。已有基线不会被默认覆盖。将 `--locked` 作为 CI 构建前的独立步骤，检查通过再 build。普通 build 和 --strict-proof 不会自动比较历史。
+
+- `--diff` 返回 changes（含 before、after 和 detail）、impacted、blocked、errors。存在规格风险时仍可成功输出报告。编译或证明失败会非零退出，报告在 stderr。`--locked` 还会拦截 blocked、空项目或没有验证内容的项目。
+- `// @requirement ECON-01` 单独写在顶层函数、类、prove 或 model 前，可连续写多个。删除受保护声明、改变编号、改动独立证明、受保护类、循环标注、断言或模型均需审核。移动或改名按删旧增新处理。新增验证通过的证明应在审核后纳入基线。
+- 对同名同签名的简单标量函数，Z3 检查旧前提能否推出新前提（E345），并在旧输入范围内检查新保证能否推出旧保证（E346）。比较采用任意合法返回值，独立于当前函数体。等价或更强的保证可通过。数组、可选参数、依赖外部函数等无法判定的规格变更按 reviewRequired 处理。
+- impacted 依据新旧代码中的名称引用和导入别名传递推算，可能误报同名符号或漏掉动态调用，不用于跳过验证。基线比较不保证普通实现行为等价。修改辅助函数时仍须审阅依赖它的证明。
+- `--history` 只读已接受的历史。失败的尝试在本次报告中，不改变基线。确认需求变更后显式执行 `ra3ts prove --baseline . --update`，复核 Git 差异并提交。更新不能跳过失败的验证。该文件可被编辑，CI 还应审核基线文件本身。E343 表示基线或参数问题，E344 表示检查未通过。
+
+### 状态模型与函数实现
+
+```ts
+// @requirement FLOW-01
+function step(state: int): int
+    requires state >= 0 && state <= 1;
+{
+    return 1;
+}
+// @requirement FLOW-01
+model Mission implements step {
+    state Ready initial;
+    state Done;
+    transition Ready -> Done;
+    prove eventually { Ready implies Done; }
+}
+```
+
+状态按声明顺序从 0 编号。这里 Ready 为 0，Done 为 1。无出边状态隐含自环。验证器用 Z3 检查先前声明的、可内联的单参数纯整数函数对每个声明状态均产生允许的后继。改为 return 0 会出现 E333。检查覆盖未到达的声明状态，但不要求每条可选边都被实现。它不推断实际帧代码是否调用了该函数，也不证明引擎事件与模型一致。未绑定函数的 model 仍只验证模型本身。
+
 ## 证明优先的开发流程
 
 先把胜负互斥、奖励上限等需求写成 `prove` 或有限状态 `model`。用反例修正规则，再为纯函数写契约和实现。最后接入引擎，在关键帧前后运行断言。需求证明不会自动约束另一段实现，应在实际函数上声明 `ensures`。

@@ -1204,6 +1204,49 @@ pub(super) fn prepare(p: &mut Parser) -> R<()> {
             let open = v.i;
             let body = v.group("{", "}")?;
             let end = body.1 + 1;
+            if keyword == "model" && v.token(i + 2) == "implements" {
+                let at = i + 3;
+                let step = v.token(at);
+                if !plan.functions.get(step).is_some_and(|c| {
+                    matches!(c.params.as_slice(), [(_, Int, false)]) && c.ret == Some(Int)
+                }) {
+                    return Err(p.at(at, "E333", "请先声明纯转移函数 step(state: int): int"));
+                }
+                let mut model = parser(p.src, HashMap::new());
+                model.i = i + 1;
+                let edges = model.model(true)?;
+                let mut check = Check::new(p, at, &plan.functions);
+                check.spec = true;
+                let mut st = State::default();
+                let input = check.fresh(&mut st, "state", Int, false);
+                st.path.push(format!(
+                    "(and (<= 0 {0}) (< {0} {1}))",
+                    input.s,
+                    edges.len()
+                ));
+                let output = check.invoke(&st, at, step, vec![input.clone()])?;
+                if output.k != Int {
+                    return Err(p.at(at, "E333", "转移函数必须返回 int"));
+                }
+                let mut allowed = String::from("(or");
+                for (from, row) in edges.iter().enumerate() {
+                    for to in row {
+                        allowed.push_str(&format!(
+                            " (and (= {} {from}) (= {} {to}))",
+                            input.s, output.s
+                        ));
+                    }
+                }
+                allowed.push(')');
+                check.check(
+                    &st,
+                    at,
+                    &allowed,
+                    "E333",
+                    "实现可能产生模型未允许的状态转移",
+                )?;
+                plan.proofs.push(json!({"transitionOffset":p.t[at].1,"model":p.t[i+1].0,"implementation":step,"status":"proved","engine":"z3","obligations":check.solver.count}));
+            }
             let annotated = p.t[i..open].iter().any(|t| {
                 matches!(
                     t.0,
@@ -1352,4 +1395,56 @@ pub(super) fn prepare(p: &mut Parser) -> R<()> {
     p.proven_reads = plan.reads;
     p.out.checks.extend(plan.proofs);
     Ok(())
+}
+
+// Compare specifications on arbitrary inputs and outputs, never just the current body.
+pub(super) fn refinement(old: &str, new: &str) -> R<()> {
+    let src = format!("{old} {{}} {new} {{}}");
+    let p = parser(&src, HashMap::new());
+    let functions = HashMap::new();
+    let mut v = Check::new(&p, 0, &functions);
+    let mut read = || -> R<Contract> {
+        v.need("function")?;
+        v.name()?;
+        let c = v.header(false, false)?;
+        if c.body.0 != c.body.1 {
+            return Err(json!({"reason":"invalid header"}));
+        }
+        Ok(c)
+    };
+    let a = read()?;
+    let b = read()?;
+    if !v.peek().is_empty()
+        || a.params != b.params
+        || a.ret != b.ret
+        || a.params.iter().any(|(_, k, o)| *o || *k == Array)
+        || a.ret == Some(Array)
+    {
+        return Err(json!({"reason":"signature or unsupported types"}));
+    }
+    let mut st = State::default();
+    for (n, k, _) in &a.params {
+        let val = v.fresh(&mut st, n, *k, false);
+        st.env.insert(n.clone(), val);
+    }
+    v.predicates(&mut st, &a.pre, true, "", "")?;
+    v.predicates(
+        &mut st,
+        &b.pre,
+        false,
+        "E345",
+        "新前置条件排除了原先允许的输入",
+    )?;
+    if let Some(k) = a.ret {
+        let val = v.fresh(&mut st, "result", k, false);
+        st.env.insert("result".into(), val);
+    }
+    v.predicates(&mut st, &b.post, true, "", "")?;
+    v.predicates(
+        &mut st,
+        &a.post,
+        false,
+        "E346",
+        "新后置条件允许原先禁止的结果",
+    )
 }

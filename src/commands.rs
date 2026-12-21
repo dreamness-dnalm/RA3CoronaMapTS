@@ -46,7 +46,7 @@ pub fn coverage(p: &Program, cores: &[PathBuf]) -> Result<Value, Value> {
     };
     Ok(json!({"total":total,"covered":covered,"percent":percent,"functions":rows}))
 }
-fn collect(dir: &Path, files: &mut Vec<PathBuf>) -> std::io::Result<()> {
+pub fn collect(dir: &Path, files: &mut Vec<PathBuf>) -> std::io::Result<()> {
     for item in fs::read_dir(dir)? {
         let item = item?;
         let ty = item.file_type()?;
@@ -95,5 +95,46 @@ pub fn all(root: &Path) -> Result<(), Value> {
         Ok(())
     } else {
         Err(r)
+    }
+}
+
+pub fn print_description(v: &Value) {
+    println!("{}", v["name"].as_str().unwrap());
+    if let Some(file) = v["file"].as_str() {
+        println!("{} -> {}", file, v["luaPath"].as_str().unwrap());
+    }
+    if let Some(doc) = v["documentation"].as_str() {
+        println!("{doc}");
+    }
+    for item in v["items"].as_array().unwrap() {
+        let name = item["name"].as_str().unwrap();
+        if let Some(signature) = item["declaration"].as_str() {
+            println!("{name}  {signature}");
+            if let Some(doc) = item["documentation"].as_str()
+                && item["name"] != v["name"]
+            {
+                println!("  {doc}");
+            }
+        } else {
+            println!("{}  {}", name, item["type"].as_str().unwrap_or("enum"));
+        }
+    }
+    for b in v["bounds"].as_array().unwrap() {
+        let target = b["target"].as_str().unwrap();
+        let label = if target == "result" {
+            "返回值（引擎假设）".to_string()
+        } else {
+            format!("参数下标 {target}（从 0 开始）")
+        };
+        println!(
+            "{} {} ∈ [{}, {}]",
+            b["function"].as_str().unwrap(),
+            label,
+            b["min"],
+            b["max"]
+        );
+    }
+    for row in v["signatureOverrides"].as_array().unwrap() {
+        println!("签名修订  {}", row.as_str().unwrap());
     }
 }

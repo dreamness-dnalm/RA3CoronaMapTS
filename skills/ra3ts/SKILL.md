@@ -15,6 +15,14 @@ description: 编写、迁移、检查和编译 RA3 日冕地图的 ra3ts 脚本�
 - 查函数搜[函数签名](../../stdlib/api.txt)，查字段搜[字段类型](../../stdlib/fields.txt)，查资源搜[枚举成员](../../stdlib/enums.txt)。按名称精确搜索，避免整表加载。例如在技能目录执行 `rg "^Unit:is_alive " references/api.txt`。字段每行是字段名和类型，枚举每行是一个完整成员名。原生声明见[引擎签名](../../stdlib/native/engine.d.ts)。
 - 示例路径以资料目录为基准。把多文件示例复制到独立目录时保留相对路径。没有编译器时可离线查阅和编写，明确说明尚未运行验证。
 
+## 离线查询实现
+
+先检查无参数 `ra3ts` 的 usage 是否包含 source 和 describe。已发布 v0.1.3 及更早版本请查上面的资料和普通 api 输出。支持新命令时按需执行以下步骤。
+
+1. `ra3ts api UnitHelper --json` 搜索候选，`ra3ts describe UnitHelper.get_unit_from_name --json` 精确查询。读取参数顺序、返回类型、说明与 bounds。引擎返回值范围是验证假设。signatureOverrides 只记录签名修订。
+2. 缺少说明或不确定副作用时，用 `ra3ts source UnitHelper.get_unit_from_name` 或 `ra3ts source Unit:is_alive` 阅读实现，按调用关系继续查。类方法在 ra3ts 源码中仍用点号调用。
+3. 排查生成代码时用 `ra3ts source Unit:is_alive --lua`。原生 API 只有声明，不推测引擎内部实现。需要跨库检索时用 `ra3ts stdlib --export ./stdlib-inspect` 导出到新目录，避免把导出文件放入地图入口或证明扫描范围。
+
 ## 找到入口和工具
 
 - 先确认地图入口、依赖和项目已有的构建命令。已有地图沿用其资源名、玩家标识和触发时机。新项目可复制 [最小入口](assets/main.ts) 到用户项目，修改副本。
@@ -35,6 +43,12 @@ description: 编写、迁移、检查和编译 RA3 日冕地图的 ra3ts 脚本�
 先从需求中提取边界、状态转移和失败条件，写 prove 或 model。存在反例时说明冲突，避免为了通过检查擅自放宽规则。再把前提和预期结果写进实际业务函数的 requires 和 ensures，最后接入游戏 API。独立模型不会自动证明实现与模型一致。
 
 先查看无参数 ra3ts 的 usage 判断命令支持情况。v0.1.2 可执行 `ra3ts prove --all .` 汇总各入口，`ra3ts coverage main.ts` 查看具名函数契约覆盖，`ra3ts verify main.ts 5` 联合检查并离线运行。选取实际导入的核心业务目录执行 `ra3ts build main.ts out --strict-proof --core rules`。范围相对工作目录，允许重复 --core。省略范围要求整个入口依赖图都有契约。只有 requires 也会计入覆盖，仍须核对 ensures 是否表达业务需求。已发布 v0.1.1 使用下方基础命令。
+
+## 保留需求和证明
+
+修改已有地图前先读项目中的证明、模型、需求编号与版本库中的 `ra3ts.proofs.json`。有基线且 CLI 支持时，先运行 `ra3ts prove --locked .` 记录原有问题。修改后执行 `ra3ts prove --diff .` 和 `ra3ts prove --locked .`，核对 changes、impacted、errors、反例与需求。没有基线时先做全量证明。在新项目规则稳定后使用 `ra3ts prove --baseline .` 建立基线，纳入 Git。
+
+不得为了通过验证而删除旧证明、收紧前提、放宽保证、减少模型转移或重建基线。与新需求冲突时说明具体编号和反例，请用户确认需求变化。只有明确授权更新基线时才运行 `ra3ts prove --baseline . --update`。使用 `// @requirement ECON-01` 标注需求。版本不支持新命令时保留现有证明，使用 Git 差异和已有验证命令复核。
 
 ## 检查、运行与交付
 
