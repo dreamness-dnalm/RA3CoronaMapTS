@@ -101,6 +101,9 @@ pub fn library() -> R<Vec<Script>> {
 
 type Output = (&'static str, &'static str, String);
 pub fn library_for(p: &Program) -> R<Vec<Output>> {
+    link_with_stats(p, None)
+}
+pub fn link_with_stats(p: &Program, stats: Option<&mut Value>) -> R<Vec<Output>> {
     let index = INDEX.as_ref().map_err(Clone::clone)?;
     // Scan emitted Lua so erased types and contracts do not pull in runtime scripts.
     // Literal global lookups are used by a few standard modules.
@@ -147,6 +150,45 @@ pub fn library_for(p: &Program) -> R<Vec<Output>> {
             dependencies(m.program()?, &mut todo);
         }
     }
+    // Check all reachable scripts before removing declarations embedded in mixed modules.
+    // Exclude the declarations themselves from the reference scan.
+    let mut live = HashSet::new();
+    let mut collect = |lua: &str| {
+        for cap in TOKEN.captures_iter(lua) {
+            let word = cap.get(1).unwrap_or_else(|| cap.get(0).unwrap()).as_str();
+            if index.owners.contains_key(word) {
+                live.insert(word.to_owned());
+            }
+        }
+    };
+    collect(&p.init);
+    collect(&p.frame);
+    for &i in &selected {
+        let module = index.modules[i].program()?;
+        let mut body = module.init.clone();
+        for (_, def) in &module.enum_defs {
+            body = body.replacen(def, "", 1);
+        }
+        collect(&body);
+    }
+    if let Some(report) = stats {
+        let mut stats = p.enum_stats.clone();
+        let mut candidates = std::mem::take(&mut stats.used);
+        for &i in &selected {
+            let module = index.modules[i].program()?;
+            stats.inlined += module.enum_stats.inlined;
+            stats.folded += module.enum_stats.folded;
+            candidates.extend(module.enum_stats.used.iter().cloned());
+            candidates.extend(module.enum_defs.iter().map(|(n, _)| n.clone()));
+        }
+        for name in candidates {
+            if !live.contains(&name) {
+                stats.tables += 1;
+                stats.bytes += enum_opt::declaration_size(&name);
+            }
+        }
+        *report = stats.json();
+    }
     let included = |i: &usize| selected.contains(i);
     let mut out = Vec::new();
     for (i, m) in index.modules.iter().enumerate() {
@@ -173,7 +215,14 @@ pub fn library_for(p: &Program) -> R<Vec<Output>> {
             let source = format!("{before}const scripts = [{files}];{after}");
             m.compile(&source)?.init
         } else {
-            m.program()?.init.clone()
+            let module = m.program()?;
+            let mut body = module.init.clone();
+            for (name, def) in &module.enum_defs {
+                if !live.contains(name) {
+                    body = body.replacen(def, "", 1);
+                }
+            }
+            body
         };
         out.push((m.phase, m.path, code));
     }

@@ -84,7 +84,8 @@ FilterHelper.new_filter_builder().add_include_things(group).build();
 UIModule.show_unit_intro(imported);
 prove absence(){return !MapFacts.hasThing("Other");}
 let id = "runtime";
-UIModule.show_unit_intro(id);"#,
+UIModule.show_unit_intro(id);
+print(ThingEnum["SovietMiner"]);"#,
     )
     .unwrap();
     fs::write(
@@ -103,7 +104,11 @@ UIModule.show_unit_intro(id);"#,
         String::from_utf8_lossy(&out.stderr)
     );
     let r: Value = serde_json::from_slice(&out.stdout).unwrap();
-    assert_eq!(r["things"], json!(["Gone", "Other", "Tank"]), "{r}");
+    assert_eq!(
+        r["things"],
+        json!(["Gone", "Other", "SovietMiner", "Tank"]),
+        "{r}"
+    );
     assert_eq!(r["unresolved"].as_array().unwrap().len(), 1, "{r}");
     assert_eq!(r["unresolved"][0]["line"], 5);
     let mut d = snapshot();

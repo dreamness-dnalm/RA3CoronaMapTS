@@ -112,3 +112,11 @@ Windows 发布包内含 `skills/ra3ts`。将整个 `ra3ts` 文件夹复制到 `$
 ## 0.2.1 资源依赖与证明
 
 用 `ra3ts capabilities --json` 探测协议，`ra3ts dependencies --project examples/context/ra3ts.json --json` 扫描物体依赖。参见 [多地图查询与资源事实](PROJECT_CONTEXT.md)。ra3superwb-cli 仅在线连接已打开的超级地编，未打开直接报错，无缓存、headless 或自动启动回退。ra3ts 可独立编译已有快照。
+
+### 枚举内联与按需保留
+
+默认构建将已知的字符串、数字枚举成员直接写入 Lua。例如 `UnitOutlineTypeEnum.YELLOW` 生成 `"SELECTED"`，`ThingEnum["SovietMiner"]` 生成 `"SovietMiner"`。类型检查仍区分枚举，索引仍保留可空类型。上下文枚举沿用点号访问限制。`ColorEnum` 等对象保留原引用。
+
+动态索引、未知键、遍历和标准库中剩余的运行时引用会保留对应表。对至少 100 个成员的枚举使用动态索引或遍历会提示 `W201`。同一枚举的静态字符串或规范十进制小整数（0 到 65535）支持折叠相等和不等比较。数字 0 仍是数字。外部 Lua 请勿修改枚举或依赖被裁剪的全局表。
+
+查看 `build-info.json` 的 `enumOptimization`。`inlined`、`folded` 分别统计内联与比较折叠次数，`removedTables` 和 `removedTableBytes` 统计省略的枚举声明数量和 Lua 源码字节数，不代表压缩包净减小量。默认统计包含参与链接的标准库模块，使用 `--full-stdlib` 时保留全部标准库声明，仅统计用户代码。

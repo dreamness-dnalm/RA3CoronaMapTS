@@ -23,6 +23,7 @@ use regex::Regex;
 use serde_json::{Value, json};
 use std::{collections::HashMap, sync::LazyLock};
 use vm::Vm;
+pub mod enum_opt;
 pub const ENUMS: &str = include_str!("../stdlib/enums.txt");
 static FIELDS: LazyLock<std::collections::HashSet<&str>> =
     LazyLock::new(|| ENUMS.lines().collect());
@@ -51,6 +52,9 @@ const BOOL: &str =
 type R<T> = Result<T, Value>;
 #[derive(Default, Debug)]
 pub struct Program {
+    pub enum_stats: enum_opt::Stats,
+    enum_defs: Vec<(String, String)>,
+    runtime_tables: std::collections::BTreeSet<String>,
     pub facts: Vec<Value>,
     pub sources: std::collections::BTreeMap<String, String>,
     pub warnings: Vec<Value>,
@@ -82,6 +86,7 @@ struct Parser<'a> {
     expected: HashMap<usize, Sig>,
     arrow_signatures: HashMap<usize, Sig>,
     private: HashMap<String, String>,
+    literals: HashMap<String, String>,
     enums: HashMap<String, std::collections::HashSet<String>>,
     records: records::Records,
     classes: classes::Classes,
@@ -116,6 +121,7 @@ fn parser(src: &str, funcs: HashMap<String, Sig>) -> Parser<'_> {
         expected: Default::default(),
         arrow_signatures: Default::default(),
         private: Default::default(),
+        literals: Default::default(),
         enums: Default::default(),
         records: Default::default(),
         classes: Default::default(),
@@ -346,6 +352,9 @@ fn compile_in(
             p.out.init.push_str(&s);
         }
     }
+    if replace.is_none() {
+        p.out.prune_local_enums();
+    }
     if p.out.init.contains("ra3ts_first(") || p.out.frame.contains("ra3ts_first(") {
         p.out.init.insert_str(0, FIRST);
     }
@@ -466,6 +475,8 @@ impl<'a> Parser<'a> {
             {
                 return Err(self.at(i, "E223", "枚举成员需要显式字符串或数字常量"));
             }
+            self.literals
+                .insert(format!("{name}.{key}"), value.code.clone());
             code.push_str(&format!("  {key} = {},\n", value.code));
             if self.eat("}") {
                 break;
@@ -473,7 +484,9 @@ impl<'a> Parser<'a> {
             self.need(",")?;
         }
         self.enums.insert(name.into(), keys);
-        self.out.init.push_str(&(code + "}\n"));
+        code.push_str("}\n");
+        self.out.init.push_str(&code);
+        self.out.enum_defs.push((name.into(), code));
         Ok(())
     }
     fn declare(&mut self) -> R<()> {
@@ -758,8 +771,11 @@ impl<'a> Parser<'a> {
                 "+" if ty == "string" => "..",
                 _ => op,
             };
+            let folded = self.fold_enum(&lhs, op, &rhs);
             lhs = Expr {
-                code: if op == "%" {
+                code: if let Some(v) = folded {
+                    v
+                } else if op == "%" {
                     format!("mod({}, {})", lhs.code, rhs.code)
                 } else if prec <= 2 {
                     format!("ra3ts_bool({} {lua} {})", lhs.code, rhs.code)
@@ -966,6 +982,15 @@ impl<'a> Parser<'a> {
                 let key = self.expr(1)?;
                 self.check(pos, &key, "string")?;
                 self.need("]")?;
+                let literal = if self.i == pos + 2 && self.t[pos].0.starts_with('"') {
+                    let k: String = serde_json::from_str(self.t[pos].0).unwrap();
+                    self.enum_literal(&format!("{name}.{k}"))
+                } else {
+                    None
+                };
+                if literal.is_none() {
+                    self.keep_enum(start, &name);
+                }
                 let value = match name.as_str() {
                     "ColorEnum" => "Color",
                     "EventSys_EventType" => "string",
@@ -973,7 +998,7 @@ impl<'a> Parser<'a> {
                 };
                 Expr {
                     ty: format!("{value}|nil"),
-                    code: format!("{name}[{}]", key.code),
+                    code: literal.unwrap_or_else(|| format!("{name}[{}]", key.code)),
                 }
             } else if !self.pure
                 && let Some(value) = self.context_member(start, &name)?
@@ -993,7 +1018,7 @@ impl<'a> Parser<'a> {
                     } else {
                         name.split_once('.').unwrap().0.into()
                     },
-                    code: name,
+                    code: self.enum_literal(&name).unwrap_or(name),
                 }
             } else if !self.pure && self.funcs.get(&name).is_some_and(|s| s.user) {
                 Expr {
@@ -1824,7 +1849,7 @@ pub type Script = (&'static str, &'static str, &'static [u8]);
 const MIGRATIONS: &[(&str, &str, &str)] = include!(concat!(env!("OUT_DIR"), "/migrations.rs"));
 pub mod inspect;
 mod linker;
-pub use linker::{library, library_for};
+pub use linker::{library, library_for, link_with_stats};
 pub fn library_status() -> R<Value> {
     let scripts: Vec<_> = library()?
         .into_iter()

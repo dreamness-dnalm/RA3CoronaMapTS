@@ -124,6 +124,7 @@ impl Parser<'_> {
                 || FIELDS.iter().any(|k| k.starts_with(&format!("{table}.")))
             {
                 self.reject_context_table(pos, table)?;
+                self.keep_enum(pos, table);
                 ("string".to_owned(), table.to_owned())
             } else {
                 return Err(self.at(pos, "E242", "for in 需要枚举或 Record，数组请使用 for of"));

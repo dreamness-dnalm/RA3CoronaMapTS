@@ -142,13 +142,30 @@ impl Parser<'_> {
                 .map(|(_, v)| (a, v))
                 .collect();
         }
-        if b == a + 3 && self.t[a + 1].0 == "." && KINDS.iter().any(|(_, t)| *t == s) {
-            let key = self.t[a + 2].0;
+        if KINDS.iter().any(|(_, t)| *t == s)
+            && ((b == a + 3 && self.t[a + 1].0 == ".")
+                || (b == a + 4
+                    && self.t[a + 1].0 == "["
+                    && self.t[a + 3].0 == "]"
+                    && self.t[a + 2].0.starts_with('"')))
+        {
+            let decoded;
+            let key = if b == a + 4 {
+                let Ok(v) = serde_json::from_str::<String>(self.t[a + 2].0) else {
+                    return vec![(a, None)];
+                };
+                decoded = v;
+                decoded.as_str()
+            } else {
+                self.t[a + 2].0
+            };
             if let Some(item) = self.context.and_then(|c| c.member(s, key)) {
                 return vec![(a, Some(item["value"].as_str().unwrap().into()))];
             }
-            if s == "ThingEnum" && FIELDS.contains(format!("{s}.{key}").as_str()) {
-                return vec![(a, Some(key.into()))];
+            if s == "ThingEnum"
+                && let Some(value) = enum_opt::thing_value(key)
+            {
+                return vec![(a, Some(value))];
             }
         }
         if s == "("
@@ -269,6 +286,12 @@ impl Parser<'_> {
         for i in 0..end.saturating_sub(2) {
             if self.t[i].0 == "ThingEnum" && self.t[i + 1].0 == "." {
                 record((i, i + 3), "ThingEnum", 0);
+            } else if self.t[i].0 == "ThingEnum"
+                && self.t[i + 1].0 == "["
+                && self.t.get(i + 3).is_some_and(|t| t.0 == "]")
+                && self.t[i + 2].0.starts_with('"')
+            {
+                record((i, i + 4), "ThingEnum", 0);
             }
         }
         Ok(

@@ -66,7 +66,7 @@ fn standard_classes() {
     let p = compile(src).unwrap();
     assert!(
         p.init
-            .contains(":add_include_things(ThingEnum.SovietMiner):build()")
+            .contains(":add_include_things(\"SovietMiner\"):build()")
     );
     assert_eq!(p.init.matches("new_filter_builder()").count(), 1);
     simulate(src, 0).unwrap();
@@ -2092,7 +2092,8 @@ fn selective_library() {
     let select = |src: &str| library_for(&compile(src).unwrap()).unwrap();
     assert!(select(r#"print("ThingEnum SchedulerModule");"#).is_empty());
     let one = select("frame {print(ThingEnum.SovietMiner);}");
-    assert_eq!(one.len(), 1);
+    assert!(one.is_empty());
+    let one = select("let k=\"SovietMiner\";print(ThingEnum[k]);");
     assert_eq!(one[0].1, "lib/enums/ThingEnum.lua");
     let custom = select(r#"UIModule.show_unit_intro("ModTank");"#);
     assert!(custom.iter().any(|m| m.1.ends_with("/UIModule.lua")));
@@ -2123,5 +2124,62 @@ fn selective_library() {
     assert!(!loader.contains("\"MusicEnum.lua\""));
     for (_, path, _) in scripts.iter().filter(|m| m.0 == "once") {
         assert!(loader.contains(&format!("\"{}\"", path.rsplit('/').next().unwrap())));
+    }
+}
+
+#[test]
+fn enum_optimizer_literals_and_folding() {
+    let p = compile(
+        r#"enum Stage { Zero=0, Other=1, Alias=0 }
+ print(Stage.Zero==Stage.Alias); print(Stage.Other===Stage.Zero);
+ print(UnitOutlineTypeEnum.YELLOW);print(StanceEnum.GUARD);
+ print(ThingEnum["SovietMiner"]); "#,
+    )
+    .unwrap();
+    assert!(!p.init.contains("Stage ="));
+    for expected in [
+        "print(true)",
+        "print(false)",
+        r#"print("SELECTED")"#,
+        "print(0)",
+        r#"print("SovietMiner")"#,
+    ] {
+        assert!(p.init.contains(expected), "{}", p.init);
+    }
+    assert_eq!(p.enum_stats.folded, 2);
+    assert_eq!(p.enum_stats.tables, 1);
+    assert!(library_for(&p).unwrap().is_empty());
+    assert!(compile("enum A{X=0} enum B{X=0} let a:A=B.X;").is_err());
+}
+#[test]
+fn enum_optimizer_dynamic_and_objects() {
+    let src = r#"enum Stage { Ready=0, End=1 }
+ let k="Ready"; assert(Stage[k]==Stage.Ready); assert(Stage["missing"]==nil);"#;
+    let p = compile(src).unwrap();
+    assert!(p.init.contains("Stage = {"));
+    simulate(src, 0).unwrap();
+    let p = compile("enum Stage{Ready=0} for(const k in Stage){print(k);}").unwrap();
+    assert!(p.init.contains("Stage = {"));
+    let p=compile(r#"let key="SovietMiner";print(ThingEnum[key]); print(ThingEnum.SovietMiner);print(ColorEnum.RED);"#).unwrap();
+    assert!(p.init.contains("ColorEnum.RED"));
+    assert_eq!(p.warnings[0]["code"], "W201");
+    assert!(
+        library_for(&p)
+            .unwrap()
+            .iter()
+            .any(|m| m.1.ends_with("/ThingEnum.lua"))
+    );
+}
+
+#[test]
+fn optimized_enum_stats_match_actual_declarations() {
+    for m in MIGRATIONS {
+        if !m.2.contains("enum ") {
+            continue;
+        }
+        let program = compile_source(m.2, Some(m.1)).unwrap();
+        for (name, def) in program.enum_defs {
+            assert_eq!(enum_opt::declaration_size(&name), def.len(), "{name}");
+        }
     }
 }

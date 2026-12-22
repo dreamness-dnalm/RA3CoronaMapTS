@@ -10,7 +10,7 @@ fn build(
     session: &CompilerSession,
     compare: bool,
 ) -> Result<(), Value> {
-    let mut info = json!({"format":1,"version":env!("CARGO_PKG_VERSION"),"context":session.provenance(),"sources":p.sources,"verification":commands::report(&p),"warnings":p.warnings,"fullStdlib":full});
+    let mut info = json!({"format":1,"version":env!("CARGO_PKG_VERSION"),"context":session.provenance(),"sources":p.sources,"verification":commands::report(&p),"warnings":p.warnings,"fullStdlib":full,"enumOptimization":p.enum_stats.json()});
     let io = |e: std::io::Error| json!({"code":"E001","message":e.to_string()});
     let emit = |path: &Path, bytes: &[u8]| -> Result<(), Value> {
         if compare {
@@ -50,7 +50,7 @@ fn build(
                 .collect()
         })
     } else {
-        corona::library_for(&p)
+        corona::link_with_stats(&p, Some(&mut info["enumOptimization"]))
     };
     for (phase, path, data) in scripts
         .map_err(|e| std::io::Error::other(e.to_string()))
