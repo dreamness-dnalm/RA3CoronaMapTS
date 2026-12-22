@@ -18,6 +18,16 @@ fn distribution() {
     let manifest: Vec<Value> =
         serde_json::from_slice(&fs::read(format!("{minimal}/manifest.json")).unwrap()).unwrap();
     assert_eq!(manifest.len(), 2);
+    for (step, name) in manifest.iter().zip(["init.lua", "frame.lua"]) {
+        assert_eq!(step["path"], format!("main/{name}"));
+        assert!(
+            std::path::Path::new(&minimal)
+                .join("main")
+                .join(name)
+                .is_file()
+        );
+        assert!(!std::path::Path::new(&minimal).join(name).exists());
+    }
     assert!(!std::path::Path::new(&minimal).join("lib").exists());
     let result = run(&["build", "examples/project/main.ts", &dir, "--full-stdlib"]);
     assert!(
@@ -30,14 +40,19 @@ fn distribution() {
     let scripts = corona::library().unwrap();
     assert_eq!(steps.len(), scripts.len() + 2);
     for (step, (phase, path, data)) in steps.iter().zip(scripts) {
+        let path = if path == "lib/lua_lib_auto_load.lua" {
+            "lib/auto_load/lua_lib_auto_load.lua"
+        } else {
+            path
+        };
         assert_eq!(step["path"], path);
         assert_eq!(step["runOnce"], phase != "frame");
         assert_eq!(step["enabled"], phase != "disabled");
         assert_eq!(step["interval"], 1);
         assert_eq!(file(path), data);
     }
-    assert_eq!(steps[steps.len() - 2]["path"], "init.lua");
-    assert_eq!(steps.last().unwrap()["path"], "frame.lua");
+    assert_eq!(steps[steps.len() - 2]["path"], "main/init.lua");
+    assert_eq!(steps.last().unwrap()["path"], "main/frame.lua");
     assert!(!file("LICENSE.stdlib").is_empty());
     let bad = format!("{dir}/bad.ts");
     fs::write(&bad, "\nconst u=UnitHelper.get_unit_from_id(7);\nu.kill();").unwrap();

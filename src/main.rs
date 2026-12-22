@@ -68,6 +68,11 @@ fn build(
         .map_err(|e| std::io::Error::other(e.to_string()))
         .map_err(io)?
     {
+        // RA3 executes scripts before child folders at every level.
+        let path = match path {
+            "lib/lua_lib_auto_load.lua" => "lib/auto_load/lua_lib_auto_load.lua",
+            other => other,
+        };
         let file = dir.join(path);
         emit(&file, data.as_bytes())?;
         steps.push(
@@ -76,7 +81,8 @@ fn build(
     }
     for (file, once, s) in [("init.lua", true, p.init), ("frame.lua", false, p.frame)] {
         if !s.is_empty() {
-            emit(&dir.join(file), s.as_bytes())?;
+            let file = format!("main/{file}");
+            emit(&dir.join(&file), s.as_bytes())?;
             steps.push(json!({"path":file,"enabled":true,"runOnce":once,"interval":1}));
         }
     }

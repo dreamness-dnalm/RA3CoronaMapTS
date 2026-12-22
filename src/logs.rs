@@ -48,7 +48,8 @@ pub fn read(a: &[String], usage: &Value) -> Result<Value, Value> {
     }
     for name in ["init.lua", "frame.lua"] {
         if let Some(hash) = map["scripts"].get(name) {
-            if hash != &corona::digest(&fs::read(dir.join(name)).map_err(|_| stale())?) {
+            if hash != &corona::digest(&fs::read(dir.join("main").join(name)).map_err(|_| stale())?)
+            {
                 return Err(stale());
             }
         }
@@ -70,7 +71,7 @@ pub fn read(a: &[String], usage: &Value) -> Result<Value, Value> {
             .filter(|n| *n > 0)
             .ok_or_else(|| usage.clone())?;
         return index
-            .get(&(a[2].as_str(), n))
+            .get(&(a[2].strip_prefix("main/").unwrap_or(&a[2]), n))
             .map(|v| (*v).clone())
             .ok_or_else(|| json!({"code":"E350","message":"该行没有对应的源语句"}));
     }

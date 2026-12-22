@@ -35,7 +35,7 @@ ra3ts stdlib
 
 标准库的字符串枚举允许直接传入自定义资源名，例如 `UIModule.show_unit_intro("MyModTank");`。已知资源仍推荐 `ThingEnum.SovietMiner`。字符串按原值传给游戏，编译器无法验证资源是否存在。
 
-check 检查类型、执行 prove 并校验 Lua 语法。run 默认执行一帧，指定 0 只做初始化。build 覆盖输出目录中的同名文件。按 manifest.json 的数组顺序导入独立脚本，保留文件名、enabled、runOnce 和 interval 配置。以清单为准，避免导入之前构建残留的文件。
+check 检查类型、执行 prove 并校验 Lua 语法。run 默认执行一帧，指定 0 只做初始化。build 覆盖输出目录中的同名文件。按 manifest.json 的数组顺序导入独立脚本，保留文件名、enabled、runOnce 和 interval 配置。RA3 在每层先执行脚本，再按顺序进入子文件夹。导入时保留清单中的目录层级和同级顺序，先放 lib/，再放 main/。库内的 auto_load/ 排在最后。主程序依次执行 main/init.lua（一次）和 main/frame.lua（每帧），空脚本省略。升级时请使用新输出目录或仅导入清单所列文件，避免旧版根目录脚本提前执行。
 
 ## 示例
 
@@ -98,7 +98,7 @@ ra3ts stdlib --export ./stdlib-inspect
 
 v0.1.3 起，技能包内置语言手册、语法对照、证明指南、标准库索引和示例，可离线查阅。
 
-Windows 发布包内含 `skills/ra3ts`。将整个 `ra3ts` 文件夹复制到 `$CODEX_HOME/skills/`（默认 `~/.codex/skills/`），也可直接将 [ra3ts-skill.zip](https://github.com/dreamness-dnalm/RA3CoronaMapTS/releases/download/v0.2.1/ra3ts-skill.zip) 解压到该目录。确认 `skills/ra3ts/SKILL.md` 存在。
+Windows 发布包内含 `skills/ra3ts`。将整个 `ra3ts` 文件夹复制到 `$CODEX_HOME/skills/`（默认 `~/.codex/skills/`），也可直接将 [ra3ts-skill.zip](https://github.com/dreamness-dnalm/RA3CoronaMapTS/releases/download/v0.2.4/ra3ts-skill.zip) 解压到该目录。确认 `skills/ra3ts/SKILL.md` 存在。
 
 独立技能包不含编译器。将 `ra3ts.exe` 和 `z3.exe` 放在同一目录，将该目录加入 PATH 或在提示中提供路径。新建 Codex 会话后可输入 `$ra3ts 检查 main.ts，离线运行 5 帧并编译到 dist`。
 

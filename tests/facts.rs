@@ -139,11 +139,11 @@ fn baseline_and_build_freshness() {
     assert_eq!(run("build --check-build", false)["code"], "E347");
     d["resourceFacts"]["environmentHash"] = json!("a");
     fs::write(dir.join("context.json"), d.to_string()).unwrap();
-    fs::write(dir.join("dist/init.lua"), "changed").unwrap();
+    fs::write(dir.join("dist/main/init.lua"), "changed").unwrap();
     let tampered = run("build --check-build", false);
     assert_eq!(tampered["code"], "E347");
-    assert!(tampered["path"].as_str().unwrap().ends_with("init.lua"));
-    fs::remove_file(dir.join("dist/init.lua")).unwrap();
+    assert!(tampered["path"].as_str().unwrap().ends_with("main/init.lua"));
+    fs::remove_file(dir.join("dist/main/init.lua")).unwrap();
     let missing = run("build --check-build", false);
     assert_eq!(missing["code"], "E347");
     assert!(missing["message"].as_str().unwrap().contains("缺失"));

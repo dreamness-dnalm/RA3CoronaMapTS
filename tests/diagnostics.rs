@@ -38,7 +38,7 @@ fn effects_and_mapping() {
     let calls = &info["verification"]["apiCalls"];
     assert_eq!(calls[0]["effects"], json!(["writeState"]));
     assert_eq!(calls[0]["line"], 2);
-    let lua = fs::read_to_string(d.join("out/init.lua")).unwrap();
+    let lua = fs::read_to_string(d.join("out/main/init.lua")).unwrap();
     let n = lua
         .lines()
         .position(|l| l.contains("set_counter_value"))
@@ -50,7 +50,7 @@ fn effects_and_mapping() {
     assert_eq!(row["column"], 3);
     fs::write(
         d.join("game.log"),
-        format!("  <file `init.lua': line {n}>\nframe.lua:1: error\nother_init.lua:1\nplain"),
+        format!("  <file `main/init.lua': line {n}>\nframe.lua:1: error\nother_init.lua:1\nplain"),
     )
     .unwrap();
     let report = cli(&d, &["logs", "out", "game.log"], true);

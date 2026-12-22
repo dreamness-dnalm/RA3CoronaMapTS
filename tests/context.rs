@@ -125,7 +125,7 @@ fn explicit_build_paths_with_partial_project_config() {
         serde_json::from_slice(&std::fs::read(out.join("build-info.json")).unwrap()).unwrap();
     assert_eq!(report["manifestSha256"], info["manifestSha256"]);
     assert_eq!(report["context"], info["context"]);
-    std::fs::write(out.join("init.lua"), "changed").unwrap();
+    std::fs::write(out.join("main/init.lua"), "changed").unwrap();
     let stale = run(true);
     assert!(!stale.status.success());
     let error: Value = serde_json::from_slice(&stale.stderr).unwrap();
