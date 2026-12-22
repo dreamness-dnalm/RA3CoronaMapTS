@@ -13,7 +13,7 @@ pub fn report(p: &Program) -> Value {
         .iter()
         .filter(|v| v.get("property").is_some())
         .count();
-    json!({"ok":true,"facts":p.facts,"proofCases":p.cases,"solverChecks":n,"temporalProperties":t,"verification":p.checks})
+    json!({"ok":true,"runtimeChecks":p.runtime_checks,"apiCalls":p.effects,"facts":p.facts,"proofCases":p.cases,"solverChecks":n,"temporalProperties":t,"verification":p.checks})
 }
 pub fn coverage(p: &Program, cores: &[PathBuf]) -> Result<Value, Value> {
     let mut rows = Vec::new();
@@ -44,7 +44,10 @@ pub fn coverage(p: &Program, cores: &[PathBuf]) -> Result<Value, Value> {
     } else {
         Some(covered as f64 * 100.0 / total as f64)
     };
-    Ok(json!({"total":total,"covered":covered,"percent":percent,"functions":rows}))
+    let count = |k: &str| rows.iter().filter(|f| f[k] == true).count();
+    Ok(
+        json!({"requires":count("requires"),"ensures":count("ensures"),"invariant":count("invariant"),"total":total,"covered":covered,"percent":percent,"functions":rows}),
+    )
 }
 pub fn collect(dir: &Path, files: &mut Vec<PathBuf>) -> std::io::Result<()> {
     for item in fs::read_dir(dir)? {
@@ -108,6 +111,9 @@ pub fn print_description(v: &Value) {
     }
     for item in v["items"].as_array().unwrap() {
         let name = item["name"].as_str().unwrap();
+        if item["effects"].is_array() {
+            println!("  {name} effects {}", item["effects"]);
+        }
         if let Some(signature) = item["declaration"].as_str() {
             println!("{name}  {signature}");
             if let Some(doc) = item["documentation"].as_str()

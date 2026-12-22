@@ -24,6 +24,7 @@ use serde_json::{Value, json};
 use std::{collections::HashMap, sync::LazyLock};
 use vm::Vm;
 pub mod enum_opt;
+mod mapping;
 pub const ENUMS: &str = include_str!("../stdlib/enums.txt");
 static FIELDS: LazyLock<std::collections::HashSet<&str>> =
     LazyLock::new(|| ENUMS.lines().collect());
@@ -52,6 +53,10 @@ const BOOL: &str =
 type R<T> = Result<T, Value>;
 #[derive(Default, Debug)]
 pub struct Program {
+    pub locations: Vec<Value>,
+    pub effects: Vec<Value>,
+    pub runtime_checks: Vec<Value>,
+    tracing: bool,
     pub enum_stats: enum_opt::Stats,
     enum_defs: Vec<(String, String)>,
     runtime_tables: std::collections::BTreeSet<String>,
@@ -191,6 +196,7 @@ fn compile_in(
         funcs.retain(|n, _| !n.starts_with(&prefix));
     }
     let mut p = parser(src, funcs);
+    p.out.tracing = replace.is_none();
     p.context = context;
     let folded = facts::collect(&p)?;
     if !folded.is_empty() {
@@ -220,6 +226,8 @@ fn compile_in(
         verify::prepare(&mut p)?;
     }
     while !p.peek().is_empty() {
+        let start = p.i;
+        let before = p.out.init.len();
         if replace.is_none()
             && p.peek() == "model"
             && p.t
@@ -351,6 +359,10 @@ fn compile_in(
             let s = p.statement()?;
             p.out.init.push_str(&s);
         }
+        if p.out.tracing && p.out.init.len() > before {
+            let chunk = p.out.init.split_off(before);
+            p.out.init.push_str(&mapping::mark(start, &chunk));
+        }
     }
     if replace.is_none() {
         p.out.prune_local_enums();
@@ -377,6 +389,9 @@ fn compile_in(
         if p.out.init.contains(needle) || p.out.frame.contains(needle) {
             p.out.init.insert_str(0, helper);
         }
+    }
+    if p.out.tracing {
+        p.extract_locations()?;
     }
     for s in [&p.out.init, &p.out.frame] {
         if !s.is_empty() && !Vm::new().parse(s) {
@@ -448,6 +463,7 @@ impl<'a> Parser<'a> {
         Ok(s)
     }
     fn enumeration(&mut self, library: bool) -> R<()> {
+        let origin = self.i - 1;
         let pos = self.i;
         let name = self.id()?;
         if self.enums.contains_key(name)
@@ -485,6 +501,9 @@ impl<'a> Parser<'a> {
         }
         self.enums.insert(name.into(), keys);
         code.push_str("}\n");
+        if self.out.tracing {
+            code = mapping::mark(origin, &code);
+        }
         self.out.init.push_str(&code);
         self.out.enum_defs.push((name.into(), code));
         Ok(())
@@ -1160,6 +1179,12 @@ impl<'a> Parser<'a> {
         if self.pure && !sig.pure {
             return Err(self.at(pos, "E301", "纯函数和证明中禁止调用宿主接口"));
         }
+        if self.out.tracing && !sig.user && HOST.as_ref().is_ok_and(|h| h.contains_key(name)) {
+            let mut row = self.at(pos, "", "");
+            row["api"] = json!(name);
+            row["effects"] = inspect::effects(name);
+            self.out.effects.push(row);
+        }
         let parameters = self
             .generic
             .functions
@@ -1378,14 +1403,14 @@ impl<'a> Parser<'a> {
     }
     fn register_function(&mut self, pos: usize, name: &str) {
         let at = self.t[pos].1;
-        let covered =
-            self.out.checks.iter().any(|c| {
+        let contract =
+            self.out.checks.iter().find(|c| {
                 c["contractOffset"].as_u64() == Some(at as u64) && c["status"] == "proved"
             });
         let line = self.src[..at].matches('\n').count() + 1;
         self.out
             .functions
-            .insert(at, json!({"name":name,"line":line,"covered":covered}));
+            .insert(at, json!({"name":name,"line":line,"covered":contract.is_some(),"requires":contract.is_some_and(|v|v["requiresCount"]!=0),"ensures":contract.is_some_and(|v|v["ensuresCount"]!=0),"invariant":contract.is_some_and(|v|v["invariantCount"]!=0)}));
     }
     fn procedure(&mut self, namespace: Option<&str>, class: Option<&str>) -> R<()> {
         let pos = self.i;
@@ -1650,7 +1675,14 @@ impl<'a> Parser<'a> {
                 },
             );
             self.defs.push_str(&def);
-            self.out.init.push_str(&def);
+            if self.out.tracing {
+                let (header, tail) = def.split_once('\n').unwrap();
+                self.out.init.push_str(header);
+                self.out.init.push('\n');
+                self.out.init.push_str(&mapping::mark(i - 1, tail));
+            } else {
+                self.out.init.push_str(&def);
+            }
         }
         Ok(())
     }
@@ -1667,7 +1699,13 @@ impl<'a> Parser<'a> {
             if self.peek().is_empty() {
                 return Err(self.err("E101", "请补齐 }"));
             }
-            code.push_str(&self.statement()?);
+            let origin = self.i;
+            let stmt = self.statement()?;
+            if self.out.tracing {
+                code.push_str(&mapping::mark(origin, &stmt));
+            } else {
+                code.push_str(&stmt);
+            }
         }
         self.vars = scope;
         self.depth -= 1;

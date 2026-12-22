@@ -120,3 +120,22 @@ Windows 发布包内含 `skills/ra3ts`。将整个 `ra3ts` 文件夹复制到 `$
 动态索引、未知键、遍历和标准库中剩余的运行时引用会保留对应表。对至少 100 个成员的枚举使用动态索引或遍历会提示 `W201`。同一枚举的静态字符串或规范十进制小整数（0 到 65535）支持折叠相等和不等比较。数字 0 仍是数字。外部 Lua 请勿修改枚举或依赖被裁剪的全局表。
 
 查看 `build-info.json` 的 `enumOptimization`。`inlined`、`folded` 分别统计内联与比较折叠次数，`removedTables` 和 `removedTableBytes` 统计省略的枚举声明数量和 Lua 源码字节数，不代表压缩包净减小量。默认统计包含参与链接的标准库模块，使用 `--full-stdlib` 时保留全部标准库声明，仅统计用户代码。
+
+### 构建定位与运行日志
+
+```powershell
+ra3ts build examples/events.ts target/trace-demo
+ra3ts locate target/trace-demo frame.lua 1
+"frame.lua:1: example" | ra3ts logs target/trace-demo -
+ra3ts logs target/trace-demo game.log > report.json
+```
+
+构建目录内的 `source-map.json` 用于本地排错，不加入游戏清单。保留与部署版本相同的构建目录。映射包含源文件绝对路径，分享报告前注意检查。行号和 UTF-16 列号从 1 开始。映射覆盖用户 init.lua 和 frame.lua，按语句或外层声明定位，含导入模块。标准库与没有来源的辅助代码不提供映射。单行查询无对应项返回 E350。
+
+`logs` 从 UTF-8 文件或标准输入读取现有日志，识别 `frame.lua:12`、`init.lua: line 7` 和 Lua 4 的文件行号格式。输出 entries 保留每行原文、日志行号和源位置，无法定位时 source 为 null。每行最多解析一处。命令校验构建记录、映射与 Lua 的摘要，内容不一致报 E349。`--check-build` 也检查映射文件。旧构建需重新生成。日志本身没有版本标识时，工具无法判断它是否来自所选构建。脚本被改名、拼接或插入额外行后原行号可能失效。命令不注入游戏、不启动模拟器。
+
+### API 副作用和验证
+
+`ra3ts describe Unit:kill --json` 和 `api --json` 的函数条目提供 effects。`check` 和 build-info.json 的验证报告通过 apiCalls 给出静态直接调用位置。分类包括 readState、writeState、ui、enqueueEvent、random。未标注的接口返回 unknown。清单见 [effects.txt](stdlib/effects.txt)，随 stdlib --export 导出。标注描述已知行为，未推断回调、间接调用或传递效果，不参与消除调用或证明纯度。
+
+参见[契约覆盖与动态调用](VERIFICATION.md#契约覆盖与动态调用)和[地图关系与依赖分析](PROJECT_CONTEXT.md#地图关系与依赖分析)。

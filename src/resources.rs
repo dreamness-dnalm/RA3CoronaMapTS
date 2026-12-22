@@ -99,17 +99,51 @@ impl Parser<'_> {
         None
     }
     pub(super) fn resource_values(&self, span: Span, depth: usize) -> Vec<(usize, Option<String>)> {
-        self.resolve_values(span, depth, true)
+        self.resolve_values(span, depth, true, &mut 4096)
     }
     fn resolve_values(
         &self,
         (a, b): Span,
         depth: usize,
         allow_array: bool,
+        budget: &mut usize,
     ) -> Vec<(usize, Option<String>)> {
         let unknown = || vec![(a, None)];
+        if *budget == 0 {
+            return unknown();
+        }
+        *budget -= 1;
         if a >= b || depth > 48 {
             return unknown();
+        }
+        // Only split the outer conditional. Keep unknown branches visible.
+        let (mut nesting, mut questions, mut first) = (0, 0, 0);
+        for i in a..b {
+            match self.t[i].0 {
+                "(" | "[" | "{" => nesting += 1,
+                ")" | "]" | "}" => nesting -= 1,
+                "?" if nesting == 0 => {
+                    if questions == 0 {
+                        first = i;
+                    }
+                    questions += 1;
+                }
+                ":" if nesting == 0 && questions > 0 => {
+                    questions -= 1;
+                    if questions == 0 {
+                        let mut candidates =
+                            self.resolve_values((first + 1, i), depth + 1, allow_array, budget);
+                        candidates.extend(self.resolve_values(
+                            (i + 1, b),
+                            depth + 1,
+                            allow_array,
+                            budget,
+                        ));
+                        return candidates;
+                    }
+                }
+                _ => {}
+            }
         }
         let s = self.t[a].0;
         if b == a + 1 {
@@ -121,10 +155,30 @@ impl Parser<'_> {
             }
             if let Some(span) = self.initializer(a) {
                 return self
-                    .resolve_values(span, depth + 1, allow_array)
+                    .resolve_values(span, depth + 1, allow_array, budget)
                     .into_iter()
                     .map(|(_, v)| (a, v))
                     .collect();
+            }
+        }
+        // Restrict interprocedural resolution to a single literal return.
+        // Never infer a value from an arbitrary body or a mutable binding.
+        if b == a + 3 && self.t[a + 1].0 == "(" && self.t[a + 2].0 == ")" {
+            for decl in self.t[..a].windows(11).rev() {
+                if decl[0].0 == "function"
+                    && decl[1].0 == s
+                    && decl[2].0 == "("
+                    && decl[3].0 == ")"
+                    && decl[4].0 == ":"
+                    && matches!(decl[5].0, "string" | "ThingEnum")
+                    && decl[6].0 == "{"
+                    && decl[7].0 == "return"
+                    && decl[9].0 == ";"
+                    && decl[10].0 == "}"
+                    && let Ok(id) = serde_json::from_str::<String>(decl[8].0)
+                {
+                    return vec![(a, Some(id))];
+                }
             }
         }
         if b == a + 4
@@ -137,7 +191,7 @@ impl Parser<'_> {
             && let Some(span) = self.parts(start + 1, end - 1).get(index)
         {
             return self
-                .resolve_values(*span, depth + 1, false)
+                .resolve_values(*span, depth + 1, false, budget)
                 .into_iter()
                 .map(|(_, v)| (a, v))
                 .collect();
@@ -172,13 +226,13 @@ impl Parser<'_> {
             && self.t[b - 1].0 == ")"
             && self.parts(a + 1, b).first().is_some_and(|x| x.1 == b - 1)
         {
-            return self.resolve_values((a + 1, b - 1), depth + 1, allow_array);
+            return self.resolve_values((a + 1, b - 1), depth + 1, allow_array, budget);
         }
         if allow_array && s == "[" && self.t[b - 1].0 == "]" {
             return self
                 .parts(a + 1, b - 1)
                 .into_iter()
-                .flat_map(|span| self.resolve_values(span, depth + 1, false))
+                .flat_map(|span| self.resolve_values(span, depth + 1, false, budget))
                 .collect();
         }
         unknown()

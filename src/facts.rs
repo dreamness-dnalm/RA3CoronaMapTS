@@ -91,6 +91,28 @@ impl ProjectContext {
                 }
                 return Ok(json!(members.len()));
             }
+            ("waypointInGroup", [point, group]) => {
+                let w = find("waypoints", point)?.ok_or("路径点不存在")?;
+                let g = find("waypointGroups", group)?.ok_or("路径点组不存在")?;
+                return Ok(json!(
+                    g["waypointIds"]
+                        .as_array()
+                        .ok_or(unknown)?
+                        .contains(&w["id"])
+                ));
+            }
+            ("initialUnitOwnedBy", [unit, player]) => {
+                let u = find("namedUnits", unit)?.ok_or("单位不存在")?;
+                let id = u.get("initialTeamId").ok_or(unknown)?;
+                let team = self.catalog("teams").ok_or(unknown)?["items"]
+                    .as_array()
+                    .ok_or(unknown)?
+                    .iter()
+                    .find(|t| t["id"] == *id)
+                    .ok_or(unknown)?;
+                let owner = find("players", player)?.ok_or("玩家不存在")?;
+                return Ok(json!(team.get("ownerId").ok_or(unknown)? == &owner["id"]));
+            }
             ("teamOwnedBy" | "initialUnitOnTeam" | "initialUnitType", [a, b]) => {
                 let (left, field, right) = match name {
                     "teamOwnedBy" => ("teams", "ownerId", "players"),

@@ -39,7 +39,7 @@ ra3ts check --project examples/resources/ra3ts.json
 ra3ts prove --all --project examples/resources/ra3ts.json
 ~~~
 
-`dependencies [FILE]` 省略入口时使用项目 entry。扫描静态导入图和 MapFacts.hasThing，不执行证明。输出 schemaVersion 为 1，things 是排序去重的物体引擎 ID，references 给出静态引用，unresolved 给出动态来源。位置含 file、line、column，行列从 1 开始。扫描支持常量别名、数组字面量和静态成员，属于保守的源码分析，不能替代 check。动态计算、跨函数返回值、可变数组或间接调用需另行核对。
+`dependencies [FILE]` 省略入口时使用项目 entry。扫描静态导入图和 MapFacts.hasThing，不执行证明。输出 schemaVersion 为 1，things 是排序去重的物体引擎 ID，references 给出静态引用，unresolved 给出动态来源。位置含 file、line、column，行列从 1 开始。扫描支持常量别名、数组字面量和静态成员，属于保守的源码分析，不能替代 check。动态计算、复杂函数返回值、可变数组或间接调用需另行核对。
 
 [查询快照](examples/resources/context.json) 的 resourceFacts.environmentHash 是有效 Mod 和覆盖内容的稳定标识。resourceFacts.things 只包含入口依赖的 ID。true 表示存在，false 只允许来自完整权威查询，null 或缺键表示未知。查询超时、未加载、数据不完整均不能产生否定结论。不要把全量 Mod 表写入地图。事实存在时，hasThing 严格读取这些结果，未知报 CTX201，明确缺失可证明否定。实际资源参数若明确缺失则报带源码位置的 CTX102，未知报 CTX103 警告。资源事实不能用来证明总数或推断初始归属。省略 resourceFacts 时仍使用原目录规则。
 
@@ -155,3 +155,9 @@ ra3ts build --check-build
 | P1 事实和证明 | ra3ts 已接入 | 具名单位、区域、分组、存在性与初始关系。测试覆盖未知事实、反例及不可满足前提；SuperWB 提供物体、路径点、玩家、队伍、区域、具名单位和显式路径点分组，未接管或冲突目录不冒充完整。 |
 | P1 可复现构建 | 已联调 | 整份快照摘要、基线重验、变更历史、build-info.json 和只读产物比对；SuperWB 导入前用 `build --check-build` 校验新鲜度并核对 build-info 版本与清单摘要，失败不导入旧产物。称为联调范围仅为超级地编写回地图脚本与校验，不代表游戏实机运行已验收。 |
 | P2 编辑体验 | 待开发 | MCP 按需查询与导出，LSP 补全、跳转和引用，必要时派生 .d.ts。大型 Mod 独立缓存，按实际依赖增量重验。 |
+
+## 地图关系与依赖分析
+
+`MapFacts.waypointInGroup("敌军基地-1", "spawns")` 查询指定路径点是否在指定组的显式成员列表里。`MapFacts.initialUnitOwnedBy("guard01", "Player_2")` 沿 initialTeamId 和 ownerId 查询开局归属。参数使用快照 value。缺少对象、分组或归属链时返回 CTX201，不能据此推断否定。两项都可用于 prove，不代表游戏过程中的实时状态。
+
+dependencies 与资源实参检查会合并三元表达式两侧的候选值，包括嵌套分支。扫描不判定分支可达性。动态分支保留 unresolved。可识别先前声明、无参数、返回类型为 string 或 ThingEnum、函数体仅含一条字符串字面量 return 的直接调用。超过解析深度或预算时按未知处理。

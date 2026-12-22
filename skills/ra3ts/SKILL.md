@@ -11,6 +11,10 @@ description: 编写、迁移、检查和编译 RA3 日冕地图的 ra3ts 脚本�
 2. 仅在 `ra3ts/src/` 编写开发脚本。参照[配置示例](../../examples/superwb/ra3ts/ra3ts.json)设置 `entry=src/main.ts`、`outDir=compiled`、`context=context.json`。保留用户配置和证明。快照由 SuperWB 导出，不复制示例。无脚本时跳过脚本导出。
 3. 在地图根使用锁定版本执行 `ra3ts check`、`ra3ts prove --all`、`ra3ts build` 和 `ra3ts build --check-build`，核对 `ra3ts/compiled/manifest.json`。下文通用路径示例针对独立项目。
 
+## 0.2.2 验证与日志
+
+用 coverage 区分 requires、ensures 和 invariant。要求显式后置条件时使用 build --strict-ensures，可配合 --core。check 的 runtimeChecks 列出动态实参，apiCalls 提供直接调用的副作用。见 [标注表](../../stdlib/effects.txt)，unknown 不保证纯度。保留与部署对应的构建目录，用 ra3ts locate DIR frame.lua 12 查询源码，用 ra3ts logs DIR game.log 解析已有 UTF-8 日志。不要将 source-map.json 作为地图脚本导入。
+
 ## 0.2.1 项目与多地图
 
 先运行 `ra3ts capabilities --json`，按 [上下文协议](../../PROJECT_CONTEXT.md) 检查协议版本与功能。查询实时地图时先手动打开超级地编，按 `ra3superwb-cli --help` 列出地图并明确指定目标 mapId，核对工程路径和 revision。桥接仅在线，编辑器未打开直接报错，无离线缓存、headless 或自动启动回退。每张地图隔离项目配置、快照、基线和输出。已有快照可由 ra3ts 独立离线编译。

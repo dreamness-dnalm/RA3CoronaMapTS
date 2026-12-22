@@ -153,3 +153,15 @@ fn baseline_and_build_freshness() {
     run("build", true);
     fs::remove_dir_all(dir).unwrap();
 }
+
+#[test]
+fn relation_facts() {
+    let mut d = data();
+    let check = r#"prove ownership(){return MapFacts.initialUnitOwnedBy("guard01","Player_2") && MapFacts.waypointInGroup("敌军基地-1","spawns");}"#;
+    session(d.clone()).compile(check).unwrap();
+    d["namedUnits"]["items"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("initialTeamId");
+    assert_eq!(session(d).compile(check).unwrap_err()["code"], "CTX201");
+}

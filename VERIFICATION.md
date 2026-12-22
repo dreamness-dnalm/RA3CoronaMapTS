@@ -157,3 +157,11 @@ model Mission {
 ## 资源事实与证明（0.2.1）
 
 [资源事实示例](examples/resources/main.ts) 与 [快照](examples/resources/context.json) 演示存在和否定证明。environmentHash 和逐项事实都进入快照与 Mod 摘要，变化会使旧基线和构建失效。按 [项目上下文协议](PROJECT_CONTEXT.md) 重新核对后再执行 prove --diff 和 prove --locked。未知事实不能作为否定前提。
+
+## 契约覆盖与动态调用
+
+`coverage` 保留 covered 与 percent，增加 requires、ensures、invariant 三个函数计数。每个函数可同时计入多项。functions 中有对应的布尔值。仅有 requires 或类不变量仍满足原有 --strict-proof。
+
+`ra3ts build main.ts out --strict-ensures --core rules` 要求范围非空且每个具名函数都有已验证的显式后置条件，否则报 E348。可以重复 --core，省略时覆盖整个入口依赖图，包括构造器。此检查不判断后置条件是否足够强，也不能证明独立模型覆盖了全部游戏事件。
+
+已支持对直接调用的封闭布尔表达式（比较、相等、逻辑运算）检查前置条件。验证报告中的 runtimeChecks 列出受检函数外部、参数超出常量检查范围的直接调用位置和前置条件数。入口仍执行运行时检查。此列表不统计全部方法、回调或间接调用。

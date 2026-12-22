@@ -126,7 +126,13 @@ impl Parser<'_> {
                 if self.returned {
                     return Err(self.err("E216", "return 后存在不可达语句"));
                 }
-                body.push_str(&self.statement()?);
+                let origin = self.i;
+                let stmt = self.statement()?;
+                if self.out.tracing {
+                    body.push_str(&mapping::mark(origin, &stmt));
+                } else {
+                    body.push_str(&stmt);
+                }
             }
             self.vars = scope;
             terminal = self.returned && (n == 1 || terminal);

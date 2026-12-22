@@ -29,6 +29,28 @@ pub(super) fn compile_with(
     compile_in(&g.source, None, ctx)
         .map(|mut program| {
             program.sources = g.sources.clone();
+            for row in program
+                .locations
+                .iter_mut()
+                .chain(&mut program.effects)
+                .chain(&mut program.runtime_checks)
+            {
+                g.locate(row);
+                row.as_object_mut().unwrap().retain(|k, _| {
+                    matches!(
+                        k.as_str(),
+                        "file"
+                            | "line"
+                            | "column"
+                            | "lua"
+                            | "luaLine"
+                            | "effects"
+                            | "api"
+                            | "call"
+                            | "requiresCount"
+                    )
+                });
+            }
             for w in &mut program.warnings {
                 g.locate(w);
             }

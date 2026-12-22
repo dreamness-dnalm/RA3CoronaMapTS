@@ -154,6 +154,7 @@ fn entries(filter: &str, exact: bool) -> Vec<Value> {
             }
             let mut v = json!({"kind":kind,"name":name});
             if kind == "function" {
+                v["effects"] = effects(name);
                 v["returns"] = json!(words.next());
                 let params = words.collect::<Vec<_>>();
                 v["resourceParameters"] = json!(resources::metadata(name, &params));
@@ -179,6 +180,22 @@ fn entries(filter: &str, exact: bool) -> Vec<Value> {
 }
 pub fn api(filter: &str) -> Value {
     json!({"version":env!("CARGO_PKG_VERSION"),"items":entries(filter,false)})
+}
+// Reviewed direct effects only. Unknown is never a purity guarantee.
+pub(super) fn effects(name: &str) -> Value {
+    static INDEX: std::sync::LazyLock<std::collections::HashMap<&str, Vec<&str>>> =
+        std::sync::LazyLock::new(|| {
+            include_str!("../stdlib/effects.txt")
+                .lines()
+                .map(|line| {
+                    let mut fields = line.split_whitespace();
+                    (fields.next().unwrap(), fields.collect())
+                })
+                .collect()
+        });
+    INDEX
+        .get(name)
+        .map_or_else(|| json!(["unknown"]), |tags| json!(tags))
 }
 pub fn describe(name: &str) -> R<Value> {
     let items = entries(name, true);
@@ -227,6 +244,7 @@ pub fn export(dir: &Path) -> R<Value> {
         ("enums.txt", ENUMS),
         ("fields.txt", MEMBERS),
         ("contracts.txt", CONTRACTS),
+        ("effects.txt", include_str!("../stdlib/effects.txt")),
         ("resources.txt", include_str!("../stdlib/resources.txt")),
         ("safety.txt", SAFETY),
         ("order.txt", ORDER),

@@ -17,7 +17,7 @@ def skill_files(version):
         sources[doc + ".md"] = f"references/{doc.lower()}.md"
     sources["stdlib/README.md"] = "references/stdlib.md"
     for name in ("api.txt", "fields.txt", "enums.txt", "order.txt", "safety.txt",
-                 "contracts.txt", "resources.txt", "LICENSE", "native/engine.d.ts"):
+                 "contracts.txt", "effects.txt", "resources.txt", "LICENSE", "native/engine.d.ts"):
         sources["stdlib/" + name] = "references/" + name
     for path in sorted((ROOT / "examples").rglob("*.ts")):
         key = path.relative_to(ROOT).as_posix()

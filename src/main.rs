@@ -1,5 +1,6 @@
 mod commands;
 mod lock;
+mod logs;
 use corona::{API, context::CompilerSession, library, run_program};
 use serde_json::{Value, json};
 use std::{env, fs, path::Path, process::ExitCode};
@@ -40,6 +41,17 @@ fn build(
     if !compare && metadata.try_exists().map_err(io)? {
         fs::remove_file(&metadata).map_err(io)?;
     }
+    let mut hashes = json!({});
+    for (file, code) in [("init.lua", &p.init), ("frame.lua", &p.frame)] {
+        if !code.is_empty() {
+            hashes[file] = json!(corona::digest(code.as_bytes()));
+        }
+    }
+    let mapping =
+        serde_json::to_vec_pretty(&json!({"format":1,"scripts":hashes,"locations":p.locations}))
+            .unwrap();
+    info["sourceMapSha256"] = json!(corona::digest(&mapping));
+    emit(&dir.join("source-map.json"), &mapping)?;
     let mut steps = vec![];
     let scripts = if full {
         library().map(|all| {
@@ -100,7 +112,11 @@ fn checked(session: &CompilerSession, path: impl AsRef<Path>) -> Result<corona::
 fn cli() -> Result<(), Value> {
     let mut a: Vec<_> = env::args().skip(1).collect();
     let io = |e: std::io::Error| json!({"code":"E001","message":e.to_string()});
-    let usage = json!({"usage":"ra3ts [command] [--project FILE] [--context FILE] | capabilities --json | dependencies [FILE] [--json] | context info|validate|list|search|describe | --version | check FILE | prove FILE | prove --all [DIR] | prove --baseline|--diff|--locked|--history [DIR] [--update] | coverage FILE | verify FILE [FRAMES] | build FILE DIR [--check-build] [--full-stdlib] [--strict-proof [--core PATH]...] | run FILE [FRAMES] | api [FILTER] [--json] | source NAME [--lua] | describe NAME [--json] | stdlib [--export DIR]"});
+    let usage = json!({"usage":"ra3ts [command] [--project FILE] [--context FILE] | logs DIR LOG | locate DIR LUA LINE | capabilities --json | dependencies [FILE] [--json] | context info|validate|list|search|describe | --version | check FILE | prove FILE | prove --all [DIR] | prove --baseline|--diff|--locked|--history [DIR] [--update] | coverage FILE | verify FILE [FRAMES] | build FILE DIR [--check-build] [--full-stdlib] [--strict-proof|--strict-ensures [--core PATH]...] | run FILE [FRAMES] | api [FILTER] [--json] | source NAME [--lua] | describe NAME [--json] | stdlib [--export DIR]"});
+    if matches!(a.first().map(String::as_str), Some("logs" | "locate")) {
+        println!("{}", logs::read(&a, &usage)?);
+        return Ok(());
+    }
     if a == ["--version"] || a == ["-V"] {
         println!("ra3ts {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
@@ -108,7 +124,7 @@ fn cli() -> Result<(), Value> {
     if a == ["capabilities", "--json"] || a == ["capabilities"] {
         println!(
             "{}",
-            json!({"version":env!("CARGO_PKG_VERSION"),"contextSchemaVersions":[1],"features":{"projectContext":true,"mapFacts":true,"checkBuild":true,"dependencies":true,"resourceFacts":true}})
+            json!({"version":env!("CARGO_PKG_VERSION"),"contextSchemaVersions":[1],"features":{"projectContext":true,"mapFacts":true,"checkBuild":true,"dependencies":true,"resourceFacts":true,"sourceMap":true,"logs":true,"apiEffects":true,"strictEnsures":true}})
         );
         return Ok(());
     }
@@ -202,6 +218,7 @@ fn cli() -> Result<(), Value> {
         }
         "build" if a.len() >= 3 => {
             let mut flags = a[3..].iter();
+            let mut ensure = false;
             let mut compare = false;
             let (mut full, mut strict) = (false, false);
             let mut cores = vec![];
@@ -210,6 +227,10 @@ fn cli() -> Result<(), Value> {
                     "--check-build" => compare = true,
                     "--full-stdlib" => full = true,
                     "--strict-proof" => strict = true,
+                    "--strict-ensures" => {
+                        strict = true;
+                        ensure = true;
+                    }
                     "--core" => cores.push(
                         fs::canonicalize(flags.next().ok_or_else(|| usage.clone())?).map_err(io)?,
                     ),
@@ -218,6 +239,11 @@ fn cli() -> Result<(), Value> {
             }
             if strict {
                 let c = commands::coverage(&program, &cores)?;
+                if ensure && (c["total"] == 0 || c["ensures"] != c["total"]) {
+                    return Err(
+                        json!({"code":"E348","message":"选定范围内每个函数都需要已验证的 ensures","coverage":c}),
+                    );
+                }
                 if c["total"] == 0 || c["total"] != c["covered"] {
                     return Err(
                         json!({"code":"E340","message":"严格构建要求选定范围内每个函数都有已验证契约，或使用 --core 选择业务模块","coverage":c}),
