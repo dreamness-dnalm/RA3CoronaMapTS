@@ -8,7 +8,7 @@ fn io(e: std::io::Error) -> Value {
 fn invalid() -> Value {
     json!({"code":"E343","message":"基线不存在、格式无效或版本不兼容，请检查 ra3ts.proofs.json"})
 }
-pub fn run(args: &[String]) -> Result<(), Value> {
+pub fn run(args: &[String], session: &CompilerSession) -> Result<(), Value> {
     let mode = args[0].as_str();
     let update = args.iter().any(|s| s == "--update");
     let paths: Vec<_> = args[1..].iter().filter(|s| *s != "--update").collect();
@@ -28,6 +28,8 @@ pub fn run(args: &[String]) -> Result<(), Value> {
             json!({"code":"E343","message":"已存在基线。先执行 --diff 审核，再显式使用 --baseline --update"}),
         );
     }
+    let context = session.provenance();
+    let mut previous = Value::Null;
     let mut history = vec![];
     let old: Snapshot = if create {
         Snapshot::new()
@@ -37,6 +39,7 @@ pub fn run(args: &[String]) -> Result<(), Value> {
         if v["format"] != 1 {
             return Err(invalid());
         }
+        previous = v["context"].take();
         history = serde_json::from_value(v["history"].take()).map_err(|_| invalid())?;
         let old: Snapshot = serde_json::from_value(v["items"].take()).map_err(|_| invalid())?;
         if old.is_empty()
@@ -66,12 +69,28 @@ pub fn run(args: &[String]) -> Result<(), Value> {
             .replace('\\', "/");
         let src = fs::read_to_string(f).map_err(io)?;
         record(&name, src.trim_start_matches('\u{feff}'), &mut now);
-        match compile_file(f) {
+        match checked(session, f) {
             Ok(p) => proofs += p.cases + p.checks.len(),
             Err(e) => errors.push(json!({"entry":name,"error":e})),
         }
     }
     let mut r = diff(&old, &now);
+    let changed = !create && previous != context;
+    r["contextChanged"] = json!(changed);
+    r["previousContext"] = previous.clone();
+    r["context"] = context.clone();
+    if changed {
+        r["blocked"] = json!(true);
+        let mut impacted = std::collections::BTreeSet::new();
+        for entries in [&old, &now] {
+            for (id, v) in entries {
+                if v["protected"] == true {
+                    impacted.insert(id);
+                }
+            }
+        }
+        r["impacted"] = json!(impacted);
+    }
     r["files"] = json!(files.len());
     r["errors"] = json!(errors);
     r["baseline"] = json!(path);
@@ -82,6 +101,8 @@ pub fn run(args: &[String]) -> Result<(), Value> {
         r["ok"] = json!(false);
         r["message"] = json!(if !errors.is_empty() {
             "当前验证失败"
+        } else if changed && mode == "--locked" {
+            "地图上下文已变更，请审核 --diff，重新验证后显式执行 --baseline --update"
         } else if proofs == 0 {
             "没有可验证的证明"
         } else {
@@ -95,9 +116,11 @@ pub fn run(args: &[String]) -> Result<(), Value> {
             .duration_since(std::time::UNIX_EPOCH)
             .unwrap_or_default()
             .as_secs();
-        history.push(json!({"revision":history.len()+1,"unixSeconds":time,"version":env!("CARGO_PKG_VERSION"),"changes":changes,"impacted":r["impacted"]}));
-        let bytes =
-            serde_json::to_vec_pretty(&json!({"format":1,"history":history,"items":now})).unwrap();
+        history.push(json!({"context":context,"previousContext":previous,"revision":history.len()+1,"unixSeconds":time,"version":env!("CARGO_PKG_VERSION"),"changes":changes,"impacted":r["impacted"]}));
+        let bytes = serde_json::to_vec_pretty(
+            &json!({"format":1,"context":context,"history":history,"items":now}),
+        )
+        .unwrap();
         let tmp = path.with_extension(format!("{}.tmp", std::process::id()));
         let mut output = fs::File::create_new(&tmp).map_err(io)?;
         output.write_all(&bytes).map_err(io)?;

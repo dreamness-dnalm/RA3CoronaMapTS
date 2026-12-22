@@ -155,7 +155,9 @@ fn entries(filter: &str, exact: bool) -> Vec<Value> {
             let mut v = json!({"kind":kind,"name":name});
             if kind == "function" {
                 v["returns"] = json!(words.next());
-                v["parameters"] = json!(words.collect::<Vec<_>>());
+                let params = words.collect::<Vec<_>>();
+                v["resourceParameters"] = json!(resources::metadata(name, &params));
+                v["parameters"] = json!(params);
             } else if kind == "field" {
                 v["type"] = json!(words.next());
             }
@@ -180,7 +182,11 @@ pub fn api(filter: &str) -> Value {
 }
 pub fn describe(name: &str) -> R<Value> {
     let items = entries(name, true);
-    let mut result = json!({"name":name,"items":items});
+    let resources: Vec<_> = items
+        .iter()
+        .flat_map(|i| i["resourceParameters"].as_array().into_iter().flatten())
+        .collect();
+    let mut result = json!({"name":name,"items":items,"resourceParameters":resources});
     if let Some(d) = DEFS.get(name) {
         result["file"] = json!(PORTS[d.file]);
         result["luaPath"] = json!(MIGRATIONS[d.file].0);
@@ -221,6 +227,7 @@ pub fn export(dir: &Path) -> R<Value> {
         ("enums.txt", ENUMS),
         ("fields.txt", MEMBERS),
         ("contracts.txt", CONTRACTS),
+        ("resources.txt", include_str!("../stdlib/resources.txt")),
         ("safety.txt", SAFETY),
         ("order.txt", ORDER),
         ("native/engine.d.ts", NATIVE),

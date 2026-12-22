@@ -1,10 +1,45 @@
 mod commands;
 mod lock;
-use corona::{API, compile_file, library, run_program};
+use corona::{API, context::CompilerSession, library, run_program};
 use serde_json::{Value, json};
 use std::{env, fs, path::Path, process::ExitCode};
-fn build(dir: &Path, p: corona::Program, full: bool) -> std::io::Result<()> {
-    fs::create_dir_all(dir)?;
+fn build(
+    dir: &Path,
+    p: corona::Program,
+    full: bool,
+    session: &CompilerSession,
+    compare: bool,
+) -> Result<(), Value> {
+    let mut info = json!({"format":1,"version":env!("CARGO_PKG_VERSION"),"context":session.provenance(),"sources":p.sources,"verification":commands::report(&p),"warnings":p.warnings,"fullStdlib":full});
+    let io = |e: std::io::Error| json!({"code":"E001","message":e.to_string()});
+    let emit = |path: &Path, bytes: &[u8]| -> Result<(), Value> {
+        if compare {
+            let current = fs::read(path).map_err(|e| {
+                json!({
+                    "code":"E347",
+                    "message":format!("构建产物缺失或无法读取，请重新编译：{}（{e}）", path.display()),
+                    "path":path.to_string_lossy(),
+                    "checkBuild":true
+                })
+            })?;
+            if current != bytes {
+                return Err(json!({
+                    "code":"E347",
+                    "message":format!("构建产物已过期或被修改，请重新编译 {}", path.display()),
+                    "path":path.to_string_lossy(),
+                    "checkBuild":true
+                }));
+            }
+            Ok(())
+        } else {
+            fs::create_dir_all(path.parent().unwrap()).map_err(io)?;
+            fs::write(path, bytes).map_err(io)
+        }
+    };
+    let metadata = dir.join("build-info.json");
+    if !compare && metadata.try_exists().map_err(io)? {
+        fs::remove_file(&metadata).map_err(io)?;
+    }
     let mut steps = vec![];
     let scripts = if full {
         library().map(|all| {
@@ -17,36 +52,64 @@ fn build(dir: &Path, p: corona::Program, full: bool) -> std::io::Result<()> {
     } else {
         corona::library_for(&p)
     };
-    for (phase, path, data) in scripts.map_err(|e| std::io::Error::other(e.to_string()))? {
+    for (phase, path, data) in scripts
+        .map_err(|e| std::io::Error::other(e.to_string()))
+        .map_err(io)?
+    {
         let file = dir.join(path);
-        fs::create_dir_all(file.parent().unwrap())?;
-        fs::write(file, data)?;
+        emit(&file, data.as_bytes())?;
         steps.push(
             json!({"path":path,"enabled":phase!="disabled","runOnce":phase!="frame","interval":1}),
         );
     }
     for (file, once, s) in [("init.lua", true, p.init), ("frame.lua", false, p.frame)] {
         if !s.is_empty() {
-            fs::write(dir.join(file), s)?;
+            emit(&dir.join(file), s.as_bytes())?;
             steps.push(json!({"path":file,"enabled":true,"runOnce":once,"interval":1}));
         }
     }
-    fs::write(
-        dir.join("LICENSE.stdlib"),
+    emit(
+        &dir.join("LICENSE.stdlib"),
         include_bytes!("../stdlib/LICENSE"),
     )?;
-    fs::write(
-        dir.join("manifest.json"),
-        serde_json::to_vec_pretty(&steps)?,
+    let manifest = serde_json::to_vec_pretty(&steps)
+        .map_err(|e| json!({"code":"E001","message":e.to_string()}))?;
+    emit(&dir.join("manifest.json"), &manifest)?;
+    info["manifestSha256"] = json!(corona::digest(&manifest));
+    emit(
+        &metadata,
+        &serde_json::to_vec_pretty(&info)
+            .map_err(|e| json!({"code":"E001","message":e.to_string()}))?,
     )?;
+    if compare {
+        println!(
+            "{}",
+            json!({"ok":true,"current":true,"context":session.provenance(),"manifestSha256":info["manifestSha256"]})
+        );
+    }
     Ok(())
 }
+mod project_cli;
+fn checked(session: &CompilerSession, path: impl AsRef<Path>) -> Result<corona::Program, Value> {
+    let program = session.compile_file(path)?;
+    for warning in &program.warnings {
+        eprintln!("{warning}");
+    }
+    Ok(program)
+}
 fn cli() -> Result<(), Value> {
-    let a: Vec<_> = env::args().skip(1).collect();
+    let mut a: Vec<_> = env::args().skip(1).collect();
     let io = |e: std::io::Error| json!({"code":"E001","message":e.to_string()});
-    let usage = json!({"usage":"ra3ts --version | check FILE | prove FILE | prove --all [DIR] | prove --baseline|--diff|--locked|--history [DIR] [--update] | coverage FILE | verify FILE [FRAMES] | build FILE DIR [--full-stdlib] [--strict-proof [--core PATH]...] | run FILE [FRAMES] | api [FILTER] [--json] | source NAME [--lua] | describe NAME [--json] | stdlib [--export DIR]"});
+    let usage = json!({"usage":"ra3ts [command] [--project FILE] [--context FILE] | capabilities --json | dependencies [FILE] [--json] | context info|validate|list|search|describe | --version | check FILE | prove FILE | prove --all [DIR] | prove --baseline|--diff|--locked|--history [DIR] [--update] | coverage FILE | verify FILE [FRAMES] | build FILE DIR [--check-build] [--full-stdlib] [--strict-proof [--core PATH]...] | run FILE [FRAMES] | api [FILTER] [--json] | source NAME [--lua] | describe NAME [--json] | stdlib [--export DIR]"});
     if a == ["--version"] || a == ["-V"] {
         println!("ra3ts {}", env!("CARGO_PKG_VERSION"));
+        return Ok(());
+    }
+    if a == ["capabilities", "--json"] || a == ["capabilities"] {
+        println!(
+            "{}",
+            json!({"version":env!("CARGO_PKG_VERSION"),"contextSchemaVersions":[1],"features":{"projectContext":true,"mapFacts":true,"checkBuild":true,"dependencies":true,"resourceFacts":true}})
+        );
         return Ok(());
     }
     if a == ["stdlib"] {
@@ -98,6 +161,16 @@ fn cli() -> Result<(), Value> {
         }
         return Ok(());
     }
+    if a.is_empty() {
+        return Err(usage);
+    }
+    let Some(session) = project_cli::load(&mut a)? else {
+        return Ok(());
+    };
+    if a[0] == "dependencies" && a.len() == 2 {
+        println!("{}", session.dependencies(&a[1])?);
+        return Ok(());
+    }
     if a.len() < 2 {
         return Err(usage);
     }
@@ -107,12 +180,12 @@ fn cli() -> Result<(), Value> {
             "--baseline" | "--diff" | "--locked" | "--history"
         )
     {
-        return lock::run(&a[1..]);
+        return lock::run(&a[1..], &session);
     }
     if a[0] == "prove" && a[1] == "--all" && a.len() <= 3 {
-        return commands::all(Path::new(a.get(2).map_or(".", String::as_str)));
+        return commands::all(Path::new(a.get(2).map_or(".", String::as_str)), &session);
     }
-    let program = compile_file(&a[1])?;
+    let program = checked(&session, &a[1])?;
     match a[0].as_str() {
         "check" | "prove" if a.len() == 2 => println!("{}", commands::report(&program)),
         "coverage" if a.len() == 2 => println!("{}", commands::coverage(&program, &[])?),
@@ -129,10 +202,12 @@ fn cli() -> Result<(), Value> {
         }
         "build" if a.len() >= 3 => {
             let mut flags = a[3..].iter();
+            let mut compare = false;
             let (mut full, mut strict) = (false, false);
             let mut cores = vec![];
             while let Some(flag) = flags.next() {
                 match flag.as_str() {
+                    "--check-build" => compare = true,
                     "--full-stdlib" => full = true,
                     "--strict-proof" => strict = true,
                     "--core" => cores.push(
@@ -151,7 +226,7 @@ fn cli() -> Result<(), Value> {
             } else if !cores.is_empty() {
                 return Err(usage);
             }
-            build(Path::new(&a[2]), program, full).map_err(io)?
+            build(Path::new(&a[2]), program, full, &session, compare)?
         }
         "run" if a.len() <= 3 => run_program(
             &program,

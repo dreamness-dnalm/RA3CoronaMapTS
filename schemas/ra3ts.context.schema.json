@@ -1,0 +1,157 @@
+{
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "snapshot"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "snapshot": {
+      "type": "object",
+      "required": [
+        "mapId",
+        "revision"
+      ],
+      "properties": {
+        "mapId": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 18446744073709551615
+        },
+        "dirty": {
+          "type": "boolean"
+        }
+      }
+    },
+    "resourceFacts": {
+      "type": "object",
+      "required": ["environmentHash", "things"],
+      "properties": {
+        "environmentHash": {"type": "string", "pattern": "\\S"},
+        "things": {
+          "type": "object",
+          "propertyNames": {"pattern": "\\S"},
+          "additionalProperties": {"type": ["boolean", "null"]}
+        }
+      }
+    },
+    "things": {
+      "$ref": "#/$defs/catalog"
+    },
+    "waypoints": {
+      "$ref": "#/$defs/catalog"
+    },
+    "players": {
+      "$ref": "#/$defs/catalog"
+    },
+    "teams": {
+      "$ref": "#/$defs/catalog"
+    },
+    "areas": {
+      "$ref": "#/$defs/catalog"
+    },
+    "namedUnits": {
+      "$ref": "#/$defs/catalog"
+    },
+    "waypointGroups": {
+      "$ref": "#/$defs/catalog",
+      "properties": {
+        "items": {
+          "items": {
+            "required": [
+              "waypointIds"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "catalog": {
+      "type": "object",
+      "required": [
+        "complete",
+        "items"
+      ],
+      "properties": {
+        "complete": {
+          "type": "boolean"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "symbol",
+              "value"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "symbol": {
+                "type": "string",
+                "pattern": "^[A-Za-z_][A-Za-z0-9_]*$",
+                "not": {
+                  "enum": [
+                    "true",
+                    "false",
+                    "if",
+                    "else",
+                    "function",
+                    "const",
+                    "let",
+                    "return",
+                    "prove",
+                    "frame",
+                    "nil",
+                    "null"
+                  ]
+                }
+              },
+              "ownerId": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "thingId": {
+                "$ref": "#/$defs/id"
+              },
+              "initialTeamId": {
+                "$ref": "#/$defs/id"
+              },
+              "waypointIds": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/id"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    }
+  }
+}

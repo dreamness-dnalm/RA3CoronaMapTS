@@ -1,9 +1,21 @@
 ---
 name: ra3ts
-description: 编写、迁移、检查和编译 RA3 日冕地图的 ra3ts 脚本。适用于 ra3ts CLI、日冕 Lua4 标准库、地图帧序、prove 契约和 manifest.json 部署问题。普通 TypeScript、Node.js 或其他 Lua 项目不适用。
+description: 编写、迁移、检查和编译 RA3 日冕地图的 ra3ts 脚本。从 SuperWB 超级地编地图工程根目录（*.ra3msln）提出玩法、任务或触发逻辑需求时，即使未提及 ra3ts 也使用此技能。适用于 ra3ts CLI、日冕 Lua4 标准库、地图帧序、prove 契约和 manifest.json 部署问题。普通 TypeScript、Node.js 或其他 Lua 项目不适用。
 ---
 
 # ra3ts 日冕地图开发
+
+## 从 SuperWB 地图根开始（写文件前）
+
+1. 在含 `*.ra3msln` 的地图根只使用 `ra3ts/ra3ts.json` 和 `ra3ts/src/main.ts`，版本锁为 `ra3ts/superwb.json`。忽略隐藏目录、根配置和旧入口，不移动、删除或覆盖旧文件。
+2. 仅在 `ra3ts/src/` 编写开发脚本。参照[配置示例](../../examples/superwb/ra3ts/ra3ts.json)设置 `entry=src/main.ts`、`outDir=compiled`、`context=context.json`。保留用户配置和证明。快照由 SuperWB 导出，不复制示例。无脚本时跳过脚本导出。
+3. 在地图根使用锁定版本执行 `ra3ts check`、`ra3ts prove --all`、`ra3ts build` 和 `ra3ts build --check-build`，核对 `ra3ts/compiled/manifest.json`。下文通用路径示例针对独立项目。
+
+## 0.2.1 项目与多地图
+
+先运行 `ra3ts capabilities --json`，按 [上下文协议](../../PROJECT_CONTEXT.md) 检查协议版本与功能。查询实时地图时先手动打开超级地编，按 `ra3superwb-cli --help` 列出地图并明确指定目标 mapId，核对工程路径和 revision。桥接仅在线，编辑器未打开直接报错，无离线缓存、headless 或自动启动回退。每张地图隔离项目配置、快照、基线和输出。已有快照可由 ra3ts 独立离线编译。
+
+用 `ra3ts dependencies --project ra3ts.json --context context.json --json` 扫描入口和导入。只查询 things 中的 ID，核对 unresolved。按当前地图有效资源环境写入 resourceFacts，缺键和 null 不能证明否定，只有完整权威查询才能写 false。用 `ra3ts describe NAME --json` 查 resourceParameters。执行 check、prove、build 和 build --check-build，导入前复核地图版本和环境。参见 [示例](../../examples/resources/main.ts) 与 [快照](../../examples/resources/context.json)。
 
 ## 按任务查阅离线资料
 
@@ -25,7 +37,7 @@ description: 编写、迁移、检查和编译 RA3 日冕地图的 ra3ts 脚本�
 
 ## 找到入口和工具
 
-- 先确认地图入口、依赖和项目已有的构建命令。已有地图沿用其资源名、玩家标识和触发时机。新项目可复制 [最小入口](assets/main.ts) 到用户项目，修改副本。
+- 已有地图沿用其资源名、玩家标识和触发时机。新地图可复制 [最小入口](assets/main.ts) 到地图的 `ra3ts/src/main.ts`，只修改副本。
 - 用 `ra3ts --version` 确认版本。在解压目录用 `.\ra3ts.exe`，在其他目录用可执行文件绝对路径或 PATH 中的命令。技能单独安装时不含编译器，可从 [GitHub Releases](https://github.com/dreamness-dnalm/RA3CoronaMapTS/releases) 获取。源码仓库中可用 `cargo run --locked -- check <入口>`。
 - 先用 `ra3ts api UnitHelper.get_unit_from_name`、`ra3ts api Unit:is_alive` 等查实际签名。结果按名称、返回类型、参数类型排列。冒号表示隐式 self，源码中仍写 `unit.is_alive()`。返回类型 unknown 的接口只能独立调用。不要凭空补游戏 API 或用空实现让检查通过。
 

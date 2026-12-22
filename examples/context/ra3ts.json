@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "entry": "main.ts",
+  "outDir": "dist",
+  "context": "context.json",
+  "validation": {
+    "things": "warning",
+    "waypoints": "error",
+    "players": "error",
+    "teams": "error"
+  }
+}

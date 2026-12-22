@@ -148,3 +148,12 @@ model Mission {
 | E330 至 E332 | 模型声明无效、属性反例、触发条件不可达 |
 
 每个求解查询设置 5 秒限时，Z3 进程另设 10 秒限时。验证依赖词法分析、符号建模、编译器、Z3、修改版 Lua VM 和显式假设。它没有证明编译器自身的语义等价性，也不替代游戏内测试。
+
+## 地图事实与基线
+
+见 [MapFacts、证明示例与快照变更流程](PROJECT_CONTEXT.md)。带项目上下文运行 prove --locked 时，快照变化会阻止沿用旧基线。审阅 --diff 后才能决定是否显式更新。构建后可使用 build --check-build 只读比对产物。
+
+
+## 资源事实与证明（0.2.1）
+
+[资源事实示例](examples/resources/main.ts) 与 [快照](examples/resources/context.json) 演示存在和否定证明。environmentHash 和逐项事实都进入快照与 Mod 摘要，变化会使旧基线和构建失效。按 [项目上下文协议](PROJECT_CONTEXT.md) 重新核对后再执行 prove --diff 和 prove --locked。未知事实不能作为否定前提。

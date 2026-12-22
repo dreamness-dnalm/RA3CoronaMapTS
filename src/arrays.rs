@@ -47,6 +47,7 @@ impl Parser<'_> {
             self.expr(1)?
         };
         self.check(pos, &rhs, element)?;
+        self.check_resource(pos, &rhs, element, "", 0)?;
         if op == "=" {
             return Ok(format!(
                 "ra3ts_set({}, {}, {})",
@@ -122,6 +123,7 @@ impl Parser<'_> {
             } else if self.enums.contains_key(table)
                 || FIELDS.iter().any(|k| k.starts_with(&format!("{table}.")))
             {
+                self.reject_context_table(pos, table)?;
                 ("string".to_owned(), table.to_owned())
             } else {
                 return Err(self.at(pos, "E242", "for in 需要枚举或 Record，数组请使用 for of"));

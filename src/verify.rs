@@ -1213,6 +1213,7 @@ pub(super) fn prepare(p: &mut Parser) -> R<()> {
                     return Err(p.at(at, "E333", "请先声明纯转移函数 step(state: int): int"));
                 }
                 let mut model = parser(p.src, HashMap::new());
+                model.t.clone_from(&p.t);
                 model.i = i + 1;
                 let edges = model.model(true)?;
                 let mut check = Check::new(p, at, &plan.functions);

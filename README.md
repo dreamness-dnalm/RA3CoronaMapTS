@@ -1,6 +1,8 @@
-﻿# RA3 Corona Map TS
+# RA3 Corona Map TS
 
 [阅读 ra3ts 语言手册](LANGUAGE.md)，按主题学习语法、运行示例并查看与标准 TypeScript 的差异。
+
+**SuperWB 地图工程**：在含 `*.ra3msln` 的地图根使用 [ra3ts/src/main.ts](examples/superwb/ra3ts/src/main.ts) 和 [ra3ts/ra3ts.json](examples/superwb/ra3ts/ra3ts.json)，输出到 `ra3ts/compiled/`。版本锁为 `ra3ts/superwb.json`。详见[项目发现规则](PROJECT_CONTEXT.md)。从编辑器导出真实快照后执行 `ra3ts check`、`ra3ts build`。Windows 包的 `examples/superwb/` 和独立技能包的 `references/examples/superwb/` 只供离线演示，不要把示例快照写入地图。解压后可用 `ra3ts check --project examples/superwb/ra3ts/ra3ts.json` 验包。
 
 ra3ts 是面向日冕地图的静态类型脚本方言。Rust 编译器输出 RA3 Lua 4 源码。离线解释器在 Lua 4.0.1 上实现独立的 boolean 类型，按地图脚本顺序执行标准库、初始化代码和每帧代码。
 
@@ -33,7 +35,7 @@ ra3ts stdlib
 
 标准库的字符串枚举允许直接传入自定义资源名，例如 `UIModule.show_unit_intro("MyModTank");`。已知资源仍推荐 `ThingEnum.SovietMiner`。字符串按原值传给游戏，编译器无法验证资源是否存在。
 
-check 检查类型、执行 prove 并校验 Lua 语法。run 默认执行一帧，指定 0 只做初始化。build 覆盖输出目录中的同名文件。按 manifest.json 的数组顺序导入独立脚本，保留文件名、enabled、runOnce 和 interval 配置。以清单为准，避免导入之前构建残留的文件。超级地编还没有接入该清单。
+check 检查类型、执行 prove 并校验 Lua 语法。run 默认执行一帧，指定 0 只做初始化。build 覆盖输出目录中的同名文件。按 manifest.json 的数组顺序导入独立脚本，保留文件名、enabled、runOnce 和 interval 配置。以清单为准，避免导入之前构建残留的文件。
 
 ## 示例
 
@@ -96,8 +98,17 @@ ra3ts stdlib --export ./stdlib-inspect
 
 v0.1.3 起，技能包内置语言手册、语法对照、证明指南、标准库索引和示例，可离线查阅。
 
-Windows 发布包内含 `skills/ra3ts`。将整个 `ra3ts` 文件夹复制到 `$CODEX_HOME/skills/`（默认 `~/.codex/skills/`），也可直接将 [ra3ts-skill.zip](https://github.com/dreamness-dnalm/RA3CoronaMapTS/releases/download/v0.1.4/ra3ts-skill.zip) 解压到该目录。确认 `skills/ra3ts/SKILL.md` 存在。
+Windows 发布包内含 `skills/ra3ts`。将整个 `ra3ts` 文件夹复制到 `$CODEX_HOME/skills/`（默认 `~/.codex/skills/`），也可直接将 [ra3ts-skill.zip](https://github.com/dreamness-dnalm/RA3CoronaMapTS/releases/download/v0.2.1/ra3ts-skill.zip) 解压到该目录。确认 `skills/ra3ts/SKILL.md` 存在。
 
 独立技能包不含编译器。将 `ra3ts.exe` 和 `z3.exe` 放在同一目录，将该目录加入 PATH 或在提示中提供路径。新建 Codex 会话后可输入 `$ra3ts 检查 main.ts，离线运行 5 帧并编译到 dist`。
 
 从源码生成离线技能包可用 Python 3.11+ 执行 `python tools/package_skill.py --out target/dist`，将生成的 `ra3ts-skill.zip` 解压到技能目录。仓库内的 `skills/ra3ts` 引用仓库原文，单独复制该源码目录会缺少参考资料。Windows 打包脚本会自动生成同一套离线文档、示例、引擎声明和 API 索引。更改手册时只需维护仓库原文。
+
+## 超级地编项目上下文
+
+见 [项目上下文协议、接入示例和实施计划](PROJECT_CONTEXT.md)。可用 ra3ts check --project examples/context/ra3ts.json 检查示例，使用 ra3ts context info --context examples/context/context.json 查看资源目录。`build --check-build` 只读比对全部产物，缺失、过期或被修改时返回结构化错误 `E347`；成功输出 `ok`、`current`、`context` 和 `manifestSha256`，供超级地编导入前核对版本。
+
+
+## 0.2.1 资源依赖与证明
+
+用 `ra3ts capabilities --json` 探测协议，`ra3ts dependencies --project examples/context/ra3ts.json --json` 扫描物体依赖。参见 [多地图查询与资源事实](PROJECT_CONTEXT.md)。ra3superwb-cli 仅在线连接已打开的超级地编，未打开直接报错，无缓存、headless 或自动启动回退。ra3ts 可独立编译已有快照。

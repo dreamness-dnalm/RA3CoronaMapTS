@@ -13,7 +13,7 @@ pub fn report(p: &Program) -> Value {
         .iter()
         .filter(|v| v.get("property").is_some())
         .count();
-    json!({"ok":true,"proofCases":p.cases,"solverChecks":n,"temporalProperties":t,"verification":p.checks})
+    json!({"ok":true,"facts":p.facts,"proofCases":p.cases,"solverChecks":n,"temporalProperties":t,"verification":p.checks})
 }
 pub fn coverage(p: &Program, cores: &[PathBuf]) -> Result<Value, Value> {
     let mut rows = Vec::new();
@@ -69,7 +69,7 @@ pub fn collect(dir: &Path, files: &mut Vec<PathBuf>) -> std::io::Result<()> {
     }
     Ok(())
 }
-pub fn all(root: &Path) -> Result<(), Value> {
+pub fn all(root: &Path, session: &CompilerSession) -> Result<(), Value> {
     let mut files = vec![];
     collect(root, &mut files)
         .map_err(|e| json!({"code":"E001","file":root,"message":e.to_string()}))?;
@@ -80,7 +80,7 @@ pub fn all(root: &Path) -> Result<(), Value> {
     let mut reports = vec![];
     let mut errors = vec![];
     for path in files {
-        match compile_file(&path) {
+        match checked(session, &path) {
             Ok(p) => {
                 let mut r = report(&p);
                 r["entry"] = json!(path);
@@ -118,6 +118,9 @@ pub fn print_description(v: &Value) {
         } else {
             println!("{}  {}", name, item["type"].as_str().unwrap_or("enum"));
         }
+    }
+    for r in v["resourceParameters"].as_array().unwrap() {
+        println!("{} 参数 {}  {}", r["function"], r["index"], r["kind"]);
     }
     for b in v["bounds"].as_array().unwrap() {
         let target = b["target"].as_str().unwrap();

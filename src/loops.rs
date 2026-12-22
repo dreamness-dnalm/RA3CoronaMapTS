@@ -85,6 +85,9 @@ impl Parser<'_> {
             self.expr(1)?
         };
         self.check(i, &e, &v.ty)?;
+        if op == "=" {
+            self.check_resource(i, &e, &v.ty, "", 0)?;
+        }
         let rhs = if op == "=" {
             self.mark_initialized(name);
             e.code

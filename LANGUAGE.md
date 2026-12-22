@@ -17,7 +17,9 @@
 <a id="start"></a>
 ## 1. 第一张地图
 
-**特有 · `frame`**　顶层代码只初始化一次。每帧都会进入 `frame`，跨帧状态应保存在顶层。把下面的代码保存为 `main.ts`。除明确标注文件名的多文件示例外，每个 `ts` 代码块都可以单独保存运行。
+**特有 · `frame`**　顶层代码只初始化一次。每帧都会进入 `frame`，跨帧状态应保存在顶层。把下面的代码保存为开发目录中的 `main.ts`。除明确标注文件名的多文件示例外，每个 `ts` 代码块都可以单独保存运行。
+
+SuperWB 只使用 `ra3ts/src/main.ts` 和 [ra3ts/ra3ts.json](examples/superwb/ra3ts/ra3ts.json)，产物位于 `ra3ts/compiled/`。参阅[项目发现规则](PROJECT_CONTEXT.md)。下文通用示例针对独立工程。
 
 ```ts
 let ticks = 0;
@@ -444,3 +446,10 @@ model Mission {
 - [多文件任务](examples/mission/main.ts) 将接口、泛型、数组、可选链与逐帧逻辑放在一起。
 - [完整证明示例](examples/proofs.ts) 展示数组边界、引擎假设和状态模型。
 - [标准库说明](stdlib/README.md) 说明脚本来源和执行顺序。查函数可执行 `ra3ts api UnitHelper` 或 `ra3ts api Unit:is_alive`。
+
+
+## 项目资源与地图事实（0.2.1）
+
+传入 --project 或 --context 后，资源枚举成员使用地图快照的实际 value。字符串参数的资源含义可查 `ra3ts describe NAME --json` 的 resourceParameters，参数从 0 开始。常量别名、数组成员和静态资源参数参与检查。动态值报告 CTX103，不能据此判定不存在。
+
+`MapFacts.hasThing("Tank")` 在证明和 Lua 生成前折叠。若有 resourceFacts，只有明确的 false 才允许证明 `!MapFacts.hasThing("Tank")`，未知报 CTX201。实际使用缺失物体报 CTX102。先用 `ra3ts dependencies [FILE] --json` 扫描静态导入和物体依赖，再按 [上下文协议](PROJECT_CONTEXT.md) 查询。ra3superwb-cli 仅在线访问已打开的超级地编，未打开直接报错，无离线缓存、headless 或自动启动回退。ra3ts 可独立使用历史快照。

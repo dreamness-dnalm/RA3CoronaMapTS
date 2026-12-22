@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "entry": "src/main.ts",
+  "outDir": "compiled",
+  "context": "context.json"
+}

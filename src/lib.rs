@@ -1,4 +1,11 @@
 pub mod baseline;
+pub mod context;
+mod facts;
+mod resources;
+pub fn digest(bytes: &[u8]) -> String {
+    use sha2::{Digest, Sha256};
+    format!("{:x}", Sha256::digest(bytes))
+}
 mod generics;
 mod project;
 mod records;
@@ -44,6 +51,9 @@ const BOOL: &str =
 type R<T> = Result<T, Value>;
 #[derive(Default, Debug)]
 pub struct Program {
+    pub facts: Vec<Value>,
+    pub sources: std::collections::BTreeMap<String, String>,
+    pub warnings: Vec<Value>,
     pub init: String,
     pub frame: String,
     pub cases: usize,
@@ -64,6 +74,7 @@ struct Expr {
     ty: String,
 }
 struct Parser<'a> {
+    context: Option<&'a context::ProjectContext>,
     generic: generics::Generics,
     guards: HashMap<usize, String>,
     proven_reads: std::collections::HashSet<usize>,
@@ -108,6 +119,7 @@ fn parser(src: &str, funcs: HashMap<String, Sig>) -> Parser<'_> {
         enums: Default::default(),
         records: Default::default(),
         classes: Default::default(),
+        context: None,
         src,
         t,
         i: 0,
@@ -160,12 +172,37 @@ pub fn compile(src: &str) -> R<Program> {
     compile_source(src, None)
 }
 fn compile_source(src: &str, replace: Option<&str>) -> R<Program> {
+    compile_in(src, replace, None)
+}
+fn compile_in(
+    src: &str,
+    replace: Option<&str>,
+    context: Option<&context::ProjectContext>,
+) -> R<Program> {
     let mut funcs = HOST.as_ref().map_err(Clone::clone)?.clone();
     if let Some(ns) = replace {
         let prefix = format!("{ns}.");
         funcs.retain(|n, _| !n.starts_with(&prefix));
     }
     let mut p = parser(src, funcs);
+    p.context = context;
+    let folded = facts::collect(&p)?;
+    if !folded.is_empty() {
+        let mut tokens = Vec::with_capacity(p.t.len());
+        let mut cursor = 0;
+        for (start, end, value) in &folded {
+            tokens.extend_from_slice(&p.t[cursor..*start]);
+            let at = p.t[*start].1;
+            tokens.push((value.as_str(), at));
+            let expr = p.t[*start..*end].iter().map(|t| t.0).collect::<String>();
+            p.out.facts.push(
+                json!({"expression":expr,"value":serde_json::from_str::<Value>(value).unwrap()}),
+            );
+            cursor = *end;
+        }
+        tokens.extend_from_slice(&p.t[cursor..]);
+        p.t = tokens;
+    }
     if replace.is_none()
         && p.t.iter().any(|t| {
             matches!(
@@ -923,6 +960,7 @@ impl<'a> Parser<'a> {
                 && (self.enums.contains_key(&name)
                     || FIELDS.iter().any(|k| k.starts_with(&format!("{name}."))))
             {
+                self.reject_context_table(start, &name)?;
                 self.need("[")?;
                 let pos = self.i;
                 let key = self.expr(1)?;
@@ -937,6 +975,10 @@ impl<'a> Parser<'a> {
                     ty: format!("{value}|nil"),
                     code: format!("{name}[{}]", key.code),
                 }
+            } else if !self.pure
+                && let Some(value) = self.context_member(start, &name)?
+            {
+                value
             } else if !self.pure
                 && (FIELDS.contains(name.as_str())
                     || name.split_once('.').is_some_and(|(n, k)| {
@@ -1226,7 +1268,8 @@ impl<'a> Parser<'a> {
                         }
                     }
                     let want = self.substitute(param, &bindings);
-                    self.check(i, &e, &want)?
+                    self.check(i, &e, &want)?;
+                    self.check_resource(i, &e, &want, name, args.len())?;
                 } else if let Some(element) = rest.filter(|t| !t.is_empty()) {
                     self.check(i, &e, element)?;
                 }
@@ -1728,7 +1771,8 @@ impl<'a> Parser<'a> {
             }
             let e = self.expr(1)?;
             if let Some(t) = ty.as_deref() {
-                self.check(i, &e, t)?
+                self.check(i, &e, t)?;
+                self.check_resource(i, &e, t, "", 0)?;
             }
             let (prefix, v) = if self.depth > 0 {
                 self.locals += 1;
@@ -1757,6 +1801,7 @@ impl<'a> Parser<'a> {
                 let i = self.i;
                 let value = self.expr(1)?;
                 self.check(i, &value, &target.ty)?;
+                self.check_resource(i, &value, &target.ty, "", 0)?;
                 format!("{} = {}", target.code, value.code)
             }
         } else if matches!(

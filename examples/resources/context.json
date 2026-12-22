@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "snapshot": {
+    "mapId": "demo",
+    "revision": 1,
+    "dirty": false
+  },
+  "resourceFacts": {
+    "environmentHash": "demo-mod-v1",
+    "things": {"Mod_Tank": true, "RemovedTank": false}
+  },
+  "things": {
+    "complete": false,
+    "items": [
+      {
+        "id": "things-1",
+        "symbol": "CustomTank",
+        "value": "Mod_Tank",
+        "displayName": "自定义坦克"
+      }
+    ]
+  },
+  "waypoints": {
+    "complete": true,
+    "items": [
+      {
+        "id": "waypoints-1",
+        "symbol": "EnemyBase",
+        "value": "敌军基地-1"
+      }
+    ]
+  },
+  "players": {
+    "complete": true,
+    "items": [
+      {
+        "id": "players-1",
+        "symbol": "Enemy",
+        "value": "Player_2"
+      }
+    ]
+  },
+  "teams": {
+    "complete": true,
+    "items": [
+      {
+        "id": "teams-1",
+        "symbol": "EnemyMain",
+        "value": "Player_2/teamPlayer_2",
+        "ownerId": "players-1"
+      }
+    ]
+  },
+  "areas": {
+    "complete": true,
+    "items": [
+      {
+        "id": "areas-1",
+        "symbol": "Defense",
+        "value": "DefenseZone"
+      }
+    ]
+  },
+  "namedUnits": {
+    "complete": true,
+    "items": [
+      {
+        "id": "namedUnits-1",
+        "symbol": "Guard",
+        "value": "guard01",
+        "initialTeamId": "teams-1",
+        "thingId": "things-1"
+      }
+    ]
+  },
+  "waypointGroups": {
+    "complete": true,
+    "items": [
+      {
+        "id": "waypointGroups-1",
+        "symbol": "EnemySpawns",
+        "value": "spawns",
+        "waypointIds": [
+          "waypoints-1"
+        ]
+      }
+    ]
+  }
+}

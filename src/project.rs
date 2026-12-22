@@ -7,6 +7,7 @@ use std::{
 
 #[derive(Default)]
 struct Graph {
+    sources: BTreeMap<String, String>,
     stack: Vec<PathBuf>,
     exports: HashMap<PathBuf, HashMap<String, String>>,
     edits: BTreeMap<usize, (usize, usize, String)>,
@@ -17,10 +18,20 @@ struct Graph {
 /// Resolve local static imports in source order, with one initialization per file.
 /// Qualify dependency bindings before emitting a single ordered Lua program.
 pub fn compile_file(entry: impl AsRef<Path>) -> R<Program> {
+    compile_with(entry, None)
+}
+pub(super) fn compile_with(
+    entry: impl AsRef<Path>,
+    ctx: Option<&context::ProjectContext>,
+) -> R<Program> {
     let mut g = Graph::default();
     g.visit(entry.as_ref())?;
-    compile(&g.source)
+    compile_in(&g.source, None, ctx)
         .map(|mut program| {
+            program.sources = g.sources.clone();
+            for w in &mut program.warnings {
+                g.locate(w);
+            }
             for (&offset, f) in &mut program.functions {
                 if let Some((path, _, line)) =
                     g.files.iter().rev().find(|(_, start, _)| *start <= offset)
@@ -40,44 +51,63 @@ pub fn compile_file(entry: impl AsRef<Path>) -> R<Program> {
             program
         })
         .map_err(|mut e| {
-            let offset = e["start"].as_u64().unwrap_or_default() as usize;
-            if let Some((path, start, line)) =
-                g.files.iter().rev().find(|(_, start, _)| *start <= offset)
-            {
-                e["file"] = json!(path);
-                let mut delta = 0isize;
-                let mut columns = 0isize;
-                let line_start = g.source[..offset].rfind('\n').map_or(0, |v| v + 1);
-                for (&at, (old, new, _)) in g.edits.range(*start..offset) {
-                    delta += *new as isize - *old as isize;
-                    if at >= line_start {
-                        columns += *new as isize - *old as isize;
-                    }
-                }
-                if let Some(col) = e["column"].as_u64() {
-                    e["column"] = json!((col as usize).saturating_add_signed(-columns));
-                }
-                if let Some((old, new, name)) = g.edits.get(&offset) {
-                    e["found"] = json!(name);
-                    if let Some(end) = e["end"].as_u64() {
-                        e["end"] = json!(end as usize - new + old);
-                    }
-                }
-                for key in ["start", "end"] {
-                    if let Some(n) = e[key].as_u64() {
-                        e[key] = json!(
-                            (n as usize)
-                                .saturating_sub(*start)
-                                .saturating_add_signed(-delta)
-                        )
-                    }
-                }
-                if let Some(n) = e["line"].as_u64() {
-                    e["line"] = json!((n as usize).saturating_sub(*line))
-                }
-            }
+            g.locate(&mut e);
             e
         })
+}
+pub(super) fn dependencies(path: &Path, ctx: Option<&context::ProjectContext>) -> R<Value> {
+    let mut graph = Graph::default();
+    graph.visit(path)?;
+    let mut p = parser(&graph.source, HashMap::new());
+    p.context = ctx;
+    let mut report = p.dependencies()?;
+    for key in ["references", "unresolved"] {
+        for r in report[key].as_array_mut().unwrap() {
+            graph.locate(r)
+        }
+    }
+    Ok(report)
+}
+impl Graph {
+    fn locate(&self, e: &mut Value) {
+        let g = self;
+        let offset = e["start"].as_u64().unwrap_or_default() as usize;
+        if let Some((path, start, line)) =
+            g.files.iter().rev().find(|(_, start, _)| *start <= offset)
+        {
+            e["file"] = json!(path);
+            let mut delta = 0isize;
+            let mut columns = 0isize;
+            let line_start = g.source[..offset].rfind('\n').map_or(0, |v| v + 1);
+            for (&at, (old, new, _)) in g.edits.range(*start..offset) {
+                delta += *new as isize - *old as isize;
+                if at >= line_start {
+                    columns += *new as isize - *old as isize;
+                }
+            }
+            if let Some(col) = e["column"].as_u64() {
+                e["column"] = json!((col as usize).saturating_add_signed(-columns));
+            }
+            if let Some((old, new, name)) = g.edits.get(&offset) {
+                e["found"] = json!(name);
+                if let Some(end) = e["end"].as_u64() {
+                    e["end"] = json!(end as usize - new + old);
+                }
+            }
+            for key in ["start", "end"] {
+                if let Some(n) = e[key].as_u64() {
+                    e[key] = json!(
+                        (n as usize)
+                            .saturating_sub(*start)
+                            .saturating_add_signed(-delta)
+                    )
+                }
+            }
+            if let Some(n) = e["line"].as_u64() {
+                e["line"] = json!((n as usize).saturating_sub(*line))
+            }
+        }
+    }
 }
 
 impl Graph {
@@ -94,6 +124,13 @@ impl Graph {
         }
         self.stack.push(path.clone());
         let source = fs::read_to_string(&path).map_err(io)?;
+        self.sources.insert(
+            path.strip_prefix(self.stack[0].parent().unwrap())
+                .unwrap_or(&path)
+                .to_string_lossy()
+                .replace('\\', "/"),
+            digest(source.as_bytes()),
+        );
         let src = source.strip_prefix('\u{feff}').unwrap_or(&source);
         let mut p = parser(src, HashMap::new());
         let mut output = src.as_bytes().to_vec();

@@ -13,13 +13,20 @@ LINK = re.compile(r"\]\(([^)]+)\)")
 def skill_files(version):
     sources = {SKILL + key: key for key in
                ("SKILL.md", "agents/openai.yaml", "assets/main.ts", "references/patterns.md")}
-    for doc in ("LANGUAGE", "SYNTAX", "VERIFICATION"):
+    for doc in ("LANGUAGE", "SYNTAX", "VERIFICATION", "PROJECT_CONTEXT"):
         sources[doc + ".md"] = f"references/{doc.lower()}.md"
     sources["stdlib/README.md"] = "references/stdlib.md"
     for name in ("api.txt", "fields.txt", "enums.txt", "order.txt", "safety.txt",
-                 "contracts.txt", "LICENSE", "native/engine.d.ts"):
+                 "contracts.txt", "resources.txt", "LICENSE", "native/engine.d.ts"):
         sources["stdlib/" + name] = "references/" + name
     for path in sorted((ROOT / "examples").rglob("*.ts")):
+        key = path.relative_to(ROOT).as_posix()
+        sources[key] = "references/" + key
+
+    for path in [*sorted((ROOT / "schemas").glob("*.json")),
+                 ROOT / "examples/superwb/ra3ts/context.json", ROOT / "examples/superwb/ra3ts/ra3ts.json",
+                 ROOT / "examples/resources/context.json", ROOT / "examples/resources/ra3ts.json",
+                 ROOT / "examples/context/context.json", ROOT / "examples/context/ra3ts.json"]:
         key = path.relative_to(ROOT).as_posix()
         sources[key] = "references/" + key
 
