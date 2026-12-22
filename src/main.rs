@@ -1,3 +1,4 @@
+mod artifacts;
 mod commands;
 mod lock;
 mod logs;
@@ -9,38 +10,14 @@ fn build(
     p: corona::Program,
     full: bool,
     session: &CompilerSession,
-    compare: bool,
+    mode: artifacts::Mode,
 ) -> Result<(), Value> {
     let mut info = json!({"format":1,"version":env!("CARGO_PKG_VERSION"),"context":session.provenance(),"sources":p.sources,"verification":commands::report(&p),"warnings":p.warnings,"fullStdlib":full,"enumOptimization":p.enum_stats.json()});
     let io = |e: std::io::Error| json!({"code":"E001","message":e.to_string()});
-    let emit = |path: &Path, bytes: &[u8]| -> Result<(), Value> {
-        if compare {
-            let current = fs::read(path).map_err(|e| {
-                json!({
-                    "code":"E347",
-                    "message":format!("构建产物缺失或无法读取，请重新编译：{}（{e}）", path.display()),
-                    "path":path.to_string_lossy(),
-                    "checkBuild":true
-                })
-            })?;
-            if current != bytes {
-                return Err(json!({
-                    "code":"E347",
-                    "message":format!("构建产物已过期或被修改，请重新编译 {}", path.display()),
-                    "path":path.to_string_lossy(),
-                    "checkBuild":true
-                }));
-            }
-            Ok(())
-        } else {
-            fs::create_dir_all(path.parent().unwrap()).map_err(io)?;
-            fs::write(path, bytes).map_err(io)
-        }
+    let mut files = artifacts::Files::new();
+    let mut emit = |path: &str, bytes: &[u8]| {
+        files.insert(path.into(), bytes.to_vec());
     };
-    let metadata = dir.join("build-info.json");
-    if !compare && metadata.try_exists().map_err(io)? {
-        fs::remove_file(&metadata).map_err(io)?;
-    }
     let mut hashes = json!({});
     for (file, code) in [("init.lua", &p.init), ("frame.lua", &p.frame)] {
         if !code.is_empty() {
@@ -51,7 +28,7 @@ fn build(
         serde_json::to_vec_pretty(&json!({"format":1,"scripts":hashes,"locations":p.locations}))
             .unwrap();
     info["sourceMapSha256"] = json!(corona::digest(&mapping));
-    emit(&dir.join("source-map.json"), &mapping)?;
+    emit("source-map.json", &mapping);
     let mut steps = vec![];
     let scripts = if full {
         library().map(|all| {
@@ -73,8 +50,7 @@ fn build(
             "lib/lua_lib_auto_load.lua" => "lib/auto_load/lua_lib_auto_load.lua",
             other => other,
         };
-        let file = dir.join(path);
-        emit(&file, data.as_bytes())?;
+        emit(path, data.as_bytes());
         steps.push(
             json!({"path":path,"enabled":phase!="disabled","runOnce":phase!="frame","interval":1}),
         );
@@ -82,24 +58,22 @@ fn build(
     for (file, once, s) in [("init.lua", true, p.init), ("frame.lua", false, p.frame)] {
         if !s.is_empty() {
             let file = format!("main/{file}");
-            emit(&dir.join(&file), s.as_bytes())?;
+            emit(&file, s.as_bytes());
             steps.push(json!({"path":file,"enabled":true,"runOnce":once,"interval":1}));
         }
     }
-    emit(
-        &dir.join("LICENSE.stdlib"),
-        include_bytes!("../stdlib/LICENSE"),
-    )?;
+    emit("LICENSE.stdlib", include_bytes!("../stdlib/LICENSE"));
     let manifest = serde_json::to_vec_pretty(&steps)
         .map_err(|e| json!({"code":"E001","message":e.to_string()}))?;
-    emit(&dir.join("manifest.json"), &manifest)?;
+    emit("manifest.json", &manifest);
     info["manifestSha256"] = json!(corona::digest(&manifest));
     emit(
-        &metadata,
+        "build-info.json",
         &serde_json::to_vec_pretty(&info)
             .map_err(|e| json!({"code":"E001","message":e.to_string()}))?,
-    )?;
-    if compare {
+    );
+    artifacts::apply(dir, files, mode)?;
+    if mode == artifacts::Mode::Check {
         println!(
             "{}",
             json!({"ok":true,"current":true,"context":session.provenance(),"manifestSha256":info["manifestSha256"]})
@@ -118,7 +92,7 @@ fn checked(session: &CompilerSession, path: impl AsRef<Path>) -> Result<corona::
 fn cli() -> Result<(), Value> {
     let mut a: Vec<_> = env::args().skip(1).collect();
     let io = |e: std::io::Error| json!({"code":"E001","message":e.to_string()});
-    let usage = json!({"usage":"ra3ts [command] [--project FILE] [--context FILE] | logs DIR LOG | locate DIR LUA LINE | capabilities --json | dependencies [FILE] [--json] | context info|validate|list|search|describe | --version | check FILE | prove FILE | prove --all [DIR] | prove --baseline|--diff|--locked|--history [DIR] [--update] | coverage FILE | verify FILE [FRAMES] | build FILE DIR [--check-build] [--full-stdlib] [--strict-proof|--strict-ensures [--core PATH]...] | run FILE [FRAMES] | api [FILTER] [--json] | source NAME [--lua] | describe NAME [--json] | stdlib [--export DIR]"});
+    let usage = json!({"usage":"ra3ts [command] [--project FILE] [--context FILE] | logs DIR LOG | locate DIR LUA LINE | capabilities --json | dependencies [FILE] [--json] | context info|validate|list|search|describe | --version | check FILE | prove FILE | prove --all [DIR] | prove --baseline|--diff|--locked|--history [DIR] [--update] | coverage FILE | verify FILE [FRAMES] | clean DIR | clean --project FILE | build FILE DIR [--check-build|--clean] [--full-stdlib] [--strict-proof|--strict-ensures [--core PATH]...] | run FILE [FRAMES] | api [FILTER] [--json] | source NAME [--lua] | describe NAME [--json] | stdlib [--export DIR]"});
     if matches!(a.first().map(String::as_str), Some("logs" | "locate")) {
         println!("{}", logs::read(&a, &usage)?);
         return Ok(());
@@ -130,7 +104,7 @@ fn cli() -> Result<(), Value> {
     if a == ["capabilities", "--json"] || a == ["capabilities"] {
         println!(
             "{}",
-            json!({"version":env!("CARGO_PKG_VERSION"),"contextSchemaVersions":[1],"features":{"projectContext":true,"mapFacts":true,"checkBuild":true,"dependencies":true,"resourceFacts":true,"sourceMap":true,"logs":true,"apiEffects":true,"strictEnsures":true}})
+            json!({"version":env!("CARGO_PKG_VERSION"),"contextSchemaVersions":[1],"features":{"projectContext":true,"mapFacts":true,"checkBuild":true,"clean":true,"dependencies":true,"resourceFacts":true,"sourceMap":true,"logs":true,"apiEffects":true,"strictEnsures":true}})
         );
         return Ok(());
     }
@@ -186,6 +160,12 @@ fn cli() -> Result<(), Value> {
     if a.is_empty() {
         return Err(usage);
     }
+    if a[0] == "clean" {
+        let dir = project_cli::clean_dir(&mut a, &usage)?;
+        artifacts::apply(&dir, artifacts::Files::new(), artifacts::Mode::Clean)?;
+        println!("{}", json!({"ok":true,"outDir":dir}));
+        return Ok(());
+    }
     let Some(session) = project_cli::load(&mut a)? else {
         return Ok(());
     };
@@ -225,12 +205,15 @@ fn cli() -> Result<(), Value> {
         "build" if a.len() >= 3 => {
             let mut flags = a[3..].iter();
             let mut ensure = false;
-            let mut compare = false;
+            let mut mode = artifacts::Mode::Build;
             let (mut full, mut strict) = (false, false);
             let mut cores = vec![];
             while let Some(flag) = flags.next() {
                 match flag.as_str() {
-                    "--check-build" => compare = true,
+                    "--check-build" if mode == artifacts::Mode::Build => {
+                        mode = artifacts::Mode::Check
+                    }
+                    "--clean" if mode == artifacts::Mode::Build => mode = artifacts::Mode::Clean,
                     "--full-stdlib" => full = true,
                     "--strict-proof" => strict = true,
                     "--strict-ensures" => {
@@ -258,7 +241,7 @@ fn cli() -> Result<(), Value> {
             } else if !cores.is_empty() {
                 return Err(usage);
             }
-            build(Path::new(&a[2]), program, full, &session, compare)?
+            build(Path::new(&a[2]), program, full, &session, mode)?
         }
         "run" if a.len() <= 3 => run_program(
             &program,

@@ -20,7 +20,7 @@ fn protocol_and_signatures() {
     let v: Value = serde_json::from_slice(&out.stdout).unwrap();
     assert_eq!(
         v,
-        json!({"version":env!("CARGO_PKG_VERSION"),"contextSchemaVersions":[1],"features":{"projectContext":true,"mapFacts":true,"checkBuild":true,"dependencies":true,"resourceFacts":true,"sourceMap":true,"logs":true,"apiEffects":true,"strictEnsures":true}})
+        json!({"version":env!("CARGO_PKG_VERSION"),"contextSchemaVersions":[1],"features":{"projectContext":true,"mapFacts":true,"checkBuild":true,"clean":true,"dependencies":true,"resourceFacts":true,"sourceMap":true,"logs":true,"apiEffects":true,"strictEnsures":true}})
     );
     for row in include_str!("../stdlib/resources.txt").lines() {
         let f: Vec<_> = row.split_whitespace().collect();

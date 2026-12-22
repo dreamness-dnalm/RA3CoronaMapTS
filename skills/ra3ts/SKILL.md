@@ -78,5 +78,5 @@ ra3ts build main.ts out
 
 1. 检查失败时先读取 stderr 的 JSON，按 file、line、column 定位首个错误，结合 found、message、counterexample 或 trace 修改源文件并重跑。保留有意义的断言与契约。超时或缺少求解器不能计为证明通过。
 2. run 的帧数 0 只验证初始化。覆盖事件发生前、当帧和下一帧，必要时增加帧数。离线环境只模拟部分引擎，区分缺少模拟和脚本逻辑失败。不要在多人地图启用会执行聊天内容的 ChatLuaHelper.setup()。
-3. build 使用独立输出目录，会覆盖同名文件，旧输出可能残留。成功后读取 manifest.json，逐项确认路径存在，按清单顺序保留 enabled、runOnce、interval。清单中默认禁用的读档脚本仍须部署。v0.1.2 按需输出标准库，外部 Lua 动态依赖可用 `ra3ts build main.ts out --full-stdlib`。旧版 v0.1.1 默认全量输出，不支持该选项。不要自行排序、合并脚本或额外复制原版 Lua 库。
+3. build 使用独立输出目录，会覆盖同名文件。capabilities 中 features.clean 为 true 时，默认移除上次清单中的过期脚本，也可用 ra3ts clean --project ra3ts.json 单独清理产物。旧版可能残留脚本。成功后读取 manifest.json，逐项确认路径存在，按清单顺序保留 enabled、runOnce、interval。清单中默认禁用的读档脚本仍须部署。v0.1.2 按需输出标准库，外部 Lua 动态依赖可用 `ra3ts build main.ts out --full-stdlib`。旧版 v0.1.1 默认全量输出，不支持该选项。不要自行排序、合并脚本或额外复制原版 Lua 库。
 4. 交付时说明入口、构建目录、清单位置、已运行的检查和仍需实机验证的条件。仅在实际完成时声称已导入地图或完成实机验证。

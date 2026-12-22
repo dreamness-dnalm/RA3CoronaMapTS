@@ -56,6 +56,32 @@ fn discover() -> Result<Option<(PathBuf, Value)>, Value> {
     Ok(None)
 }
 
+pub fn clean_dir(a: &mut Vec<String>, usage: &Value) -> Result<PathBuf, Value> {
+    let project = option(a, "--project")?;
+    if project.is_none() && a.len() == 2 && !a[1].starts_with("--") {
+        return Ok(PathBuf::from(&a[1]));
+    }
+    if a.len() != 1 {
+        return Err(usage.clone());
+    }
+    let (file, cfg) = match project {
+        Some(file) => (file.clone(), read(&file)?),
+        None => discover()?.ok_or_else(|| usage.clone())?,
+    };
+    if cfg["schemaVersion"] != 1 {
+        return Err(invalid("ra3ts.json 需要 schemaVersion 1"));
+    }
+    let out = if map_project(&file)? {
+        "compiled"
+    } else {
+        cfg["outDir"]
+            .as_str()
+            .filter(|s| !s.is_empty())
+            .ok_or_else(|| invalid("请指定 outDir"))?
+    };
+    Ok(file.parent().unwrap().join(out))
+}
+
 pub fn load(a: &mut Vec<String>) -> Result<Option<CompilerSession>, Value> {
     let explicit = option(a, "--context")?;
     let project = option(a, "--project")?;

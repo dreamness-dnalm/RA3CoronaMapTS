@@ -35,7 +35,14 @@ ra3ts stdlib
 
 标准库的字符串枚举允许直接传入自定义资源名，例如 `UIModule.show_unit_intro("MyModTank");`。已知资源仍推荐 `ThingEnum.SovietMiner`。字符串按原值传给游戏，编译器无法验证资源是否存在。
 
-check 检查类型、执行 prove 并校验 Lua 语法。run 默认执行一帧，指定 0 只做初始化。build 覆盖输出目录中的同名文件。按 manifest.json 的数组顺序导入独立脚本，保留文件名、enabled、runOnce 和 interval 配置。RA3 在每层先执行脚本，再按顺序进入子文件夹。导入时保留清单中的目录层级和同级顺序，先放 lib/，再放 main/。库内的 auto_load/ 排在最后。主程序依次执行 main/init.lua（一次）和 main/frame.lua（每帧），空脚本省略。升级时请使用新输出目录或仅导入清单所列文件，避免旧版根目录脚本提前执行。
+check 检查类型、执行 prove 并校验 Lua 语法。run 默认执行一帧，指定 0 只做初始化。build 默认更新同名产物并清理过期脚本。按 manifest.json 的数组顺序导入独立脚本，保留文件名、enabled、runOnce 和 interval 配置。RA3 在每层先执行脚本，再按顺序进入子文件夹。导入时保留清单中的目录层级和同级顺序，先放 lib/，再放 main/。库内的 auto_load/ 排在最后。主程序依次执行 main/init.lua（一次）和 main/frame.lua（每帧），空脚本省略。仅导入清单所列文件。
+
+### 清理构建产物
+
+- 默认构建先完成编译和校验，再暂存并替换变化的文件。切换全量与按需构建、删除 frame 块或迁移旧版根目录脚本时，会移除上次有效清单中不再需要的脚本。
+- `ra3ts clean dist` 清理指定目录的已知产物。`ra3ts clean --project ra3ts.json` 使用项目输出目录。在项目目录也可直接运行 `ra3ts clean`。清理无需重新编译源码。
+- `ra3ts build main.ts dist --clean` 强制重新写入全部产物。与只读的 `--check-build` 互斥。后者发现已知路径上的多余脚本时返回 E347。
+- 请使用独立输出目录。清单内脚本和构建元数据由编译器管理，手动修改可能被覆盖或删除。清单外的旧库文件仅在与内置库内容一致时清理。其他自定义文件保留。缺少构建记录时不会推断旧文件归属，清单摘要不匹配时停止清理。
 
 ## 示例
 
@@ -98,7 +105,7 @@ ra3ts stdlib --export ./stdlib-inspect
 
 v0.1.3 起，技能包内置语言手册、语法对照、证明指南、标准库索引和示例，可离线查阅。
 
-Windows 发布包内含 `skills/ra3ts`。将整个 `ra3ts` 文件夹复制到 `$CODEX_HOME/skills/`（默认 `~/.codex/skills/`），也可直接将 [ra3ts-skill.zip](https://github.com/dreamness-dnalm/RA3CoronaMapTS/releases/download/v0.2.4/ra3ts-skill.zip) 解压到该目录。确认 `skills/ra3ts/SKILL.md` 存在。
+Windows 发布包内含 `skills/ra3ts`。将整个 `ra3ts` 文件夹复制到 `$CODEX_HOME/skills/`（默认 `~/.codex/skills/`），也可直接将 [ra3ts-skill.zip](https://github.com/dreamness-dnalm/RA3CoronaMapTS/releases/download/v0.2.5/ra3ts-skill.zip) 解压到该目录。确认 `skills/ra3ts/SKILL.md` 存在。
 
 独立技能包不含编译器。将 `ra3ts.exe` 和 `z3.exe` 放在同一目录，将该目录加入 PATH 或在提示中提供路径。新建 Codex 会话后可输入 `$ra3ts 检查 main.ts，离线运行 5 帧并编译到 dist`。
 
