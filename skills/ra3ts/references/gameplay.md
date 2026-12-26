@@ -40,7 +40,7 @@ frame {
 
 ## Agent 双人经济验收
 
-在源码仓库根目录运行。使用解压后的技能时，先切换到技能的 `references` 目录。仅对可信示例执行，指定宿主旁的 ra3ts.exe，确认同目录有配套 ra3vm.exe。以下命令在 0.2.5 实测，场景文件自带帧数。
+在源码仓库根目录运行。使用解压后的技能时，先切换到技能的 `references` 目录。仅对可信示例执行，指定宿主旁的 ra3ts.exe，确认同目录有配套 ra3vm.exe。以下命令在 0.2.6 实测，场景文件自带帧数。
 
 ```powershell
 $config = Get-Content "$env:LOCALAPPDATA/RA3SuperWB/dev-tools.json" -Raw -Encoding UTF8 | ConvertFrom-Json

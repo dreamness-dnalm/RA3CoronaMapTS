@@ -4,7 +4,7 @@
 
 保留 [上游 Lua 1.5.2](lib) 作为行为对照和签名来源。原始游戏声明来自 origin_funcs，编译器直接解析 [engine.d.ts](native/engine.d.ts)，不把游戏原生空函数写进地图。
 
-build.rs 根据 [order.txt](order.txt) 中的原始文件名查找 enums、modules、objects、helpers、utils 下同名的 .ts。编译器通过 `library_for` 按需编译并缓存各脚本，`library()` 获取完整库，保留原路径、原执行阶段和原顺序。编译失败将返回错误，禁止悄悄退回旧实现。测试会检查清单中的每个脚本都有 ra3ts 实现。旧 Lua 源码仅供测试对照。正式程序内嵌 ra3ts 源码与执行清单，缺少实现会返回 E402。Windows 发布包由 [打包脚本](../tools/package_windows.py) 按文件清单生成，不附带标准库源码目录。
+build.rs 根据 [order.txt](order.txt) 中的原始文件名查找 enums、modules、objects、helpers、utils 下同名的 .ts。编译器通过 `library_for` 按需编译并缓存各脚本，`library()` 获取完整库，保留原路径、原执行阶段和原顺序。编译失败将返回错误，禁止悄悄退回旧实现。测试会检查清单中的每个脚本都有 ra3ts 实现。旧 Lua 源码仅供测试对照。正式程序内嵌 ra3ts 源码与执行清单，缺少实现会返回 E402。Windows 联合发布包由 [打包脚本](../tools/package_windows.py) 封装已校验的 ra3ts、ra3vm、ra3viewer 目录，不附带标准库源码目录。
 
 ## 当前进度
 

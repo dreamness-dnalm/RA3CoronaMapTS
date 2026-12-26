@@ -1,4 +1,5 @@
 use super::*;
+use std::path::Path;
 use std::process::Command;
 mod coverage;
 mod world;
@@ -68,16 +69,7 @@ impl External {
         if self.exe.is_none() && manifest.try_exists().map_err(error)? {
             let lock: Value =
                 serde_json::from_slice(&fs::read(manifest).map_err(error)?).map_err(error)?;
-            if lock["schemaVersion"] != 1
-                || lock["versions"]["ra3ts"] != env!("CARGO_PKG_VERSION")
-                || !lock["versions"]["ra3vm"].is_string()
-                || self
-                    .pin
-                    .as_ref()
-                    .is_some_and(|p| lock["versions"]["ra3vm"] != p.as_str())
-            {
-                return Err(error("工具清单与项目锁定版本或编译器不匹配"));
-            }
+            check_lock_versions(&lock, self.pin.as_deref())?;
             let lua = sibling("lua4");
             let mut tools = vec![("ra3ts.exe", &compiler), ("ra3vm.exe", &exe)];
             let external_lua = match lock["lua"].as_str() {
@@ -89,11 +81,11 @@ impl External {
                 _ => return Err(error("未知 Lua 运行方式")),
             };
             for (name, file) in tools {
-                if fs::canonicalize(file).map_err(error)?.parent() != compiler.parent()
-                    || lock["sha256"][name] != corona::digest(&fs::read(file).map_err(error)?)
-                {
-                    return Err(error(format!("发行文件校验失败 {name}")));
-                }
+                check_locked_file(&lock, name, file, compiler.parent())?;
+            }
+            let viewer = sibling("ra3viewer");
+            if viewer.try_exists().map_err(error)? {
+                check_locked_file(&lock, "ra3viewer.exe", &viewer, compiler.parent())?;
             }
             return Ok((exe, external_lua.then_some(lua)));
         }
@@ -214,6 +206,35 @@ impl External {
         Ok(report)
     }
 }
+fn check_lock_versions(lock: &Value, pin: Option<&str>) -> Result<(), Value> {
+    let ts = lock["versions"]["ra3ts"].as_str();
+    let vm = lock["versions"]["ra3vm"].as_str();
+    let viewer = lock["versions"]["ra3viewer"].as_str();
+    if lock["schemaVersion"] != 1
+        || ts != Some(env!("CARGO_PKG_VERSION"))
+        || vm.is_none()
+        || viewer.is_none()
+        || ts != vm
+        || ts != viewer
+        || pin.is_some_and(|p| vm != Some(p))
+    {
+        return Err(error("工具清单与项目锁定版本或编译器不匹配"));
+    }
+    Ok(())
+}
+fn check_locked_file(
+    lock: &Value,
+    name: &str,
+    file: &Path,
+    dir: Option<&Path>,
+) -> Result<(), Value> {
+    if fs::canonicalize(file).map_err(error)?.parent() != dir
+        || lock["sha256"][name] != corona::digest(&fs::read(file).map_err(error)?)
+    {
+        return Err(error(format!("发行文件校验失败 {name}")));
+    }
+    Ok(())
+}
 fn assertions_verified(spec: &Value, events: &[Value]) -> bool {
     let Some(checks) = spec["assertions"].as_array() else {
         return false;
@@ -293,6 +314,18 @@ fn decode(code: Option<i32>, stdout: &[u8], rows: &mut Vec<Value>) -> Result<Val
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn lock_requires_aligned_viewer_version() {
+        let version = env!("CARGO_PKG_VERSION");
+        let ok = json!({"schemaVersion":1,"versions":{"ra3ts":version,"ra3vm":version,"ra3viewer":version}});
+        assert!(check_lock_versions(&ok, None).is_ok());
+        assert!(check_lock_versions(&ok, Some(version)).is_ok());
+        let missing = json!({"schemaVersion":1,"versions":{"ra3ts":version,"ra3vm":version}});
+        assert!(check_lock_versions(&missing, None).is_err());
+        let mismatch = json!({"schemaVersion":1,"versions":{"ra3ts":version,"ra3vm":version,"ra3viewer":"0.1.0"}});
+        assert!(check_lock_versions(&mismatch, None).is_err());
+        assert!(check_lock_versions(&ok, Some("0.0.0")).is_err());
+    }
     #[test]
     fn reject_missing_or_misidentified_assertions() {
         let spec = json!({"frames":2,"assertions":[{"frame":1,"path":"/x","equals":5}]});

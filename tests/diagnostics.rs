@@ -44,13 +44,19 @@ fn effects_and_mapping() {
         .position(|l| l.contains("set_counter_value"))
         .unwrap()
         + 1;
+    let frame = fs::read_to_string(d.join("out/main/frame.lua")).unwrap();
+    let f = frame
+        .lines()
+        .position(|l| l.contains("cts_ra3ts_module0_tick"))
+        .unwrap()
+        + 1;
     let row = cli(&d, &["locate", "out", "init.lua", &n.to_string()], true);
     assert!(row["file"].as_str().unwrap().ends_with("lib.ts"));
     assert_eq!(row["line"], 2);
     assert_eq!(row["column"], 3);
     fs::write(
         d.join("game.log"),
-        format!("  <file `main/init.lua': line {n}>\nframe.lua:1: error\nother_init.lua:1\nplain"),
+        format!("  <file `main/init.lua': line {n}>\nframe.lua:{f}: error\nother_init.lua:1\nplain"),
     )
     .unwrap();
     let report = cli(&d, &["logs", "out", "game.log"], true);
