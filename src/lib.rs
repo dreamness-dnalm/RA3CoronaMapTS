@@ -55,6 +55,9 @@ type R<T> = Result<T, Value>;
 pub struct Program {
     pub locations: Vec<Value>,
     pub effects: Vec<Value>,
+    pub resource_refs: Vec<Value>,
+    pub user_calls: Vec<Value>,
+    pub map_refs: Vec<Value>,
     pub runtime_checks: Vec<Value>,
     tracing: bool,
     pub enum_stats: enum_opt::Stats,
@@ -108,6 +111,8 @@ struct Parser<'a> {
     locals: usize,
     pure: bool,
     depth: usize,
+    block_depth: usize,
+    caller: String,
     defs: String,
     out: Program,
 }
@@ -144,6 +149,8 @@ fn parser(src: &str, funcs: HashMap<String, Sig>) -> Parser<'_> {
         loops: vec![],
         locals: 0,
         depth: 0,
+        block_depth: 0,
+        caller: String::new(),
         defs: String::new(),
         out: Program::default(),
     }
@@ -225,6 +232,7 @@ fn compile_in(
     {
         verify::prepare(&mut p)?;
     }
+    let mut functions = String::new();
     while !p.peek().is_empty() {
         let start = p.i;
         let before = p.out.init.len();
@@ -284,6 +292,12 @@ fn compile_in(
         } else if p.eat("export") {
             p.need("namespace")?;
             let ns = p.id()?;
+            if matches!(
+                ns,
+                "ra3ts_init_state" | "ra3ts_init_site" | "ra3ts_init_reported"
+            ) {
+                return Err(p.err("E204", "该命名空间名保留给初始化诊断"));
+            }
             if p.funcs.keys().any(|key| key.starts_with(&format!("{ns}.")))
                 || p.vars.contains_key(ns)
             {
@@ -353,7 +367,17 @@ fn compile_in(
         } else if p.eat("prove") {
             p.function(true)?
         } else if p.eat("frame") {
+            let first = p.out.effects.len();
+            let users = p.out.user_calls.len();
             let s = p.block()?;
+            for call in p.out.effects[first..]
+                .iter_mut()
+                .chain(&mut p.out.user_calls[users..])
+            {
+                if call["execution"] != "callback" {
+                    call["execution"] = json!("frame");
+                }
+            }
             p.out.frame.push_str(&s);
         } else {
             let s = p.statement()?;
@@ -361,12 +385,20 @@ fn compile_in(
         }
         if p.out.tracing && p.out.init.len() > before {
             let chunk = p.out.init.split_off(before);
-            p.out.init.push_str(&mapping::mark(start, &chunk));
+            let chunk = mapping::mark(start, &chunk);
+            if p.t[start].0 == "function" {
+                functions.push_str(&chunk);
+            } else {
+                p.out.init.push(mapping::TOP_LEVEL);
+                p.out.init.push_str(&chunk);
+            }
         }
     }
     if replace.is_none() {
         p.out.prune_local_enums();
+        p.out.layout_init(functions);
     }
+    let user_init = !p.out.init.is_empty();
     if p.out.init.contains("ra3ts_first(") || p.out.frame.contains("ra3ts_first(") {
         p.out.init.insert_str(0, FIRST);
     }
@@ -391,7 +423,7 @@ fn compile_in(
         }
     }
     if p.out.tracing {
-        p.extract_locations()?;
+        p.extract_locations(user_init)?;
     }
     for s in [&p.out.init, &p.out.frame] {
         if !s.is_empty() && !Vm::new().parse(s) {
@@ -1179,11 +1211,26 @@ impl<'a> Parser<'a> {
         if self.pure && !sig.pure {
             return Err(self.at(pos, "E301", "纯函数和证明中禁止调用宿主接口"));
         }
-        if self.out.tracing && !sig.user && HOST.as_ref().is_ok_and(|h| h.contains_key(name)) {
+        let effect_index = self.out.effects.len();
+        if self.out.tracing && (sig.user || HOST.as_ref().is_ok_and(|h| h.contains_key(name))) {
             let mut row = self.at(pos, "", "");
             row["api"] = json!(name);
-            row["effects"] = inspect::effects(name);
-            self.out.effects.push(row);
+            row["execution"] = json!(if self.in_arrow {
+                "callback"
+            } else if self.returns.is_some() {
+                "function"
+            } else {
+                "init"
+            });
+            row["loop"] = json!(!self.loops.is_empty());
+            row["depth"] = json!(self.block_depth);
+            row["caller"] = json!(self.caller);
+            if sig.user {
+                self.out.user_calls.push(row)
+            } else {
+                row["effects"] = inspect::effects(name);
+                self.out.effects.push(row);
+            }
         }
         let parameters = self
             .generic
@@ -1347,6 +1394,23 @@ impl<'a> Parser<'a> {
             .iter()
             .take_while(|s| !s.starts_with("...") && !s.ends_with('?'))
             .count();
+        if matches!(
+            name,
+            "EventSys.subscribe" | "EventSys.take_over_engine_event" | "EventSys.emit"
+        ) && let Some(row) = self.out.effects.get_mut(effect_index)
+            && row["api"] == name
+            && args.len() >= 2
+        {
+            row["event"] = json!(args[0]);
+            if name == "EventSys.take_over_engine_event" {
+                row["enable"] = json!(args[1]);
+            }
+            if name == "EventSys.subscribe"
+                && let Some(handler) = args[1].strip_prefix("cts_")
+            {
+                row["handler"] = json!(handler);
+            }
+        }
         if args.len() < required || (rest.is_none() && args.len() > sig.args.len()) {
             return Err(self.at(
                 pos,
@@ -1541,7 +1605,9 @@ impl<'a> Parser<'a> {
             .get(&self.t[self.i].1)
             .cloned()
             .unwrap_or_default();
+        let previous = std::mem::replace(&mut self.caller, name.clone());
         let mut body = defaults + &guard + &self.block()?;
+        self.caller = previous;
         if ret != "void" && !self.returned {
             return Err(self.at(pos, "E215", "函数存在未返回结果的路径"));
         }
@@ -1687,6 +1753,7 @@ impl<'a> Parser<'a> {
         Ok(())
     }
     fn block(&mut self) -> R<String> {
+        self.block_depth += 1;
         self.enter()?;
         self.need("{")?;
         self.returned = false;
@@ -1708,6 +1775,7 @@ impl<'a> Parser<'a> {
             }
         }
         self.vars = scope;
+        self.block_depth -= 1;
         self.depth -= 1;
         Ok(code)
     }
@@ -1908,7 +1976,7 @@ pub fn verify_program(p: &Program, frames: usize) -> R<()> {
 fn execute(p: &Program, frames: usize, quiet: bool) -> R<()> {
     let vm = Vm::new();
     let scripts = library_for(p)?;
-    if quiet && !vm.run("function print(...) end") {
+    if quiet && !vm.run("function print(...) end function _ALERT(...) end") {
         return Err(json!({"code":"E501","stage":"verify"}));
     }
     if !vm.run(include_str!("../tools/mock.lua")) {

@@ -1,5 +1,8 @@
+mod agent;
+mod agent_debug;
 mod artifacts;
 mod commands;
+mod evidence;
 mod lock;
 mod logs;
 use corona::{API, context::CompilerSession, library, run_program};
@@ -11,22 +14,51 @@ fn build(
     full: bool,
     session: &CompilerSession,
     mode: artifacts::Mode,
+    debug: bool,
 ) -> Result<(), Value> {
+    let (files, info) = assemble_mode(p, full, session, debug)?;
+    artifacts::apply(dir, files, mode)?;
+    if mode == artifacts::Mode::Check {
+        println!(
+            "{}",
+            json!({"ok":true,"current":true,"context":session.provenance(),"manifestSha256":info["manifestSha256"]})
+        );
+    }
+    Ok(())
+}
+fn assemble(
+    p: corona::Program,
+    full: bool,
+    session: &CompilerSession,
+) -> Result<(artifacts::Files, Value), Value> {
+    assemble_mode(p, full, session, false)
+}
+fn assemble_mode(
+    mut p: corona::Program,
+    full: bool,
+    session: &CompilerSession,
+    debug: bool,
+) -> Result<(artifacts::Files, Value), Value> {
     let mut info = json!({"format":1,"version":env!("CARGO_PKG_VERSION"),"context":session.provenance(),"sources":p.sources,"verification":commands::report(&p),"warnings":p.warnings,"fullStdlib":full,"enumOptimization":p.enum_stats.json()});
     let io = |e: std::io::Error| json!({"code":"E001","message":e.to_string()});
     let mut files = artifacts::Files::new();
     let mut emit = |path: &str, bytes: &[u8]| {
         files.insert(path.into(), bytes.to_vec());
     };
+    if debug {
+        info["debug"] = agent_debug::instrument(&mut p, &info);
+    }
     let mut hashes = json!({});
     for (file, code) in [("init.lua", &p.init), ("frame.lua", &p.frame)] {
         if !code.is_empty() {
             hashes[file] = json!(corona::digest(code.as_bytes()));
         }
     }
-    let mapping =
-        serde_json::to_vec_pretty(&json!({"format":1,"scripts":hashes,"locations":p.locations}))
-            .unwrap();
+    let mut map = json!({"format":1,"scripts":hashes,"locations":p.locations});
+    if debug {
+        map["buildId"] = info["debug"]["buildId"].clone();
+    }
+    let mapping = serde_json::to_vec_pretty(&map).unwrap();
     info["sourceMapSha256"] = json!(corona::digest(&mapping));
     emit("source-map.json", &mapping);
     let mut steps = vec![];
@@ -72,14 +104,7 @@ fn build(
         &serde_json::to_vec_pretty(&info)
             .map_err(|e| json!({"code":"E001","message":e.to_string()}))?,
     );
-    artifacts::apply(dir, files, mode)?;
-    if mode == artifacts::Mode::Check {
-        println!(
-            "{}",
-            json!({"ok":true,"current":true,"context":session.provenance(),"manifestSha256":info["manifestSha256"]})
-        );
-    }
-    Ok(())
+    Ok((files, info))
 }
 mod project_cli;
 fn checked(session: &CompilerSession, path: impl AsRef<Path>) -> Result<corona::Program, Value> {
@@ -92,7 +117,21 @@ fn checked(session: &CompilerSession, path: impl AsRef<Path>) -> Result<corona::
 fn cli() -> Result<(), Value> {
     let mut a: Vec<_> = env::args().skip(1).collect();
     let io = |e: std::io::Error| json!({"code":"E001","message":e.to_string()});
-    let usage = json!({"usage":"ra3ts [command] [--project FILE] [--context FILE] | logs DIR LOG | locate DIR LUA LINE | capabilities --json | dependencies [FILE] [--json] | context info|validate|list|search|describe | --version | check FILE | prove FILE | prove --all [DIR] | prove --baseline|--diff|--locked|--history [DIR] [--update] | coverage FILE | verify FILE [FRAMES] | clean DIR | clean --project FILE | build FILE DIR [--check-build|--clean] [--full-stdlib] [--strict-proof|--strict-ensures [--core PATH]...] | run FILE [FRAMES] | api [FILTER] [--json] | source NAME [--lua] | describe NAME [--json] | stdlib [--export DIR]"});
+    let usage = json!({"usage":"ra3ts [command] [--project FILE] [--context FILE] | evidence create DIR [--build-info FILE] [--source-map FILE] [--verify FILE] [--diagnose FILE] [--compare FILE] | evidence check DIR [--json] | agent workflow list|show ID | agent summary|context|references|search|explain|inspect|validate|verify | lint [FILE] [--strict] | resource list|get|search|describe|info|schema|validate [--resource-provider pipe://NAME | --mod-snapshot FILE] [--record-resources FILE] | recipe list|search|show | diagnose [DIR] LOG [--observations] [--json] | logs DIR LOG | locate DIR LUA LINE | capabilities --json | dependencies [FILE] [--json] | context info|validate|list|search|describe | --version | check FILE | prove FILE | prove --all [DIR] | prove --baseline|--diff|--locked|--history [DIR] [--update] | coverage FILE | verify FILE [FRAMES] | clean DIR | clean --project FILE | build FILE DIR [--check-build|--clean] [--full-stdlib] [--debug] [--strict-proof|--strict-ensures [--core PATH]...] | run FILE [FRAMES] [--engine builtin|ra3vm] [--scenario FILE | --frames N] | api [FILTER] [--json] | source NAME [--lua] | describe NAME [--json] | stdlib [--export DIR]"});
+    if a.first().is_some_and(|cmd| cmd == "evidence") {
+        println!("{}", evidence::run(&a[1..])?);
+        return Ok(());
+    }
+    if a.first().is_some_and(|cmd| cmd == "diagnose") {
+        println!("{}", agent_debug::diagnose(&a, &usage)?);
+        return Ok(());
+    }
+    if matches!(
+        a.first().map(String::as_str),
+        Some("agent" | "resource" | "lint" | "recipe")
+    ) {
+        return agent::run(a);
+    }
     if matches!(a.first().map(String::as_str), Some("logs" | "locate")) {
         println!("{}", logs::read(&a, &usage)?);
         return Ok(());
@@ -104,7 +143,7 @@ fn cli() -> Result<(), Value> {
     if a == ["capabilities", "--json"] || a == ["capabilities"] {
         println!(
             "{}",
-            json!({"version":env!("CARGO_PKG_VERSION"),"contextSchemaVersions":[1],"features":{"projectContext":true,"mapFacts":true,"checkBuild":true,"clean":true,"dependencies":true,"resourceFacts":true,"sourceMap":true,"logs":true,"apiEffects":true,"strictEnsures":true}})
+            json!({"version":env!("CARGO_PKG_VERSION"),"evidenceSchemaVersions":[1],"contextSchemaVersions":[1],"resourceSchemaVersions":[1],"resourceProvider":{"protocolVersion":1,"fields":agent::provider::FIELDS},"features":{"evidence":true,"agent":true,"agentVerify":true,"agentVerifyMapIr":true,"agentReferences":true,"agentWorkflow":true,"agentSummary":true,"lint":true,"resource":true,"recipe":true,"projectContext":true,"mapFacts":true,"checkBuild":true,"clean":true,"dependencies":true,"resourceFacts":true,"sourceMap":true,"logs":true,"diagnose":true,"offlineLuaLogs":true,"observations":true,"debugBuild":true,"apiEffects":true,"strictEnsures":true,"bundledVm":true,"vmSupport":true,"toolVersions":true}})
         );
         return Ok(());
     }
@@ -166,7 +205,22 @@ fn cli() -> Result<(), Value> {
         println!("{}", json!({"ok":true,"outDir":dir}));
         return Ok(());
     }
-    let Some(session) = project_cli::load(&mut a)? else {
+    let mut cfg = Value::Null;
+    let vm = if a[0] == "run" {
+        let engine = project_cli::option(&mut a, "--engine")?;
+        match engine.as_deref().and_then(Path::to_str) {
+            Some("ra3vm") => {
+                let scenario = project_cli::option(&mut a, "--scenario")?;
+                let frames = project_cli::option(&mut a, "--frames")?;
+                Some((scenario, frames, agent::provider::Options::parse(&mut a)?))
+            }
+            None | Some("builtin") => None,
+            _ => return Err(usage),
+        }
+    } else {
+        None
+    };
+    let Some(session) = project_cli::load_config(&mut a, &mut cfg)? else {
         return Ok(());
     };
     if a[0] == "dependencies" && a.len() == 2 {
@@ -206,6 +260,7 @@ fn cli() -> Result<(), Value> {
             let mut flags = a[3..].iter();
             let mut ensure = false;
             let mut mode = artifacts::Mode::Build;
+            let mut debug = false;
             let (mut full, mut strict) = (false, false);
             let mut cores = vec![];
             while let Some(flag) = flags.next() {
@@ -215,6 +270,7 @@ fn cli() -> Result<(), Value> {
                     }
                     "--clean" if mode == artifacts::Mode::Build => mode = artifacts::Mode::Clean,
                     "--full-stdlib" => full = true,
+                    "--debug" => debug = true,
                     "--strict-proof" => strict = true,
                     "--strict-ensures" => {
                         strict = true;
@@ -241,7 +297,33 @@ fn cli() -> Result<(), Value> {
             } else if !cores.is_empty() {
                 return Err(usage);
             }
-            build(Path::new(&a[2]), program, full, &session, mode)?
+            build(Path::new(&a[2]), program, full, &session, mode, debug)?
+        }
+        "run" if a.len() <= 3 && vm.is_some() => {
+            let (scenario, frames, resources) = vm.unwrap();
+            if (frames.is_some() && a.len() == 3)
+                || (scenario.is_some() && (frames.is_some() || a.len() == 3))
+            {
+                return Err(usage);
+            }
+            let n = frames
+                .as_deref()
+                .and_then(Path::to_str)
+                .or_else(|| a.get(2).map(String::as_str))
+                .unwrap_or("1")
+                .parse()
+                .map_err(|_| usage.clone())?;
+            let mut rows = vec![];
+            let refs = program.map_refs.clone();
+            let mut report = agent::simulation::External::bundled(scenario, n)
+                .with_resources(resources)
+                .with_config(&cfg)
+                .run(assemble(program, false, &session)?.0, &mut rows, &refs)?;
+            report["diagnostics"] = json!(rows);
+            if report["status"] != "passed" {
+                return Err(report);
+            }
+            println!("{report}");
         }
         "run" if a.len() <= 3 => run_program(
             &program,

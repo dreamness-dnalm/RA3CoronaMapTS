@@ -1,0 +1,27 @@
+{
+  "id": "dialog",
+  "title": "显示选择对话框",
+  "keywords": [
+    "对话框",
+    "选项",
+    "剧情"
+  ],
+  "apis": [
+    "DialogModule.get_auto_dialog_id",
+    "DialogModule.show_choice_dialog",
+    "EventSys.subscribe",
+    "EventSys.take_over_engine_event"
+  ],
+  "steps": [
+    "分配编号并监听选择事件",
+    "显示选项，按编号过滤回调"
+  ],
+  "avoid": [
+    "把按钮序号当作对话框编号"
+  ],
+  "verification": [
+    "两种选择都应收到对应编号，其他窗口不响应"
+  ],
+  "level": "basic",
+  "example": "examples/recipes/dialog.ts"
+}

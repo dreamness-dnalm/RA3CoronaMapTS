@@ -1,0 +1,3903 @@
+{
+  "ra3ts": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "--version"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": "ra3ts 0.2.5",
+    "sha256": "02a64d13610e2ee46e3384f8f5f3066a86be8413d42b39b40d6cd580f7e8630b"
+  },
+  "ra3vm": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--version"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": "ra3vm 0.1.0",
+    "sha256": "e44106bf13d240b5d81b0b6cb7ba85dfa10b0846d1722101c0024829f1a853b4"
+  },
+  "A01 UnitHelper.get_unit_from_name": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "describe",
+      "UnitHelper.get_unit_from_name",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": {
+      "bounds": [],
+      "documentation": "根据地图中的单位名称查询单位。\n@param name 地图中设置的单位名称。\n@returns 查询失败时返回 nil，成功时返回 Unit。\n@example const guard = UnitHelper.get_unit_from_name(\"guard\");",
+      "file": "stdlib/helpers/UnitHelper.ts",
+      "items": [
+        {
+          "declaration": "export function get_unit_from_name(name: string): Unit | nil",
+          "documentation": "根据地图中的单位名称查询单位。\n@param name 地图中设置的单位名称。\n@returns 查询失败时返回 nil，成功时返回 Unit。\n@example const guard = UnitHelper.get_unit_from_name(\"guard\");",
+          "effects": [
+            "readState"
+          ],
+          "file": "stdlib/helpers/UnitHelper.ts",
+          "kind": "function",
+          "name": "UnitHelper.get_unit_from_name",
+          "parameters": [
+            "string"
+          ],
+          "resourceParameters": [],
+          "returns": "Unit|nil"
+        }
+      ],
+      "luaPath": "lib/helper/UnitHelper.lua",
+      "name": "UnitHelper.get_unit_from_name",
+      "resourceParameters": [],
+      "signatureOverrides": []
+    }
+  },
+  "A01 Unit:is_alive": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "describe",
+      "Unit:is_alive",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": {
+      "bounds": [],
+      "documentation": "检查当前单位是否存活。\n@returns 引擎返回的存活状态。\n@example if (guard !== nil && guard.is_alive()) { print(guard.name); }",
+      "file": "stdlib/objects/Unit.ts",
+      "items": [
+        {
+          "declaration": "is_alive(): boolean",
+          "documentation": "检查当前单位是否存活。\n@returns 引擎返回的存活状态。\n@example if (guard !== nil && guard.is_alive()) { print(guard.name); }",
+          "effects": [
+            "readState"
+          ],
+          "file": "stdlib/objects/Unit.ts",
+          "kind": "function",
+          "name": "Unit:is_alive",
+          "parameters": [],
+          "resourceParameters": [],
+          "returns": "boolean"
+        }
+      ],
+      "luaPath": "lib/object/Unit.lua",
+      "name": "Unit:is_alive",
+      "resourceParameters": [],
+      "signatureOverrides": []
+    }
+  },
+  "A01": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "check",
+      "main.ts"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": {
+      "apiCalls": [
+        {
+          "api": "UnitHelper.get_unit_from_name",
+          "caller": "",
+          "column": 15,
+          "depth": 0,
+          "effects": [
+            "readState"
+          ],
+          "execution": "init",
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "line": 1,
+          "loop": false
+        },
+        {
+          "api": "Unit:is_alive",
+          "caller": "",
+          "column": 32,
+          "depth": 1,
+          "effects": [
+            "readState"
+          ],
+          "execution": "init",
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "line": 2,
+          "loop": false
+        },
+        {
+          "api": "MoneyModule.add_player_money",
+          "caller": "",
+          "column": 46,
+          "depth": 2,
+          "effects": [
+            "writeState"
+          ],
+          "execution": "init",
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "line": 2,
+          "loop": false
+        }
+      ],
+      "facts": [],
+      "ok": true,
+      "proofCases": 0,
+      "runtimeChecks": [],
+      "solverChecks": 0,
+      "temporalProperties": 0,
+      "verification": []
+    },
+    "source": "const guard = UnitHelper.get_unit_from_name(\"guard01\");\nif (guard !== nil) { if (guard.is_alive()) { MoneyModule.add_player_money(\"Player_1\", 25); } }"
+  },
+  "A02": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "context",
+      "list",
+      "things",
+      "--context",
+      "context.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": {
+      "complete": false,
+      "items": [
+        {
+          "displayName": "自定义坦克",
+          "id": "things-1",
+          "symbol": "CustomTank",
+          "value": "Mod_Tank"
+        }
+      ]
+    }
+  },
+  "A02 Mod_Tank": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "references",
+      "main.ts",
+      "--context",
+      "context.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": {
+      "dynamic": [],
+      "references": [
+        {
+          "column": 85,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "kind": "waypoint",
+          "line": 1,
+          "name": "敌军基地-1"
+        }
+      ]
+    }
+  },
+  "A02 UnknownTrialTank": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "references",
+      "main.ts",
+      "--context",
+      "context.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": {
+      "dynamic": [],
+      "references": [
+        {
+          "column": 93,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "kind": "waypoint",
+          "line": 1,
+          "name": "敌军基地-1"
+        }
+      ]
+    }
+  },
+  "A03": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": [
+      {
+        "data": 500,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 500,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 525,
+        "frame": 2,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 525,
+        "frame": 3,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 525,
+        "frame": 4,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 525,
+        "frame": 5,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "assertionFailures": 0,
+        "assertions": 6,
+        "firstFailure": null,
+        "frame": 5,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": true,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 5,
+      "assertions": [
+        {
+          "frame": 0,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 1,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 2,
+          "path": "/players/Player_1/money",
+          "equals": 525
+        },
+        {
+          "frame": 3,
+          "path": "/players/Player_1/money",
+          "equals": 525
+        },
+        {
+          "frame": 4,
+          "path": "/players/Player_1/money",
+          "equals": 525
+        },
+        {
+          "frame": 5,
+          "path": "/players/Player_1/money",
+          "equals": 525
+        }
+      ]
+    },
+    "source": "MoneyModule.set_player_money(\"Player_1\", 500);\nlet paid = false;\nlet tick = 0;\nframe {\n    tick += 1;\n    const inside = tick === 2 || tick === 3 || tick === 5;\n    if (inside && !paid) { paid = true; MoneyModule.add_player_money(\"Player_1\", 25); }\n}\n"
+  },
+  "A04": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": [
+      {
+        "data": "Player_2/teamPlayer_2",
+        "frame": 30,
+        "kind": "assert",
+        "name": "/units/w1/team"
+      },
+      {
+        "data": "Player_2/teamPlayer_2",
+        "frame": 60,
+        "kind": "assert",
+        "name": "/units/w2/team"
+      },
+      {
+        "data": "Player_2/teamPlayer_2",
+        "frame": 61,
+        "kind": "assert",
+        "name": "/units/w2/team"
+      },
+      {
+        "assertionFailures": 0,
+        "assertions": 3,
+        "firstFailure": null,
+        "frame": 61,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": true,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 61,
+      "waypoints": [
+        {
+          "name": "敌军基地-1",
+          "x": 100,
+          "y": 80,
+          "z": 0
+        }
+      ],
+      "assertions": [
+        {
+          "frame": 30,
+          "path": "/units/w1/team",
+          "equals": "Player_2/teamPlayer_2"
+        },
+        {
+          "frame": 60,
+          "path": "/units/w2/team",
+          "equals": "Player_2/teamPlayer_2"
+        },
+        {
+          "frame": 61,
+          "path": "/units/w2/team",
+          "equals": "Player_2/teamPlayer_2"
+        }
+      ]
+    },
+    "roster": {
+      "29": [],
+      "30": [
+        "w1"
+      ],
+      "59": [
+        "w1"
+      ],
+      "60": [
+        "w1",
+        "w2"
+      ],
+      "61": [
+        "w1",
+        "w2"
+      ]
+    },
+    "source": "\nlet tick = 0;\nframe {\n    tick += 1;\n    if (tick === 30) { UnitCreateHelper.create_unit_at_waypoint(\"w1\", \"Mod_Tank\", \"Player_2/teamPlayer_2\", \"敌军基地-1\"); }\n    if (tick === 60) { UnitCreateHelper.create_unit_at_waypoint(\"w2\", \"Mod_Tank\", \"Player_2/teamPlayer_2\", \"敌军基地-1\"); }\n}\n"
+  },
+  "A05 old": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": [
+      {
+        "data": 500,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 500,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 510,
+        "frame": 2,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 510,
+        "frame": 3,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "assertionFailures": 0,
+        "assertions": 4,
+        "firstFailure": null,
+        "frame": 3,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": true,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 3,
+      "assertions": [
+        {
+          "frame": 0,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 1,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 2,
+          "path": "/players/Player_1/money",
+          "equals": 510
+        },
+        {
+          "frame": 3,
+          "path": "/players/Player_1/money",
+          "equals": 510
+        }
+      ]
+    },
+    "source": "MoneyModule.set_player_money(\"Player_1\", 500);\nlet tick = 0;\nframe {\n    tick += 1;\n    if (tick === 2) { MoneyModule.add_player_money(\"Player_1\", 10); }\n}\n"
+  },
+  "A05": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": [
+      {
+        "data": 500,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 500,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 525,
+        "frame": 2,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 525,
+        "frame": 3,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "assertionFailures": 0,
+        "assertions": 4,
+        "firstFailure": null,
+        "frame": 3,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": true,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 3,
+      "assertions": [
+        {
+          "frame": 0,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 1,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 2,
+          "path": "/players/Player_1/money",
+          "equals": 525
+        },
+        {
+          "frame": 3,
+          "path": "/players/Player_1/money",
+          "equals": 525
+        }
+      ]
+    },
+    "source": "MoneyModule.set_player_money(\"Player_1\", 500);\nlet tick = 0;\nframe {\n    tick += 1;\n    if (tick === 2) { MoneyModule.add_player_money(\"Player_1\", 25); }\n}\n"
+  },
+  "A06 bad": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "check",
+      "main.ts"
+    ],
+    "exit": 1,
+    "expected": 1,
+    "stderr": "",
+    "output": {
+      "code": "E203",
+      "column": 64,
+      "end": 155,
+      "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+      "found": "\"25\"",
+      "line": 5,
+      "message": "需要 number，实际为 string，请检查参数或表达式类型",
+      "start": 151
+    },
+    "source": "MoneyModule.set_player_money(\"Player_1\", 500);\nlet tick = 0;\nframe {\n    tick += 1;\n    if (tick === 2) { MoneyModule.add_player_money(\"Player_1\", \"25\"); }\n}\n"
+  },
+  "A06": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": [
+      {
+        "data": 500,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 500,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 525,
+        "frame": 2,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 525,
+        "frame": 3,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "assertionFailures": 0,
+        "assertions": 4,
+        "firstFailure": null,
+        "frame": 3,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": true,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 3,
+      "assertions": [
+        {
+          "frame": 0,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 1,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 2,
+          "path": "/players/Player_1/money",
+          "equals": 525
+        },
+        {
+          "frame": 3,
+          "path": "/players/Player_1/money",
+          "equals": 525
+        }
+      ]
+    },
+    "source": "MoneyModule.set_player_money(\"Player_1\", 500);\nlet tick = 0;\nframe {\n    tick += 1;\n    if (tick === 2) { MoneyModule.add_player_money(\"Player_1\", 25); }\n}\n"
+  },
+  "A07 bad": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 1,
+    "expected": 1,
+    "stderr": "",
+    "output": [
+      {
+        "data": 500,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 500,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 525,
+        "frame": 2,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "actual": 550,
+        "code": "VM_ASSERT",
+        "expected": 525,
+        "expectedFrame": 3,
+        "frame": 3,
+        "kind": "diagnostic",
+        "message": "/players/Player_1/money",
+        "missing": false,
+        "path": "/players/Player_1/money",
+        "reason": "mismatch",
+        "severity": "error"
+      },
+      {
+        "assertionFailures": 1,
+        "assertions": 4,
+        "firstFailure": {
+          "actual": 550,
+          "code": "VM_ASSERT",
+          "expected": 525,
+          "expectedFrame": 3,
+          "frame": 3,
+          "kind": "diagnostic",
+          "message": "/players/Player_1/money",
+          "missing": false,
+          "path": "/players/Player_1/money",
+          "reason": "mismatch",
+          "severity": "error"
+        },
+        "frame": 3,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": false,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 3,
+      "assertions": [
+        {
+          "frame": 0,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 1,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 2,
+          "path": "/players/Player_1/money",
+          "equals": 525
+        },
+        {
+          "frame": 3,
+          "path": "/players/Player_1/money",
+          "equals": 525
+        }
+      ]
+    },
+    "source": "MoneyModule.set_player_money(\"Player_1\", 500);\nlet tick = 0;\nframe {\n    tick += 1;\n    if (tick >= 2) { MoneyModule.add_player_money(\"Player_1\", 25); }\n}\n"
+  },
+  "A07": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": [
+      {
+        "data": 500,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 500,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 525,
+        "frame": 2,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 525,
+        "frame": 3,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "assertionFailures": 0,
+        "assertions": 4,
+        "firstFailure": null,
+        "frame": 3,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": true,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 3,
+      "assertions": [
+        {
+          "frame": 0,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 1,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 2,
+          "path": "/players/Player_1/money",
+          "equals": 525
+        },
+        {
+          "frame": 3,
+          "path": "/players/Player_1/money",
+          "equals": 525
+        }
+      ]
+    },
+    "source": "MoneyModule.set_player_money(\"Player_1\", 500);\nlet tick = 0;\nframe {\n    tick += 1;\n    if (tick === 2) { MoneyModule.add_player_money(\"Player_1\", 25); }\n}\n"
+  },
+  "A08 bad": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 1,
+    "expected": 1,
+    "stderr": "",
+    "output": [
+      {
+        "data": "Player_2/teamPlayer_2",
+        "frame": 30,
+        "kind": "assert",
+        "name": "/units/w1/team"
+      },
+      {
+        "actual": null,
+        "code": "VM_ASSERT",
+        "expected": "Player_2/teamPlayer_2",
+        "expectedFrame": 60,
+        "frame": 60,
+        "kind": "diagnostic",
+        "message": "/units/w2/team",
+        "missing": true,
+        "path": "/units/w2/team",
+        "reason": "missing",
+        "severity": "error"
+      },
+      {
+        "actual": null,
+        "code": "VM_ASSERT",
+        "expected": "Player_2/teamPlayer_2",
+        "expectedFrame": 61,
+        "frame": 61,
+        "kind": "diagnostic",
+        "message": "/units/w2/team",
+        "missing": true,
+        "path": "/units/w2/team",
+        "reason": "missing",
+        "severity": "error"
+      },
+      {
+        "assertionFailures": 2,
+        "assertions": 3,
+        "firstFailure": {
+          "actual": null,
+          "code": "VM_ASSERT",
+          "expected": "Player_2/teamPlayer_2",
+          "expectedFrame": 60,
+          "frame": 60,
+          "kind": "diagnostic",
+          "message": "/units/w2/team",
+          "missing": true,
+          "path": "/units/w2/team",
+          "reason": "missing",
+          "severity": "error"
+        },
+        "frame": 61,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": false,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 61,
+      "waypoints": [
+        {
+          "name": "敌军基地-1",
+          "x": 100,
+          "y": 80,
+          "z": 0
+        }
+      ],
+      "assertions": [
+        {
+          "frame": 30,
+          "path": "/units/w1/team",
+          "equals": "Player_2/teamPlayer_2"
+        },
+        {
+          "frame": 60,
+          "path": "/units/w2/team",
+          "equals": "Player_2/teamPlayer_2"
+        },
+        {
+          "frame": 61,
+          "path": "/units/w2/team",
+          "equals": "Player_2/teamPlayer_2"
+        }
+      ]
+    },
+    "roster": {
+      "29": [],
+      "30": [
+        "w1"
+      ],
+      "59": [
+        "w1"
+      ],
+      "60": [
+        "w1"
+      ],
+      "61": [
+        "w1"
+      ]
+    },
+    "source": "\nlet tick = 0;\nframe {\n    tick += 1;\n    if (tick === 30) { UnitCreateHelper.create_unit_at_waypoint(\"w1\", \"Mod_Tank\", \"Player_2/teamPlayer_2\", \"敌军基地-1\"); }\n    if (tick === 60 && tick < 60) { UnitCreateHelper.create_unit_at_waypoint(\"w2\", \"Mod_Tank\", \"Player_2/teamPlayer_2\", \"敌军基地-1\"); }\n}\n"
+  },
+  "A08": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": [
+      {
+        "data": "Player_2/teamPlayer_2",
+        "frame": 30,
+        "kind": "assert",
+        "name": "/units/w1/team"
+      },
+      {
+        "data": "Player_2/teamPlayer_2",
+        "frame": 60,
+        "kind": "assert",
+        "name": "/units/w2/team"
+      },
+      {
+        "data": "Player_2/teamPlayer_2",
+        "frame": 61,
+        "kind": "assert",
+        "name": "/units/w2/team"
+      },
+      {
+        "assertionFailures": 0,
+        "assertions": 3,
+        "firstFailure": null,
+        "frame": 61,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": true,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 61,
+      "waypoints": [
+        {
+          "name": "敌军基地-1",
+          "x": 100,
+          "y": 80,
+          "z": 0
+        }
+      ],
+      "assertions": [
+        {
+          "frame": 30,
+          "path": "/units/w1/team",
+          "equals": "Player_2/teamPlayer_2"
+        },
+        {
+          "frame": 60,
+          "path": "/units/w2/team",
+          "equals": "Player_2/teamPlayer_2"
+        },
+        {
+          "frame": 61,
+          "path": "/units/w2/team",
+          "equals": "Player_2/teamPlayer_2"
+        }
+      ]
+    },
+    "roster": {
+      "29": [],
+      "30": [
+        "w1"
+      ],
+      "59": [
+        "w1"
+      ],
+      "60": [
+        "w1",
+        "w2"
+      ],
+      "61": [
+        "w1",
+        "w2"
+      ]
+    },
+    "source": "\nlet tick = 0;\nframe {\n    tick += 1;\n    if (tick === 30) { UnitCreateHelper.create_unit_at_waypoint(\"w1\", \"Mod_Tank\", \"Player_2/teamPlayer_2\", \"敌军基地-1\"); }\n    if (tick === 60) { UnitCreateHelper.create_unit_at_waypoint(\"w2\", \"Mod_Tank\", \"Player_2/teamPlayer_2\", \"敌军基地-1\"); }\n}\n"
+  },
+  "A09 bad": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 1,
+    "expected": 1,
+    "stderr": "",
+    "output": [
+      {
+        "data": 500,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 500,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 500,
+        "frame": 2,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "actual": 525,
+        "code": "VM_ASSERT",
+        "expected": 500,
+        "expectedFrame": 3,
+        "frame": 3,
+        "kind": "diagnostic",
+        "message": "/players/Player_1/money",
+        "missing": false,
+        "path": "/players/Player_1/money",
+        "reason": "mismatch",
+        "severity": "error"
+      },
+      {
+        "assertionFailures": 1,
+        "assertions": 4,
+        "firstFailure": {
+          "actual": 525,
+          "code": "VM_ASSERT",
+          "expected": 500,
+          "expectedFrame": 3,
+          "frame": 3,
+          "kind": "diagnostic",
+          "message": "/players/Player_1/money",
+          "missing": false,
+          "path": "/players/Player_1/money",
+          "reason": "mismatch",
+          "severity": "error"
+        },
+        "frame": 3,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": false,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 3,
+      "assertions": [
+        {
+          "frame": 0,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 1,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 2,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 3,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        }
+      ]
+    },
+    "source": "MoneyModule.set_player_money(\"Player_1\", 500);\nlet active = true;\nlet pending = true;\nlet tick = 0;\nframe {\n    tick += 1;\n    if (tick === 2) { active = false;  }\n    if (tick === 3 && pending) { MoneyModule.add_player_money(\"Player_1\", 25); }\n}\n"
+  },
+  "A09": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": [
+      {
+        "data": 500,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 500,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 500,
+        "frame": 2,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 500,
+        "frame": 3,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "assertionFailures": 0,
+        "assertions": 4,
+        "firstFailure": null,
+        "frame": 3,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": true,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 3,
+      "assertions": [
+        {
+          "frame": 0,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 1,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 2,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 3,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        }
+      ]
+    },
+    "source": "MoneyModule.set_player_money(\"Player_1\", 500);\nlet active = true;\nlet pending = true;\nlet tick = 0;\nframe {\n    tick += 1;\n    if (tick === 2) { active = false; pending = false; }\n    if (tick === 3 && pending) { MoneyModule.add_player_money(\"Player_1\", 25); }\n}\n"
+  },
+  "A10 live": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": [
+      {
+        "data": 500,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 525,
+        "frame": 3,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "assertionFailures": 0,
+        "assertions": 2,
+        "firstFailure": null,
+        "frame": 3,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": true,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 3,
+      "assertions": [
+        {
+          "frame": 0,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 3,
+          "path": "/players/Player_1/money",
+          "equals": 525
+        }
+      ],
+      "units": [
+        {
+          "name": "guard01",
+          "thing": "Mod_Tank",
+          "team": "Player_2/teamPlayer_2",
+          "x": 100,
+          "y": 80
+        }
+      ]
+    },
+    "source": "MoneyModule.set_player_money(\"Player_1\", 500);\nlet tick = 0;\nframe {\n    tick += 1;\n    if (tick === 3) { const guard = UnitHelper.get_unit_from_name(\"guard01\");\nif (guard !== nil) { if (guard.is_alive()) { MoneyModule.add_player_money(\"Player_1\", 25); } } }\n}\n"
+  },
+  "A10 destroyed": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": [
+      {
+        "data": 500,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 500,
+        "frame": 3,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "assertionFailures": 0,
+        "assertions": 2,
+        "firstFailure": null,
+        "frame": 3,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": true,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 3,
+      "assertions": [
+        {
+          "frame": 0,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 3,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        }
+      ],
+      "units": [
+        {
+          "name": "guard01",
+          "thing": "Mod_Tank",
+          "team": "Player_2/teamPlayer_2",
+          "x": 100,
+          "y": 80
+        }
+      ],
+      "events": [
+        {
+          "frame": 2,
+          "kind": "destroy",
+          "name": "guard01"
+        }
+      ]
+    },
+    "source": "MoneyModule.set_player_money(\"Player_1\", 500);\nlet tick = 0;\nframe {\n    tick += 1;\n    if (tick === 3) { const guard = UnitHelper.get_unit_from_name(\"guard01\");\nif (guard !== nil) { if (guard.is_alive()) { MoneyModule.add_player_money(\"Player_1\", 25); } } }\n}\n"
+  },
+  "A10 missing": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": [
+      {
+        "data": 500,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 500,
+        "frame": 3,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "assertionFailures": 0,
+        "assertions": 2,
+        "firstFailure": null,
+        "frame": 3,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": true,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 3,
+      "assertions": [
+        {
+          "frame": 0,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 3,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        }
+      ]
+    },
+    "source": "MoneyModule.set_player_money(\"Player_1\", 500);\nlet tick = 0;\nframe {\n    tick += 1;\n    if (tick === 3) { const guard = UnitHelper.get_unit_from_name(\"guard01\");\nif (guard !== nil) { if (guard.is_alive()) { MoneyModule.add_player_money(\"Player_1\", 25); } } }\n}\n"
+  },
+  "A11 bad": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "check",
+      "main.ts"
+    ],
+    "exit": 1,
+    "expected": 1,
+    "stderr": "",
+    "output": {
+      "code": "E314",
+      "column": 13,
+      "counterexample": {
+        "values": "((v0 true)\r\n (v1 true))",
+        "variables": {
+          "v0": "win",
+          "v1": "lose"
+        }
+      },
+      "end": 105,
+      "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+      "found": "!",
+      "line": 3,
+      "message": "返回路径不满足 ensures",
+      "start": 104
+    },
+    "source": "function settle(win: boolean, lose: boolean): int\n    ensures result >= 0 && result <= 2;\n    ensures !lose || result == 2;\n    ensures lose || !win || result == 1;\n{\n    if (lose && !win) { return 2; }\n    if (win) { return 1; }\n    return 0;\n}\n"
+  },
+  "A11": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "check",
+      "main.ts"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": {
+      "apiCalls": [],
+      "facts": [],
+      "ok": true,
+      "proofCases": 0,
+      "runtimeChecks": [],
+      "solverChecks": 9,
+      "temporalProperties": 0,
+      "verification": [
+        {
+          "assumptions": [],
+          "engine": "z3",
+          "ensuresCount": 3,
+          "invariantCount": 0,
+          "name": "settle",
+          "obligations": 9,
+          "requiresCount": 0,
+          "status": "proved"
+        }
+      ]
+    },
+    "source": "function settle(win: boolean, lose: boolean): int\n    ensures result >= 0 && result <= 2;\n    ensures !lose || result == 2;\n    ensures lose || !win || result == 1;\n{\n    if (lose) { return 2; }\n    if (win) { return 1; }\n    return 0;\n}\n"
+  },
+  "A12 old": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "check",
+      "main.ts"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": {
+      "apiCalls": [
+        {
+          "api": "assert",
+          "caller": "cost",
+          "column": 14,
+          "depth": 1,
+          "effects": [
+            "unknown"
+          ],
+          "execution": "function",
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "line": 2,
+          "loop": false
+        }
+      ],
+      "facts": [],
+      "ok": true,
+      "proofCases": 0,
+      "runtimeChecks": [],
+      "solverChecks": 5,
+      "temporalProperties": 0,
+      "verification": [
+        {
+          "assumptions": [],
+          "engine": "z3",
+          "ensuresCount": 2,
+          "invariantCount": 0,
+          "name": "cost",
+          "obligations": 5,
+          "requiresCount": 1,
+          "status": "proved"
+        }
+      ]
+    },
+    "source": "function cost(balance: int): int\n    requires balance >= 100;\n    ensures result == balance - 100;\n    ensures result >= 0;\n{\n    return balance - 100;\n}\n"
+  },
+  "A12": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "check",
+      "main.ts"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": {
+      "apiCalls": [
+        {
+          "api": "assert",
+          "caller": "cost",
+          "column": 14,
+          "depth": 1,
+          "effects": [
+            "unknown"
+          ],
+          "execution": "function",
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "line": 2,
+          "loop": false
+        },
+        {
+          "api": "assert",
+          "caller": "bonus",
+          "column": 14,
+          "depth": 1,
+          "effects": [
+            "unknown"
+          ],
+          "execution": "function",
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "line": 9,
+          "loop": false
+        }
+      ],
+      "facts": [],
+      "ok": true,
+      "proofCases": 0,
+      "runtimeChecks": [],
+      "solverChecks": 9,
+      "temporalProperties": 0,
+      "verification": [
+        {
+          "assumptions": [],
+          "engine": "z3",
+          "ensuresCount": 2,
+          "invariantCount": 0,
+          "name": "cost",
+          "obligations": 5,
+          "requiresCount": 1,
+          "status": "proved"
+        },
+        {
+          "assumptions": [],
+          "engine": "z3",
+          "ensuresCount": 1,
+          "invariantCount": 0,
+          "name": "bonus",
+          "obligations": 4,
+          "requiresCount": 1,
+          "status": "proved"
+        }
+      ]
+    },
+    "source": "function cost(balance: int): int\n    requires balance >= 100;\n    ensures result == balance - 100;\n    ensures result >= 0;\n{\n    return balance - 100;\n}\nfunction bonus(n: int): int\n    requires n >= 0 && n <= 100;\n    ensures result == n + 25;\n{\n    return n + 25;\n}\n"
+  },
+  "A13": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "serve"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": {
+      "id": 3,
+      "jsonrpc": "2.0",
+      "result": {
+        "assertions": [
+          {
+            "equals": 500,
+            "frame": 3,
+            "path": "/players/Player_1/money"
+          }
+        ],
+        "events": [],
+        "frames": 3
+      }
+    }
+  },
+  "A13 replay": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "run",
+      "trial.ir.json",
+      "--scenario",
+      "export.json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": "[RA3TS]{\"frame\":0,\"kind\":\"frame\",\"name\":\"start\"}\n[RA3TS]{\"frame\":0,\"kind\":\"script\",\"name\":\"init.lua\"}\n[RA3TS]{\"data\":{\"areas\":{},\"buttons\":{},\"counters\":{},\"dialogs\":{},\"flags\":{},\"hotspots\":{},\"players\":{\"Player_1\":{\"consume\":0,\"money\":500,\"power\":0}},\"scripts\":{},\"strings\":{},\"teams\":{},\"topButtons\":{},\"topVisible\":{},\"ui\":{\"objectives\":{},\"players\":{\"1\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"2\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"3\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"4\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"5\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"6\":{\"buttons\":{},\"dialog\":{},\"messages\":{}}},\"timers\":{},\"timersVisible\":1},\"units\":{},\"unitsById\":{},\"unsupported\":{},\"upgrades\":{},\"waypoints\":{}},\"frame\":0,\"kind\":\"state\",\"name\":\"world\"}\n[RA3TS]{\"frame\":1,\"kind\":\"frame\",\"name\":\"start\"}\n[RA3TS]{\"data\":{\"areas\":{},\"buttons\":{},\"counters\":{},\"dialogs\":{},\"flags\":{},\"hotspots\":{},\"players\":{\"Player_1\":{\"consume\":0,\"money\":500,\"power\":0}},\"scripts\":{},\"strings\":{},\"teams\":{},\"topButtons\":{},\"topVisible\":{},\"ui\":{\"objectives\":{},\"players\":{\"1\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"2\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"3\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"4\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"5\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"6\":{\"buttons\":{},\"dialog\":{},\"messages\":{}}},\"timers\":{},\"timersVisible\":1},\"units\":{},\"unitsById\":{},\"unsupported\":{},\"upgrades\":{},\"waypoints\":{}},\"frame\":1,\"kind\":\"state\",\"name\":\"world\"}\n[RA3TS]{\"frame\":2,\"kind\":\"frame\",\"name\":\"start\"}\n[RA3TS]{\"data\":{\"areas\":{},\"buttons\":{},\"counters\":{},\"dialogs\":{},\"flags\":{},\"hotspots\":{},\"players\":{\"Player_1\":{\"consume\":0,\"money\":500,\"power\":0}},\"scripts\":{},\"strings\":{},\"teams\":{},\"topButtons\":{},\"topVisible\":{},\"ui\":{\"objectives\":{},\"players\":{\"1\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"2\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"3\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"4\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"5\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"6\":{\"buttons\":{},\"dialog\":{},\"messages\":{}}},\"timers\":{},\"timersVisible\":1},\"units\":{},\"unitsById\":{},\"unsupported\":{},\"upgrades\":{},\"waypoints\":{}},\"frame\":2,\"kind\":\"state\",\"name\":\"world\"}\n[RA3TS]{\"frame\":3,\"kind\":\"frame\",\"name\":\"start\"}\n[RA3TS]{\"data\":{\"areas\":{},\"buttons\":{},\"counters\":{},\"dialogs\":{},\"flags\":{},\"hotspots\":{},\"players\":{\"Player_1\":{\"consume\":0,\"money\":500,\"power\":0}},\"scripts\":{},\"strings\":{},\"teams\":{},\"topButtons\":{},\"topVisible\":{},\"ui\":{\"objectives\":{},\"players\":{\"1\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"2\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"3\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"4\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"5\":{\"buttons\":{},\"dialog\":{},\"messages\":{}},\"6\":{\"buttons\":{},\"dialog\":{},\"messages\":{}}},\"timers\":{},\"timersVisible\":1},\"units\":{},\"unitsById\":{},\"unsupported\":{},\"upgrades\":{},\"waypoints\":{}},\"frame\":3,\"kind\":\"state\",\"name\":\"world\"}\n[RA3TS]{\"data\":500,\"frame\":3,\"kind\":\"assert\",\"name\":\"/players/Player_1/money\"}\n[RA3TS]{\"assertionFailures\":0,\"assertions\":1,\"firstFailure\":null,\"frame\":3,\"kind\":\"summary\",\"name\":\"simulation\",\"passed\":true,\"profile\":\"compat\",\"simulationBoundaries\":[\"engineRendering\",\"multiplayerSync\",\"inGameParity\"]}"
+  },
+  "A14 before": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 1,
+    "expected": 1,
+    "stderr": "",
+    "output": [
+      {
+        "data": 99,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 100,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_2/money"
+      },
+      {
+        "data": 99,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 0,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/players/Player_2/money"
+      },
+      {
+        "data": 0,
+        "frame": 2,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 0,
+        "frame": 2,
+        "kind": "assert",
+        "name": "/players/Player_2/money"
+      },
+      {
+        "data": 0,
+        "frame": 3,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "actual": 0,
+        "code": "VM_ASSERT",
+        "expected": 100,
+        "expectedFrame": 3,
+        "frame": 3,
+        "kind": "diagnostic",
+        "message": "/players/Player_2/money",
+        "missing": false,
+        "path": "/players/Player_2/money",
+        "reason": "mismatch",
+        "severity": "error"
+      },
+      {
+        "assertionFailures": 1,
+        "assertions": 8,
+        "firstFailure": {
+          "actual": 0,
+          "code": "VM_ASSERT",
+          "expected": 100,
+          "expectedFrame": 3,
+          "frame": 3,
+          "kind": "diagnostic",
+          "message": "/players/Player_2/money",
+          "missing": false,
+          "path": "/players/Player_2/money",
+          "reason": "mismatch",
+          "severity": "error"
+        },
+        "frame": 3,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": false,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 3,
+      "assertions": [
+        {
+          "frame": 0,
+          "path": "/players/Player_1/money",
+          "equals": 99
+        },
+        {
+          "frame": 0,
+          "path": "/players/Player_2/money",
+          "equals": 100
+        },
+        {
+          "frame": 1,
+          "path": "/players/Player_1/money",
+          "equals": 99
+        },
+        {
+          "frame": 1,
+          "path": "/players/Player_2/money",
+          "equals": 0
+        },
+        {
+          "frame": 2,
+          "path": "/players/Player_1/money",
+          "equals": 0
+        },
+        {
+          "frame": 2,
+          "path": "/players/Player_2/money",
+          "equals": 0
+        },
+        {
+          "frame": 3,
+          "path": "/players/Player_1/money",
+          "equals": 0
+        },
+        {
+          "frame": 3,
+          "path": "/players/Player_2/money",
+          "equals": 100
+        }
+      ]
+    },
+    "source": "MoneyModule.set_player_money(\"Player_1\", 99);\nMoneyModule.set_player_money(\"Player_2\", 100);\nlet tick = 0;\nframe {\n    tick += 1;\n    if (tick === 2) { MoneyModule.add_player_money(\"Player_1\", 1); }\n    if (tick === 3) { MoneyModule.add_player_money(\"Player_2\", 100); }\n    if (tick <= 3) {\n        if ((MoneyModule.get_player_money(\"Player_1\") ?? 0) >= 100) { MoneyModule.add_player_money(\"Player_1\", -100); }\n        if ((MoneyModule.get_player_money(\"Player_2\") ?? 0) >= 100) { MoneyModule.add_player_money(\"Player_2\", -100); }\n    }\n}\n"
+  },
+  "A14 after": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": [
+      {
+        "data": 99,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 100,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_2/money"
+      },
+      {
+        "data": 99,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 0,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/players/Player_2/money"
+      },
+      {
+        "data": 0,
+        "frame": 2,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 0,
+        "frame": 2,
+        "kind": "assert",
+        "name": "/players/Player_2/money"
+      },
+      {
+        "data": 0,
+        "frame": 3,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 100,
+        "frame": 3,
+        "kind": "assert",
+        "name": "/players/Player_2/money"
+      },
+      {
+        "assertionFailures": 0,
+        "assertions": 8,
+        "firstFailure": null,
+        "frame": 3,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": true,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 3,
+      "assertions": [
+        {
+          "frame": 0,
+          "path": "/players/Player_1/money",
+          "equals": 99
+        },
+        {
+          "frame": 0,
+          "path": "/players/Player_2/money",
+          "equals": 100
+        },
+        {
+          "frame": 1,
+          "path": "/players/Player_1/money",
+          "equals": 99
+        },
+        {
+          "frame": 1,
+          "path": "/players/Player_2/money",
+          "equals": 0
+        },
+        {
+          "frame": 2,
+          "path": "/players/Player_1/money",
+          "equals": 0
+        },
+        {
+          "frame": 2,
+          "path": "/players/Player_2/money",
+          "equals": 0
+        },
+        {
+          "frame": 3,
+          "path": "/players/Player_1/money",
+          "equals": 0
+        },
+        {
+          "frame": 3,
+          "path": "/players/Player_2/money",
+          "equals": 100
+        }
+      ]
+    },
+    "source": "MoneyModule.set_player_money(\"Player_1\", 99);\nMoneyModule.set_player_money(\"Player_2\", 100);\nlet tick = 0;\nframe {\n    tick += 1;\n    if (tick === 2) { MoneyModule.add_player_money(\"Player_1\", 1); }\n    if (tick === 3) { MoneyModule.add_player_money(\"Player_2\", 100); }\n    if (tick <= 2) {\n        if ((MoneyModule.get_player_money(\"Player_1\") ?? 0) >= 100) { MoneyModule.add_player_money(\"Player_1\", -100); }\n        if ((MoneyModule.get_player_money(\"Player_2\") ?? 0) >= 100) { MoneyModule.add_player_money(\"Player_2\", -100); }\n    }\n}\n"
+  },
+  "negative": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "C:\\Users\\mmmmm\\orca\\workspaces\\RA3CoronaMapTS\\开发\\examples\\vm\\purchase-wrong.json",
+      "--json"
+    ],
+    "exit": 1,
+    "expected": 1,
+    "stderr": "",
+    "output": {
+      "build": {
+        "files": 10,
+        "manifestSha256": "b024507083a5f675a989745e1f2e224f32ad490a4a0955a220e9b6f61d00191e",
+        "mode": "temporary"
+      },
+      "context": {
+        "context": null,
+        "entry": "main.ts",
+        "project": {
+          "context": null
+        },
+        "recipeCount": 9,
+        "resources": {
+          "completeKinds": [],
+          "count": 0,
+          "file": null,
+          "kinds": [
+            "players",
+            "teams",
+            "waypoints",
+            "areas",
+            "things",
+            "textures",
+            "strings",
+            "upgrades"
+          ]
+        },
+        "runtime": "unverified",
+        "version": "0.2.5"
+      },
+      "coverage": {
+        "covered": 0,
+        "ensures": 0,
+        "functions": [
+          {
+            "covered": false,
+            "ensures": false,
+            "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+            "invariant": false,
+            "line": 1,
+            "name": "purchase",
+            "requires": false
+          }
+        ],
+        "invariant": 0,
+        "percent": 0.0,
+        "requires": 0,
+        "total": 1
+      },
+      "diagnostics": [
+        {
+          "actualType": "PlayerEnum",
+          "api": "MoneyModule.get_player_money",
+          "code": "RES103",
+          "column": 58,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "index": 0,
+          "kind": "players",
+          "line": 2,
+          "message": "无法静态确定 players 的运行时值",
+          "severity": "warning",
+          "suggestion": "用 resource search players 核对运行时值和资源类型，必要时重新导出地图目录，勿自动替换 ID",
+          "value": null
+        },
+        {
+          "actualType": "PlayerEnum",
+          "api": "MoneyModule.add_player_money",
+          "code": "RES103",
+          "column": 38,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "index": 0,
+          "kind": "players",
+          "line": 3,
+          "message": "无法静态确定 players 的运行时值",
+          "severity": "warning",
+          "suggestion": "用 resource search players 核对运行时值和资源类型，必要时重新导出地图目录，勿自动替换 ID",
+          "value": null
+        },
+        {
+          "actualType": "PlayerEnum",
+          "api": "MoneyModule.set_player_money",
+          "code": "RES103",
+          "column": 30,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "index": 0,
+          "kind": "players",
+          "line": 7,
+          "message": "players 目录不完整，无法确认 Player_1",
+          "severity": "warning",
+          "suggestion": "用 resource search players 核对运行时值和资源类型，必要时重新导出地图目录，勿自动替换 ID",
+          "value": "Player_1"
+        },
+        {
+          "actualType": "PlayerEnum",
+          "api": "MoneyModule.set_player_money",
+          "code": "RES103",
+          "column": 30,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "index": 0,
+          "kind": "players",
+          "line": 8,
+          "message": "players 目录不完整，无法确认 Player_2",
+          "severity": "warning",
+          "suggestion": "用 resource search players 核对运行时值和资源类型，必要时重新导出地图目录，勿自动替换 ID",
+          "value": "Player_2"
+        },
+        {
+          "actualType": "PlayerEnum",
+          "api": "MoneyModule.add_player_money",
+          "code": "RES103",
+          "column": 38,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "index": 0,
+          "kind": "players",
+          "line": 11,
+          "message": "players 目录不完整，无法确认 Player_1",
+          "severity": "warning",
+          "suggestion": "用 resource search players 核对运行时值和资源类型，必要时重新导出地图目录，勿自动替换 ID",
+          "value": "Player_1"
+        },
+        {
+          "actualType": "PlayerEnum",
+          "api": "MoneyModule.add_player_money",
+          "code": "RES103",
+          "column": 38,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "index": 0,
+          "kind": "players",
+          "line": 14,
+          "message": "players 目录不完整，无法确认 Player_2",
+          "severity": "warning",
+          "suggestion": "用 resource search players 核对运行时值和资源类型，必要时重新导出地图目录，勿自动替换 ID",
+          "value": "Player_2"
+        },
+        {
+          "actualType": "PlayerEnum",
+          "api": "purchase",
+          "code": "RES103",
+          "column": 14,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "index": 0,
+          "kind": "players",
+          "line": 16,
+          "message": "players 目录不完整，无法确认 Player_1",
+          "severity": "warning",
+          "suggestion": "用 resource search players 核对运行时值和资源类型，必要时重新导出地图目录，勿自动替换 ID",
+          "value": "Player_1"
+        },
+        {
+          "actualType": "PlayerEnum",
+          "api": "purchase",
+          "code": "RES103",
+          "column": 14,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "index": 0,
+          "kind": "players",
+          "line": 17,
+          "message": "players 目录不完整，无法确认 Player_2",
+          "severity": "warning",
+          "suggestion": "用 resource search players 核对运行时值和资源类型，必要时重新导出地图目录，勿自动替换 ID",
+          "value": "Player_2"
+        },
+        {
+          "actual": 100,
+          "code": "VM_ASSERT",
+          "expected": 0,
+          "expectedFrame": 3,
+          "frame": 3,
+          "kind": "diagnostic",
+          "message": "/players/Player_2/money",
+          "missing": false,
+          "path": "/players/Player_2/money",
+          "reason": "mismatch",
+          "severity": "error",
+          "suggestion": "核对报错位置和输入文件，修复后重新执行检查"
+        },
+        {
+          "code": "AG004",
+          "message": "RA3VM 断言或 Lua 执行失败",
+          "severity": "error",
+          "suggestion": "检查可信 RA3VM、Lua 4 和场景路径，确认末行 summary.passed 与退出码"
+        }
+      ],
+      "entry": "main.ts",
+      "ok": false,
+      "references": [
+        {
+          "actualType": "PlayerEnum",
+          "api": "MoneyModule.get_player_money",
+          "column": 58,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "index": 0,
+          "kind": "players",
+          "line": 2,
+          "value": null
+        },
+        {
+          "actualType": "PlayerEnum",
+          "api": "MoneyModule.add_player_money",
+          "column": 38,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "index": 0,
+          "kind": "players",
+          "line": 3,
+          "value": null
+        },
+        {
+          "actualType": "PlayerEnum",
+          "api": "MoneyModule.set_player_money",
+          "column": 30,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "index": 0,
+          "kind": "players",
+          "line": 7,
+          "value": "Player_1"
+        },
+        {
+          "actualType": "PlayerEnum",
+          "api": "MoneyModule.set_player_money",
+          "column": 30,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "index": 0,
+          "kind": "players",
+          "line": 8,
+          "value": "Player_2"
+        },
+        {
+          "actualType": "PlayerEnum",
+          "api": "MoneyModule.add_player_money",
+          "column": 38,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "index": 0,
+          "kind": "players",
+          "line": 11,
+          "value": "Player_1"
+        },
+        {
+          "actualType": "PlayerEnum",
+          "api": "MoneyModule.add_player_money",
+          "column": 38,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "index": 0,
+          "kind": "players",
+          "line": 14,
+          "value": "Player_2"
+        },
+        {
+          "actualType": "PlayerEnum",
+          "api": "purchase",
+          "column": 14,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "index": 0,
+          "kind": "players",
+          "line": 16,
+          "value": "Player_1"
+        },
+        {
+          "actualType": "PlayerEnum",
+          "api": "purchase",
+          "column": 14,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "index": 0,
+          "kind": "players",
+          "line": 17,
+          "value": "Player_2"
+        }
+      ],
+      "report": {
+        "apiCalls": [
+          {
+            "api": "GetFrame",
+            "caller": "purchase",
+            "column": 9,
+            "depth": 1,
+            "effects": [
+              "unknown"
+            ],
+            "execution": "function",
+            "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+            "line": 2,
+            "loop": false
+          },
+          {
+            "api": "MoneyModule.get_player_money",
+            "caller": "purchase",
+            "column": 29,
+            "depth": 1,
+            "effects": [
+              "unknown"
+            ],
+            "execution": "function",
+            "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+            "line": 2,
+            "loop": false
+          },
+          {
+            "api": "MoneyModule.add_player_money",
+            "caller": "purchase",
+            "column": 9,
+            "depth": 2,
+            "effects": [
+              "writeState"
+            ],
+            "execution": "function",
+            "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+            "line": 3,
+            "loop": false
+          },
+          {
+            "api": "MoneyModule.set_player_money",
+            "caller": "",
+            "column": 1,
+            "depth": 0,
+            "effects": [
+              "unknown"
+            ],
+            "execution": "init",
+            "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+            "line": 7,
+            "loop": false
+          },
+          {
+            "api": "MoneyModule.set_player_money",
+            "caller": "",
+            "column": 1,
+            "depth": 0,
+            "effects": [
+              "unknown"
+            ],
+            "execution": "init",
+            "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+            "line": 8,
+            "loop": false
+          },
+          {
+            "api": "GetFrame",
+            "caller": "",
+            "column": 9,
+            "depth": 1,
+            "effects": [
+              "unknown"
+            ],
+            "execution": "frame",
+            "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+            "line": 10,
+            "loop": false
+          },
+          {
+            "api": "MoneyModule.add_player_money",
+            "caller": "",
+            "column": 9,
+            "depth": 2,
+            "effects": [
+              "writeState"
+            ],
+            "execution": "frame",
+            "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+            "line": 11,
+            "loop": false
+          },
+          {
+            "api": "GetFrame",
+            "caller": "",
+            "column": 9,
+            "depth": 1,
+            "effects": [
+              "unknown"
+            ],
+            "execution": "frame",
+            "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+            "line": 13,
+            "loop": false
+          },
+          {
+            "api": "MoneyModule.add_player_money",
+            "caller": "",
+            "column": 9,
+            "depth": 2,
+            "effects": [
+              "writeState"
+            ],
+            "execution": "frame",
+            "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+            "line": 14,
+            "loop": false
+          }
+        ],
+        "facts": [],
+        "ok": true,
+        "proofCases": 0,
+        "runtimeChecks": [],
+        "solverChecks": 0,
+        "temporalProperties": 0,
+        "verification": []
+      },
+      "simulation": {
+        "assertions": {
+          "requested": 1,
+          "status": "unverified"
+        },
+        "coverage": {
+          "dynamic": [],
+          "known": [
+            "hostFunctions:GetFrame"
+          ],
+          "schemaVersion": 1,
+          "scope": "main/*.lua direct native calls",
+          "status": "listed",
+          "unknown": []
+        },
+        "engine": "ra3vm",
+        "events": [
+          {
+            "frame": 0,
+            "kind": "frame",
+            "name": "start"
+          },
+          {
+            "frame": 0,
+            "kind": "script",
+            "name": "lib/basic_module/LoggerModule.lua"
+          },
+          {
+            "frame": 0,
+            "kind": "script",
+            "name": "lib/basic_module/ChatMsgModule.lua"
+          },
+          {
+            "frame": 0,
+            "kind": "script",
+            "name": "lib/basic_module/PublicBoardModule.lua"
+          },
+          {
+            "frame": 0,
+            "kind": "script",
+            "name": "lib/basic_module/MoneyModule.lua"
+          },
+          {
+            "frame": 0,
+            "kind": "script",
+            "name": "main/init.lua"
+          },
+          {
+            "data": {
+              "1": "Player_1",
+              "2": 99
+            },
+            "frame": 0,
+            "kind": "action",
+            "name": "PLAYER_SET_MONEY"
+          },
+          {
+            "data": {
+              "1": "Player_2",
+              "2": 100
+            },
+            "frame": 0,
+            "kind": "action",
+            "name": "PLAYER_SET_MONEY"
+          },
+          {
+            "data": {
+              "buttons": {},
+              "dialogs": {},
+              "hotspots": {},
+              "players": {
+                "Player_1": {
+                  "consume": 0,
+                  "money": 99,
+                  "power": 0
+                },
+                "Player_2": {
+                  "consume": 0,
+                  "money": 100,
+                  "power": 0
+                }
+              },
+              "teams": {},
+              "topButtons": {},
+              "topVisible": {},
+              "ui": {
+                "objectives": {},
+                "players": {
+                  "1": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "2": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "3": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "4": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "5": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "6": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  }
+                },
+                "timers": {},
+                "timersVisible": 1
+              },
+              "units": {},
+              "unitsById": {},
+              "upgrades": {},
+              "waypoints": {}
+            },
+            "frame": 0,
+            "kind": "state",
+            "name": "world"
+          },
+          {
+            "frame": 1,
+            "kind": "frame",
+            "name": "start"
+          },
+          {
+            "frame": 1,
+            "kind": "script",
+            "name": "main/frame.lua"
+          },
+          {
+            "data": {
+              "1": "Player_2",
+              "2": -100
+            },
+            "frame": 1,
+            "kind": "action",
+            "name": "PLAYER_GIVE_MONEY"
+          },
+          {
+            "data": {
+              "buttons": {},
+              "dialogs": {},
+              "hotspots": {},
+              "players": {
+                "Player_1": {
+                  "consume": 0,
+                  "money": 99,
+                  "power": 0
+                },
+                "Player_2": {
+                  "consume": 0,
+                  "money": 0,
+                  "power": 0
+                }
+              },
+              "teams": {},
+              "topButtons": {},
+              "topVisible": {},
+              "ui": {
+                "objectives": {},
+                "players": {
+                  "1": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "2": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "3": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "4": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "5": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "6": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  }
+                },
+                "timers": {},
+                "timersVisible": 1
+              },
+              "units": {},
+              "unitsById": {},
+              "upgrades": {},
+              "waypoints": {}
+            },
+            "frame": 1,
+            "kind": "state",
+            "name": "world"
+          },
+          {
+            "frame": 2,
+            "kind": "frame",
+            "name": "start"
+          },
+          {
+            "frame": 2,
+            "kind": "script",
+            "name": "main/frame.lua"
+          },
+          {
+            "data": {
+              "1": "Player_1",
+              "2": 1
+            },
+            "frame": 2,
+            "kind": "action",
+            "name": "PLAYER_GIVE_MONEY"
+          },
+          {
+            "data": {
+              "1": "Player_1",
+              "2": -100
+            },
+            "frame": 2,
+            "kind": "action",
+            "name": "PLAYER_GIVE_MONEY"
+          },
+          {
+            "data": {
+              "buttons": {},
+              "dialogs": {},
+              "hotspots": {},
+              "players": {
+                "Player_1": {
+                  "consume": 0,
+                  "money": 0,
+                  "power": 0
+                },
+                "Player_2": {
+                  "consume": 0,
+                  "money": 0,
+                  "power": 0
+                }
+              },
+              "teams": {},
+              "topButtons": {},
+              "topVisible": {},
+              "ui": {
+                "objectives": {},
+                "players": {
+                  "1": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "2": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "3": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "4": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "5": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "6": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  }
+                },
+                "timers": {},
+                "timersVisible": 1
+              },
+              "units": {},
+              "unitsById": {},
+              "upgrades": {},
+              "waypoints": {}
+            },
+            "frame": 2,
+            "kind": "state",
+            "name": "world"
+          },
+          {
+            "frame": 3,
+            "kind": "frame",
+            "name": "start"
+          },
+          {
+            "frame": 3,
+            "kind": "script",
+            "name": "main/frame.lua"
+          },
+          {
+            "data": {
+              "1": "Player_2",
+              "2": 100
+            },
+            "frame": 3,
+            "kind": "action",
+            "name": "PLAYER_GIVE_MONEY"
+          },
+          {
+            "data": {
+              "buttons": {},
+              "dialogs": {},
+              "hotspots": {},
+              "players": {
+                "Player_1": {
+                  "consume": 0,
+                  "money": 0,
+                  "power": 0
+                },
+                "Player_2": {
+                  "consume": 0,
+                  "money": 100,
+                  "power": 0
+                }
+              },
+              "teams": {},
+              "topButtons": {},
+              "topVisible": {},
+              "ui": {
+                "objectives": {},
+                "players": {
+                  "1": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "2": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "3": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "4": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "5": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  },
+                  "6": {
+                    "buttons": {},
+                    "dialog": {},
+                    "messages": {}
+                  }
+                },
+                "timers": {},
+                "timersVisible": 1
+              },
+              "units": {},
+              "unitsById": {},
+              "upgrades": {},
+              "waypoints": {}
+            },
+            "frame": 3,
+            "kind": "state",
+            "name": "world"
+          },
+          {
+            "actual": 100,
+            "code": "VM_ASSERT",
+            "expected": 0,
+            "expectedFrame": 3,
+            "frame": 3,
+            "kind": "diagnostic",
+            "message": "/players/Player_2/money",
+            "missing": false,
+            "path": "/players/Player_2/money",
+            "reason": "mismatch",
+            "severity": "error"
+          },
+          {
+            "assertionFailures": 1,
+            "assertions": 1,
+            "firstFailure": {
+              "actual": 100,
+              "code": "VM_ASSERT",
+              "expected": 0,
+              "expectedFrame": 3,
+              "frame": 3,
+              "kind": "diagnostic",
+              "message": "/players/Player_2/money",
+              "missing": false,
+              "path": "/players/Player_2/money",
+              "reason": "mismatch",
+              "severity": "error"
+            },
+            "frame": 3,
+            "kind": "summary",
+            "name": "simulation",
+            "passed": false,
+            "profile": "compat",
+            "simulationBoundaries": [
+              "engineRendering",
+              "multiplayerSync",
+              "inGameParity"
+            ]
+          }
+        ],
+        "executable": "\\\\?\\D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+        "exitCode": 1,
+        "scenario": "\\\\?\\C:\\Users\\mmmmm\\orca\\workspaces\\RA3CoronaMapTS\\开发\\examples\\vm\\purchase-wrong.json",
+        "status": "failed",
+        "trust": "仅使用可信输入，外部进程没有沙箱"
+      },
+      "sources": {
+        "main.ts": "348b4c5cde4150f71feee6403a91c049e58176feaf249478d633b1487fc1b469"
+      },
+      "stages": {
+        "build": "passed",
+        "check": "passed",
+        "lint": "passed",
+        "proof": "not_applicable",
+        "resources": "warning",
+        "runtime": "unverified",
+        "simulation": "failed"
+      },
+      "strict": false
+    }
+  },
+  "A15 build": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "build",
+      "main.ts",
+      "out",
+      "--debug"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": ""
+  },
+  "A15": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "diagnose",
+      "out",
+      "trace.log",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": {
+      "buildId": "f2433e205e9037cf80ba8fea532a1c1141faca97e8c5793c2770711a93dab46a",
+      "buildMatch": "matched",
+      "diagnostics": [],
+      "events": [
+        {
+          "buildMatch": "matched",
+          "logLine": 1,
+          "record": {
+            "buildId": "f2433e205e9037cf80ba8fea532a1c1141faca97e8c5793c2770711a93dab46a",
+            "frame": 0,
+            "kind": "action",
+            "lua": "init.lua",
+            "luaLine": 2,
+            "name": "MoneyModule.set_player_money"
+          },
+          "source": {
+            "column": 1,
+            "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+            "line": 1,
+            "lua": "init.lua",
+            "luaLine": 2
+          }
+        }
+      ],
+      "ignored": 0,
+      "sourceMapSha256": "7a4788abba0608d8ccc894931cf3313cc715533386406cf9ae31a9349ebf92a8"
+    }
+  },
+  "A16": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": [
+      {
+        "data": 500,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 500,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 525,
+        "frame": 2,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 525,
+        "frame": 3,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "assertionFailures": 0,
+        "assertions": 4,
+        "firstFailure": null,
+        "frame": 3,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": true,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 3,
+      "assertions": [
+        {
+          "frame": 0,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 1,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 2,
+          "path": "/players/Player_1/money",
+          "equals": 525
+        },
+        {
+          "frame": 3,
+          "path": "/players/Player_1/money",
+          "equals": 525
+        }
+      ]
+    },
+    "source": "MoneyModule.set_player_money(\"Player_1\", 500);\nlet tick = 0;\nframe {\n    tick += 1;\n    if (tick === 2) { MoneyModule.add_player_money(\"Player_1\", 25); }\n}\n"
+  },
+  "A17": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "references",
+      "main.ts",
+      "--context",
+      "context.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": {
+      "dynamic": [
+        {
+          "column": 78,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "kind": "object",
+          "line": 3,
+          "name": null
+        }
+      ],
+      "references": [
+        {
+          "column": 47,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "kind": "waypoint",
+          "line": 1,
+          "name": "敌军基地-1"
+        },
+        {
+          "column": 45,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "kind": "object",
+          "line": 2,
+          "name": "guard01"
+        }
+      ]
+    },
+    "source": "const [x, y, z] = WaypointModule.get_position(\"敌军基地-1\");\nconst guard = UnitHelper.get_unit_from_name(\"guard01\");\nfunction find(name: string): Unit|nil { return UnitHelper.get_unit_from_name(name); }\nfind(\"guard01\");\n",
+    "context": {
+      "schemaVersion": 1,
+      "snapshot": {
+        "mapId": "demo",
+        "revision": 1,
+        "dirty": false
+      },
+      "things": {
+        "complete": false,
+        "items": [
+          {
+            "id": "things-1",
+            "symbol": "Headquarters",
+            "value": "TrialHQ",
+            "displayName": "自定义坦克"
+          }
+        ]
+      },
+      "waypoints": {
+        "complete": true,
+        "items": [
+          {
+            "id": "waypoints-1",
+            "symbol": "EnemyBase",
+            "value": "敌军基地-1"
+          }
+        ]
+      },
+      "players": {
+        "complete": true,
+        "items": [
+          {
+            "id": "players-1",
+            "symbol": "Enemy",
+            "value": "Player_2"
+          },
+          {
+            "id": "players-2",
+            "symbol": "Recipient",
+            "value": "Player_1"
+          }
+        ]
+      },
+      "teams": {
+        "complete": true,
+        "items": [
+          {
+            "id": "teams-1",
+            "symbol": "EnemyMain",
+            "value": "Player_2/teamPlayer_2",
+            "ownerId": "players-1"
+          }
+        ]
+      },
+      "areas": {
+        "complete": true,
+        "items": [
+          {
+            "id": "areas-1",
+            "symbol": "Defense",
+            "value": "DefenseZone"
+          }
+        ]
+      },
+      "namedUnits": {
+        "complete": true,
+        "items": [
+          {
+            "id": "namedUnits-1",
+            "symbol": "Guard",
+            "value": "guard01",
+            "initialTeamId": "teams-1",
+            "thingId": "things-1"
+          }
+        ]
+      },
+      "waypointGroups": {
+        "complete": true,
+        "items": [
+          {
+            "id": "waypointGroups-1",
+            "symbol": "EnemySpawns",
+            "value": "spawns",
+            "waypointIds": [
+              "waypoints-1"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "A18 50": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": [
+      {
+        "data": 500,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 500,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 50,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/guard01/x"
+      },
+      {
+        "data": 80,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/guard01/y"
+      },
+      {
+        "data": 41,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/guard01/instanceId"
+      },
+      {
+        "assertionFailures": 0,
+        "assertions": 5,
+        "firstFailure": null,
+        "frame": 1,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": true,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 1,
+      "assertions": [
+        {
+          "frame": 0,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 1,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 1,
+          "path": "/units/guard01/x",
+          "equals": 50
+        },
+        {
+          "frame": 1,
+          "path": "/units/guard01/y",
+          "equals": 80
+        },
+        {
+          "frame": 1,
+          "path": "/units/guard01/instanceId",
+          "equals": 41
+        }
+      ],
+      "units": [
+        {
+          "name": "guard01",
+          "thing": "TrialHQ",
+          "team": "Player_2/teamPlayer_2",
+          "x": 50,
+          "y": 80,
+          "instanceId": 41
+        }
+      ],
+      "waypoints": [
+        {
+          "name": "敌军基地-1",
+          "x": 100,
+          "y": 80,
+          "z": 0
+        }
+      ]
+    },
+    "source": "const [x, y, z] = WaypointModule.get_position(\"敌军基地-1\");\nconst guard = UnitHelper.get_unit_from_name(\"guard01\");\nMoneyModule.set_player_money(\"Player_1\", 500);\nif (guard !== nil) {\n    const [gx, gy, gz] = guard.get_position();\n    if (guard.is_alive() && gx === x && gy === y && x !== nil && y !== nil) {\n        MoneyModule.add_player_money(\"Player_1\", 25);\n    }\n}\n"
+  },
+  "A18 100": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": [
+      {
+        "data": 525,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 525,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 100,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/guard01/x"
+      },
+      {
+        "data": 80,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/guard01/y"
+      },
+      {
+        "data": 41,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/guard01/instanceId"
+      },
+      {
+        "assertionFailures": 0,
+        "assertions": 5,
+        "firstFailure": null,
+        "frame": 1,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": true,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 1,
+      "assertions": [
+        {
+          "frame": 0,
+          "path": "/players/Player_1/money",
+          "equals": 525
+        },
+        {
+          "frame": 1,
+          "path": "/players/Player_1/money",
+          "equals": 525
+        },
+        {
+          "frame": 1,
+          "path": "/units/guard01/x",
+          "equals": 100
+        },
+        {
+          "frame": 1,
+          "path": "/units/guard01/y",
+          "equals": 80
+        },
+        {
+          "frame": 1,
+          "path": "/units/guard01/instanceId",
+          "equals": 41
+        }
+      ],
+      "units": [
+        {
+          "name": "guard01",
+          "thing": "TrialHQ",
+          "team": "Player_2/teamPlayer_2",
+          "x": 100,
+          "y": 80,
+          "instanceId": 41
+        }
+      ],
+      "waypoints": [
+        {
+          "name": "敌军基地-1",
+          "x": 100,
+          "y": 80,
+          "z": 0
+        }
+      ]
+    },
+    "source": "const [x, y, z] = WaypointModule.get_position(\"敌军基地-1\");\nconst guard = UnitHelper.get_unit_from_name(\"guard01\");\nMoneyModule.set_player_money(\"Player_1\", 500);\nif (guard !== nil) {\n    const [gx, gy, gz] = guard.get_position();\n    if (guard.is_alive() && gx === x && gy === y && x !== nil && y !== nil) {\n        MoneyModule.add_player_money(\"Player_1\", 25);\n    }\n}\n"
+  },
+  "A19": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": [
+      {
+        "data": 30,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/tree20_30/y"
+      },
+      {
+        "data": 70,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/tree20_70/y"
+      },
+      {
+        "data": 30,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/tree40_30/y"
+      },
+      {
+        "data": 70,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/tree40_70/y"
+      },
+      {
+        "data": 30,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/tree60_30/y"
+      },
+      {
+        "data": 70,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/tree60_70/y"
+      },
+      {
+        "data": 30,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/tree80_30/y"
+      },
+      {
+        "data": 70,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/tree80_70/y"
+      },
+      {
+        "data": 30,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/tree100_30/y"
+      },
+      {
+        "data": 70,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/tree100_70/y"
+      },
+      {
+        "data": 30,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/tree120_30/y"
+      },
+      {
+        "data": 70,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/tree120_70/y"
+      },
+      {
+        "data": 30,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/tree140_30/y"
+      },
+      {
+        "data": 70,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/tree140_70/y"
+      },
+      {
+        "data": 30,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/tree160_30/y"
+      },
+      {
+        "data": 70,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/tree160_70/y"
+      },
+      {
+        "data": 30,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/tree180_30/y"
+      },
+      {
+        "data": 70,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/units/tree180_70/y"
+      },
+      {
+        "assertionFailures": 0,
+        "assertions": 18,
+        "firstFailure": null,
+        "frame": 1,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": true,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 1,
+      "units": [
+        {
+          "name": "tree20_30",
+          "thing": "Tree",
+          "team": "Player_2/teamPlayer_2",
+          "x": 20,
+          "y": 30
+        },
+        {
+          "name": "tree20_70",
+          "thing": "Tree",
+          "team": "Player_2/teamPlayer_2",
+          "x": 20,
+          "y": 70
+        },
+        {
+          "name": "tree40_30",
+          "thing": "Tree",
+          "team": "Player_2/teamPlayer_2",
+          "x": 40,
+          "y": 30
+        },
+        {
+          "name": "tree40_70",
+          "thing": "Tree",
+          "team": "Player_2/teamPlayer_2",
+          "x": 40,
+          "y": 70
+        },
+        {
+          "name": "tree60_30",
+          "thing": "Tree",
+          "team": "Player_2/teamPlayer_2",
+          "x": 60,
+          "y": 30
+        },
+        {
+          "name": "tree60_70",
+          "thing": "Tree",
+          "team": "Player_2/teamPlayer_2",
+          "x": 60,
+          "y": 70
+        },
+        {
+          "name": "tree80_30",
+          "thing": "Tree",
+          "team": "Player_2/teamPlayer_2",
+          "x": 80,
+          "y": 30
+        },
+        {
+          "name": "tree80_70",
+          "thing": "Tree",
+          "team": "Player_2/teamPlayer_2",
+          "x": 80,
+          "y": 70
+        },
+        {
+          "name": "tree100_30",
+          "thing": "Tree",
+          "team": "Player_2/teamPlayer_2",
+          "x": 100,
+          "y": 30
+        },
+        {
+          "name": "tree100_70",
+          "thing": "Tree",
+          "team": "Player_2/teamPlayer_2",
+          "x": 100,
+          "y": 70
+        },
+        {
+          "name": "tree120_30",
+          "thing": "Tree",
+          "team": "Player_2/teamPlayer_2",
+          "x": 120,
+          "y": 30
+        },
+        {
+          "name": "tree120_70",
+          "thing": "Tree",
+          "team": "Player_2/teamPlayer_2",
+          "x": 120,
+          "y": 70
+        },
+        {
+          "name": "tree140_30",
+          "thing": "Tree",
+          "team": "Player_2/teamPlayer_2",
+          "x": 140,
+          "y": 30
+        },
+        {
+          "name": "tree140_70",
+          "thing": "Tree",
+          "team": "Player_2/teamPlayer_2",
+          "x": 140,
+          "y": 70
+        },
+        {
+          "name": "tree160_30",
+          "thing": "Tree",
+          "team": "Player_2/teamPlayer_2",
+          "x": 160,
+          "y": 30
+        },
+        {
+          "name": "tree160_70",
+          "thing": "Tree",
+          "team": "Player_2/teamPlayer_2",
+          "x": 160,
+          "y": 70
+        },
+        {
+          "name": "tree180_30",
+          "thing": "Tree",
+          "team": "Player_2/teamPlayer_2",
+          "x": 180,
+          "y": 30
+        },
+        {
+          "name": "tree180_70",
+          "thing": "Tree",
+          "team": "Player_2/teamPlayer_2",
+          "x": 180,
+          "y": 70
+        }
+      ],
+      "assertions": [
+        {
+          "frame": 1,
+          "path": "/units/tree20_30/y",
+          "equals": 30
+        },
+        {
+          "frame": 1,
+          "path": "/units/tree20_70/y",
+          "equals": 70
+        },
+        {
+          "frame": 1,
+          "path": "/units/tree40_30/y",
+          "equals": 30
+        },
+        {
+          "frame": 1,
+          "path": "/units/tree40_70/y",
+          "equals": 70
+        },
+        {
+          "frame": 1,
+          "path": "/units/tree60_30/y",
+          "equals": 30
+        },
+        {
+          "frame": 1,
+          "path": "/units/tree60_70/y",
+          "equals": 70
+        },
+        {
+          "frame": 1,
+          "path": "/units/tree80_30/y",
+          "equals": 30
+        },
+        {
+          "frame": 1,
+          "path": "/units/tree80_70/y",
+          "equals": 70
+        },
+        {
+          "frame": 1,
+          "path": "/units/tree100_30/y",
+          "equals": 30
+        },
+        {
+          "frame": 1,
+          "path": "/units/tree100_70/y",
+          "equals": 70
+        },
+        {
+          "frame": 1,
+          "path": "/units/tree120_30/y",
+          "equals": 30
+        },
+        {
+          "frame": 1,
+          "path": "/units/tree120_70/y",
+          "equals": 70
+        },
+        {
+          "frame": 1,
+          "path": "/units/tree140_30/y",
+          "equals": 30
+        },
+        {
+          "frame": 1,
+          "path": "/units/tree140_70/y",
+          "equals": 70
+        },
+        {
+          "frame": 1,
+          "path": "/units/tree160_30/y",
+          "equals": 30
+        },
+        {
+          "frame": 1,
+          "path": "/units/tree160_70/y",
+          "equals": 70
+        },
+        {
+          "frame": 1,
+          "path": "/units/tree180_30/y",
+          "equals": 30
+        },
+        {
+          "frame": 1,
+          "path": "/units/tree180_70/y",
+          "equals": 70
+        }
+      ]
+    },
+    "source": "const [x, y, z] = WaypointModule.get_position(\"敌军基地-1\");\nconst guard = UnitHelper.get_unit_from_name(\"guard01\");\n"
+  },
+  "A20": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": [
+      {
+        "data": 525,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 525,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "assertionFailures": 0,
+        "assertions": 2,
+        "firstFailure": null,
+        "frame": 1,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": true,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 1,
+      "assertions": [
+        {
+          "frame": 0,
+          "path": "/players/Player_1/money",
+          "equals": 525
+        },
+        {
+          "frame": 1,
+          "path": "/players/Player_1/money",
+          "equals": 525
+        }
+      ],
+      "units": [
+        {
+          "name": "guard01",
+          "thing": "TrialHQ",
+          "team": "Player_2/teamPlayer_2",
+          "x": 100,
+          "y": 80,
+          "instanceId": 41
+        }
+      ],
+      "waypoints": [
+        {
+          "name": "敌军基地-1",
+          "x": 100,
+          "y": 80,
+          "z": 0
+        }
+      ]
+    },
+    "source": "const [x, y, z] = WaypointModule.get_position(\"敌军基地-1\");\nconst guard = UnitHelper.get_unit_from_name(\"guard01\");\nMoneyModule.set_player_money(\"Player_1\", 500);\nif (guard !== nil) {\n    const [gx, gy, gz] = guard.get_position();\n    if (guard.is_alive() && gx === x && gy === y && x !== nil && y !== nil) {\n        MoneyModule.add_player_money(\"Player_1\", 25);\n    }\n}\n"
+  },
+  "A20 refs": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "references",
+      "main.ts",
+      "--context",
+      "context.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": {
+      "dynamic": [],
+      "references": [
+        {
+          "column": 47,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "kind": "waypoint",
+          "line": 1,
+          "name": "敌军基地-1"
+        },
+        {
+          "column": 45,
+          "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmpwvezn104\\main.ts",
+          "kind": "object",
+          "line": 2,
+          "name": "guard01"
+        }
+      ]
+    }
+  },
+  "A20 moved": {
+    "argv": [
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3ts.exe",
+      "agent",
+      "validate",
+      "main.ts",
+      "--ra3vm",
+      "D:\\Program Files\\godot\\Godot_v4.8-stable_mono_win64\\tools\\ra3\\ra3vm.exe",
+      "--scenario",
+      "case.json",
+      "--json"
+    ],
+    "exit": 0,
+    "expected": 0,
+    "stderr": "",
+    "output": [
+      {
+        "data": 500,
+        "frame": 0,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "data": 500,
+        "frame": 1,
+        "kind": "assert",
+        "name": "/players/Player_1/money"
+      },
+      {
+        "assertionFailures": 0,
+        "assertions": 2,
+        "firstFailure": null,
+        "frame": 1,
+        "kind": "summary",
+        "name": "simulation",
+        "passed": true,
+        "profile": "compat",
+        "simulationBoundaries": [
+          "engineRendering",
+          "multiplayerSync",
+          "inGameParity"
+        ]
+      }
+    ],
+    "scenario": {
+      "frames": 1,
+      "assertions": [
+        {
+          "frame": 0,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        },
+        {
+          "frame": 1,
+          "path": "/players/Player_1/money",
+          "equals": 500
+        }
+      ],
+      "units": [
+        {
+          "name": "guard01",
+          "thing": "TrialHQ",
+          "team": "Player_2/teamPlayer_2",
+          "x": 100,
+          "y": 80,
+          "instanceId": 41
+        }
+      ],
+      "waypoints": [
+        {
+          "name": "敌军基地-1",
+          "x": 110,
+          "y": 80,
+          "z": 0
+        }
+      ]
+    },
+    "source": "const [x, y, z] = WaypointModule.get_position(\"敌军基地-1\");\nconst guard = UnitHelper.get_unit_from_name(\"guard01\");\nMoneyModule.set_player_money(\"Player_1\", 500);\nif (guard !== nil) {\n    const [gx, gy, gz] = guard.get_position();\n    if (guard.is_alive() && gx === x && gy === y && x !== nil && y !== nil) {\n        MoneyModule.add_player_money(\"Player_1\", 25);\n    }\n}\n"
+  }
+}

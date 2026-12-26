@@ -15,9 +15,9 @@ impl Stats {
 }
 
 // Read only literal enum declarations from the embedded TS migrations.
-pub(super) fn thing_value(key: &str) -> Option<String> {
+pub fn resource_value(name: &str, key: &str) -> Option<String> {
     VALUES
-        .get(&format!("ThingEnum.{key}"))
+        .get(&format!("{name}.{key}"))
         .and_then(|(_, raw)| raw.clone())
 }
 type Literal = (String, Option<String>);

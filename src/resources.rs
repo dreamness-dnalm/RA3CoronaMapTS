@@ -29,13 +29,59 @@ pub(super) fn resource_type(name: &str, index: usize, want: &str) -> Option<&'st
         })
     })
 }
+pub(super) fn map_kind(name: &str, index: usize, want: &str, actual: &str) -> Option<&'static str> {
+    match reference_kind(name, index, want) {
+        Some("waypoints") => Some("waypoint"),
+        Some("areas") => Some("area"),
+        _ => match (name, index) {
+            ("Unit:is_in_area", 0) => Some("area"),
+            (
+                "GetObjectByScriptName" | "UnitModule.from_name" | "UnitHelper.get_unit_from_name",
+                0,
+            ) => Some("object"),
+            _ if want.contains("SystemUnitTable")
+                && want.contains("string")
+                && actual != "SystemUnitTable" =>
+            {
+                Some("object")
+            }
+            _ => None,
+        },
+    }
+}
+pub(super) fn reference_kind(name: &str, index: usize, want: &str) -> Option<&'static str> {
+    match (name, index) {
+        ("TextureModule.create_packed_texture_image", 0)
+        | (
+            "TopButtonModule.add_or_update_button"
+            | "CustomButtonModule.create"
+            | "CustomImageModule.create",
+            1,
+        ) => Some("textures"),
+        ("AreaModule.is_unit_in_area" | "FogModule.reveal_area", 1) => Some("areas"),
+        ("AudioModule.play_eva_sound", 2) => Some("strings"),
+        ("CounterModule.show_counter" | "CounterModule.show_timer", 1) => Some("strings"),
+        _ if want
+            .trim_end_matches('?')
+            .split('|')
+            .any(|s| s.trim_end_matches("[]") == "UpgradeEnum") =>
+        {
+            Some("upgrades")
+        }
+        _ if want.contains("TextureEnum") => Some("textures"),
+        _ => {
+            let ty = resource_type(name, index, want)?;
+            Some(KINDS.iter().find(|(_, k)| *k == ty)?.0)
+        }
+    }
+}
 pub(super) fn metadata(name: &str, params: &[&str]) -> Vec<Value> {
     params
         .iter()
         .enumerate()
         .filter_map(|(index, t)| {
-            let ty = resource_type(name, index, t)?;
-            let kind = KINDS.iter().find(|(_, k)| *k == ty)?.0;
+            let kind = reference_kind(name, index, t)?;
+            let ty = resource_type(name, index, t).unwrap_or(t);
             Some(json!({
                 "function": name, "index": index, "kind": kind,
                 "enum": ty, "array": t.contains("[]")
@@ -99,9 +145,15 @@ impl Parser<'_> {
         None
     }
     pub(super) fn resource_values(&self, span: Span, depth: usize) -> Vec<(usize, Option<String>)> {
-        self.resolve_values(span, depth, true, &mut 4096)
+        self.resolve_values::<false>(span, depth, true, &mut 4096)
     }
-    fn resolve_values(
+    pub(super) fn map_value(&self, span: Span) -> Option<String> {
+        self.resolve_values::<true>(span, 0, false, &mut 4096)
+            .pop()?
+            .1
+            .filter(|id| !id.is_empty())
+    }
+    fn resolve_values<const SINGLE: bool>(
         &self,
         (a, b): Span,
         depth: usize,
@@ -123,6 +175,9 @@ impl Parser<'_> {
                 "(" | "[" | "{" => nesting += 1,
                 ")" | "]" | "}" => nesting -= 1,
                 "?" if nesting == 0 => {
+                    if SINGLE {
+                        return unknown();
+                    }
                     if questions == 0 {
                         first = i;
                     }
@@ -131,9 +186,13 @@ impl Parser<'_> {
                 ":" if nesting == 0 && questions > 0 => {
                     questions -= 1;
                     if questions == 0 {
-                        let mut candidates =
-                            self.resolve_values((first + 1, i), depth + 1, allow_array, budget);
-                        candidates.extend(self.resolve_values(
+                        let mut candidates = self.resolve_values::<SINGLE>(
+                            (first + 1, i),
+                            depth + 1,
+                            allow_array,
+                            budget,
+                        );
+                        candidates.extend(self.resolve_values::<SINGLE>(
                             (i + 1, b),
                             depth + 1,
                             allow_array,
@@ -155,7 +214,7 @@ impl Parser<'_> {
             }
             if let Some(span) = self.initializer(a) {
                 return self
-                    .resolve_values(span, depth + 1, allow_array, budget)
+                    .resolve_values::<SINGLE>(span, depth + 1, allow_array, budget)
                     .into_iter()
                     .map(|(_, v)| (a, v))
                     .collect();
@@ -181,7 +240,8 @@ impl Parser<'_> {
                 }
             }
         }
-        if b == a + 4
+        if !SINGLE
+            && b == a + 4
             && self.t[a + 1].0 == "["
             && self.t[a + 3].0 == "]"
             && let Ok(index) = self.t[a + 2].0.parse::<usize>()
@@ -191,12 +251,12 @@ impl Parser<'_> {
             && let Some(span) = self.parts(start + 1, end - 1).get(index)
         {
             return self
-                .resolve_values(*span, depth + 1, false, budget)
+                .resolve_values::<SINGLE>(*span, depth + 1, false, budget)
                 .into_iter()
                 .map(|(_, v)| (a, v))
                 .collect();
         }
-        if KINDS.iter().any(|(_, t)| *t == s)
+        if (KINDS.iter().any(|(_, t)| *t == s) || matches!(s, "UpgradeEnum" | "ButtonTextureEnum"))
             && ((b == a + 3 && self.t[a + 1].0 == ".")
                 || (b == a + 4
                     && self.t[a + 1].0 == "["
@@ -216,9 +276,7 @@ impl Parser<'_> {
             if let Some(item) = self.context.and_then(|c| c.member(s, key)) {
                 return vec![(a, Some(item["value"].as_str().unwrap().into()))];
             }
-            if s == "ThingEnum"
-                && let Some(value) = enum_opt::thing_value(key)
-            {
+            if let Some(value) = enum_opt::resource_value(s, key) {
                 return vec![(a, Some(value))];
             }
         }
@@ -226,13 +284,13 @@ impl Parser<'_> {
             && self.t[b - 1].0 == ")"
             && self.parts(a + 1, b).first().is_some_and(|x| x.1 == b - 1)
         {
-            return self.resolve_values((a + 1, b - 1), depth + 1, allow_array, budget);
+            return self.resolve_values::<SINGLE>((a + 1, b - 1), depth + 1, allow_array, budget);
         }
         if allow_array && s == "[" && self.t[b - 1].0 == "]" {
             return self
                 .parts(a + 1, b - 1)
                 .into_iter()
-                .flat_map(|span| self.resolve_values(span, depth + 1, false, budget))
+                .flat_map(|span| self.resolve_values::<SINGLE>(span, depth + 1, false, budget))
                 .collect();
         }
         unknown()

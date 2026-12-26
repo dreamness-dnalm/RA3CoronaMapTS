@@ -221,14 +221,17 @@ EvaSoundEnum.MI01_02
 EvaSoundEnum.MI05_02
 EvaSoundEnum.MI09_11
 EvaSoundEnum.MI09_12
+EventSys_EventType.CHAT_MESSAGE
 EventSys_EventType.CUSTOM_BUTTON_CLICK
 EventSys_EventType.DIALOG_CHOICE_CLICK
 EventSys_EventType.HOT_KEY_PRESS
+EventSys_EventType.MISSION_HOTSPOT
 EventSys_EventType.MOUSE_POS
 EventSys_EventType.TOP_BUTTON_CLICK
 EventSys_EventType.UNIT_CREATE
 EventSys_EventType.UNIT_DIE
 EventSys_EventType.UNIT_TOP_BUTTON_CLICK
+EventSys_EventType.UPGRADE_COMPLETE
 FactionEnum.ALLIED
 FactionEnum.CELESTIAL
 FactionEnum.JAPAN

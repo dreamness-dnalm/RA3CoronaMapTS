@@ -283,7 +283,7 @@ fn offline_inspection() {
     assert!(!run(&["source", "GetFrame", "--lua"]).status.success());
     assert!(!run(&["describe", "Unit:missing"]).status.success());
     let dir = format!("target/export-{}", std::process::id());
-    assert_eq!(query(&["stdlib", "--export", &dir])["scripts"], 117);
+    assert_eq!(query(&["stdlib", "--export", &dir])["scripts"], 116);
     for path in [
         "helpers/UnitHelper.ts",
         "native/engine.d.ts",

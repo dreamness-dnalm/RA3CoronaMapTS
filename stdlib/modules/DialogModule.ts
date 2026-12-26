@@ -1,4 +1,3 @@
-declare function setglobal(key: string, handler: function|nil): void;
 interface DialogState { auto_index: number; }
 
 export namespace DialogModule {
@@ -118,14 +117,5 @@ export namespace DialogModule {
         } else {
             LoggerModule.error("DialogModule.hide_long_text_dialog", "player_name type error:" + type(player_name_list));
         }
-    }
-
-    export function register_dialog_click_listener(func: function|nil): void {
-        if (type(func) !== "function" && func !== nil) {
-            LoggerModule.error("DialogModule.register_dialog_click_listener", "func type error:" + type(func));
-            return;
-        }
-        setglobal("onUserBtnChoiceDialogEvent", func);
-        setglobal("onUserLongTextDialogEvent", func);
     }
 }

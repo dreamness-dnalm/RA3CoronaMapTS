@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(SuperWB)/Infrastructure.dll" />
+    <Reference Include="$(SuperWB)/Core.dll" />
+    <Content Include="$(SuperWB)/RA3GlyphCache.dll" Link="RA3GlyphCache.dll"
+             CopyToOutputDirectory="Always" CopyToPublishDirectory="Always" />
+  </ItemGroup>
+  <Target Name="CheckSuperWB" BeforeTargets="PrepareForBuild">
+    <Error Condition="'$(SuperWB)' == '' Or !Exists('$(SuperWB)/RA3GlyphCache.dll')"
+           Text="SuperWB must point to the trusted CLI output including RA3GlyphCache.dll; resource status unknown." />
+  </Target>
+</Project>

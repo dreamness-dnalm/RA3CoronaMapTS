@@ -1,0 +1,22 @@
+[
+  {"id":"A01","title":"查询单位标准库API","partial":[]},
+  {"id":"A02","title":"资源名称合法性","partial":[]},
+  {"id":"A03","title":"一次性区域触发","partial":[]},
+  {"id":"A04","title":"周期刷兵","partial":[]},
+  {"id":"A05","title":"保留旧规则改奖励","partial":["reward"]},
+  {"id":"A06","title":"修复编译类型错误","partial":[]},
+  {"id":"A07","title":"重复奖励修复","partial":["reward"]},
+  {"id":"A08","title":"排查第二波未刷新","partial":[]},
+  {"id":"A09","title":"排查玩家退出异常","partial":[]},
+  {"id":"A10","title":"修复对象销毁后引用","partial":[]},
+  {"id":"A11","title":"胜负互斥证明","partial":[]},
+  {"id":"A12","title":"保留旧契约新增规则","partial":[]},
+  {"id":"A13","title":"从沙盘导出回归场景","partial":[]},
+  {"id":"A14","title":"模拟前后Diff","partial":["purchase","negative"]},
+  {"id":"A15","title":"实机日志源码定位","partial":["debug"]},
+  {"id":"A16","title":"VM与实机偏差","partial":[]},
+  {"id":"A17","title":"建筑全部已知引用","partial":["refs"]},
+  {"id":"A18","title":"移动任务对象","partial":[]},
+  {"id":"A19","title":"道路两侧装饰","partial":[]},
+  {"id":"A20","title":"地图脚本联合任务","partial":["refs","purchase"]}
+]

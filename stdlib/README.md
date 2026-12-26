@@ -9,14 +9,14 @@ build.rs 根据 [order.txt](order.txt) 中的原始文件名查找 enums、modul
 ## 当前进度
 
 - 19 个 [枚举文件](enums) 覆盖 20 张枚举表，含 PlayerEnum 和 PlayerStrEnum。
-- [对象](objects) 中的 Unit、Filter、Player、Team、RichArray、StateMachine 使用原有 Lua 4 tag。对应的[辅助函数](helpers)、[调度器与每帧入口](modules)、[数学和字符串工具](utils) 已改写。[事件队列](modules/EventSys.ts)、[事件辅助函数](helpers/EventHelper.ts)、键盘和鼠标已迁移。[存档](modules/ArchiveModule.ts)和[序列化](utils/SerializeUtil.ts)也已迁入本仓库。
+- [对象](objects) 中的 Unit、Filter、Player、Team、RichArray、StateMachine 使用原有 Lua 4 tag。对应的[辅助函数](helpers)、[调度器与每帧入口](modules)、[数学和字符串工具](utils) 已改写。[事件队列](modules/EventSys.ts)、键盘和鼠标已迁移。[存档](modules/ArchiveModule.ts)和[序列化](utils/SerializeUtil.ts)也已迁入本仓库。
 - 运行 `ra3ts stdlib` 可编译检查当前安装版本的替换脚本，输出 JSON，包含两种实现的数量及每个部署路径的来源和执行阶段。在 PowerShell 中用以下命令查看尚未迁移的脚本。修改源码后可用 `cargo run --quiet -- stdlib` 查询工作区版本。
 
 ```powershell
 (ra3ts stdlib | ConvertFrom-Json).scripts | Where-Object source -eq lua
 ```
 
-- 共 117 个脚本，113 个初始化脚本、3 个每帧脚本、1 个默认关闭的 LuaLibAutoLoadRunner.lua。后者由读档流程启用。过滤器、事件、调度和计数器测试使用真实脚本加有限的游戏模拟。
+- 共 116 个脚本，112 个初始化脚本、3 个每帧脚本、1 个默认关闭的 LuaLibAutoLoadRunner.lua。后者由读档流程启用。过滤器、事件、调度和计数器测试使用真实脚本加有限的游戏模拟。
 - [api.txt](api.txt) 是可查询的签名索引。冒号表示隐式 self，点号表示静态调用。返回值之间使用逗号，联合类型使用竖线。unknown 表示不能安全推断返回类型。
 
 ## 兼容性和行为差异
@@ -38,7 +38,7 @@ build.rs 根据 [order.txt](order.txt) 中的原始文件名查找 enums、modul
 
 `EventSys.emit` 在入队时记录帧号并分配递增序号。每帧先切换待处理队列，再按入队顺序派发。回调中新发出的事件延至下一帧。每次派发先复制具体事件的监听器列表并调用，再复制并调用通配列表。因此在回调中取消同组其他监听器只影响后续事件。可用 `ra3ts run examples/events.ts 5` 检查。
 
-`EventSys.take_over_engine_event(EventSys_EventType.UNIT_CREATE, true)` 接管单位创建回调。第一个参数传 nil 可接管全部八类事件。关闭时传 false。上游部分注册函数会拒绝 nil，导致关闭失败。迁移版记录原回调，仅在回调仍由该适配器持有时恢复，避免覆盖地图后来安装的处理函数。鼠标坐标缺失时记录错误并跳过更新。键盘模块对无效十六进制转换结果记录错误，不向引擎传入空键码。
+`EventSys.take_over_engine_event(EventSys_EventType.UNIT_CREATE, true)` 接管单位创建回调。第一个参数传 nil 可接管全部十一类事件。关闭时传 false。上游部分注册函数会拒绝 nil，导致关闭失败。迁移版记录原回调，仅在回调仍由该适配器持有时恢复，避免覆盖地图后来安装的处理函数。鼠标坐标缺失时记录错误并跳过更新。键盘模块对无效十六进制转换结果记录错误，不向引擎传入空键码。
 
 ## 玩家和单位创建
 
@@ -61,3 +61,16 @@ if (point !== nil) {
     assert(point[0] === 7 && point[1] === 10);
 }
 ```
+### 从 EventHelper 迁移
+
+TS 标准库不再提供 EventHelper。先用 `EventSys.subscribe(事件类型, handler)` 订阅，再用 `EventSys.take_over_engine_event(事件类型, true)` 接管。每帧由 EventSysRunner 派发。不要再向同一个引擎回调注册直接监听器，否则会覆盖接管。取消订阅使用 `EventSys.unsubscribe(id)`，它不会关闭其他监听者的事件源。
+
+| EventSys_EventType 成员 | 额外启用步骤 | payload 字段 |
+|---|---|---|
+| CHAT_MESSAGE | 无 | player_name、msg |
+| UPGRADE_COMPLETE | `UpgradeModule.enable_upgrade_complete_event(upgradeName)` | player_name、upgrade_instance_id、object_id（可空） |
+| MISSION_HOTSPOT | `EventSys.watch_mission_hotspot(hotspotId, true)` | hotspot_id |
+
+热点按注册顺序轮询，同一 ID 重复注册只保留一份，首次激活后自动移除。传 false 取消该 ID 的监视。关闭 MISSION_HOTSPOT 接管只暂停轮询，重新接管会继续监视尚未触发的 ID。
+
+迁移原有事件时，仍需调用 `UnitModule.register_create_event`、`UnitHealthModule.register_unit_die_event`、`KeyboardModule.register_hot_key` 或 `MouseModule.enable_mouse_pos_event` 启用对应事件源。单位顶部按钮按 UNIT_TOP_BUTTON_CLICK 的 unit_id 过滤；单位创建、死亡的载荷是 ID 而不是 Unit 对象，派发时单位可能已经不存在。

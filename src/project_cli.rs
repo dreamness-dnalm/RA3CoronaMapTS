@@ -2,7 +2,7 @@ use super::*;
 use corona::context::{KINDS, ProjectContext, invalid, read};
 use std::path::PathBuf;
 
-fn option(a: &mut Vec<String>, key: &str) -> Result<Option<PathBuf>, Value> {
+pub fn option(a: &mut Vec<String>, key: &str) -> Result<Option<PathBuf>, Value> {
     let Some(i) = a.iter().position(|s| s == key) else {
         return Ok(None);
     };
@@ -82,7 +82,10 @@ pub fn clean_dir(a: &mut Vec<String>, usage: &Value) -> Result<PathBuf, Value> {
     Ok(file.parent().unwrap().join(out))
 }
 
-pub fn load(a: &mut Vec<String>) -> Result<Option<CompilerSession>, Value> {
+pub fn load_config(
+    a: &mut Vec<String>,
+    settings: &mut Value,
+) -> Result<Option<CompilerSession>, Value> {
     let explicit = option(a, "--context")?;
     let project = option(a, "--project")?;
     if a.is_empty() {
@@ -101,10 +104,31 @@ pub fn load(a: &mut Vec<String>) -> Result<Option<CompilerSession>, Value> {
     };
     if let Some((file, config)) = project {
         cfg = config;
+        if let Some(lock) = cfg.get("toolVersions") {
+            if !lock.as_object().is_some_and(|m| {
+                m.iter().all(|(k, v)| {
+                    matches!(k.as_str(), "ra3ts" | "ra3vm")
+                        && v.as_str().is_some_and(|s| !s.is_empty())
+                })
+            }) {
+                return Err(invalid("toolVersions 只接受 ra3ts、ra3vm 版本字符串"));
+            }
+            if lock
+                .get("ra3ts")
+                .is_some_and(|v| v != env!("CARGO_PKG_VERSION"))
+            {
+                return Err(invalid(format!(
+                    "项目锁定 ra3ts {}，当前 {}",
+                    lock["ra3ts"],
+                    env!("CARGO_PKG_VERSION")
+                )));
+            }
+        }
         if cfg["schemaVersion"] != 1 {
             return Err(invalid("ra3ts.json 需要 schemaVersion 1"));
         }
         let base = file.parent().unwrap_or(Path::new("."));
+        cfg["base"] = json!(base);
         let superwb = map_project(&file)?;
         if superwb {
             cfg["entry"] = json!("src/main.ts");
@@ -186,6 +210,8 @@ pub fn load(a: &mut Vec<String>) -> Result<Option<CompilerSession>, Value> {
             }
         }
     }
+    cfg["context"] = json!(path);
+    *settings = cfg.clone();
     let Some(path) = path else {
         if a[0] == "context" || cfg.get("validation").is_some() {
             return Err(invalid("请指定 --context FILE 或配置 context"));

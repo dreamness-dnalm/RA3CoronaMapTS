@@ -11,6 +11,13 @@ if (guard !== nil && guard.is_alive()) {
 
 guard 是示例名称。使用地图中实际存在的命名单位。若单位在后续帧生成，在触发时重新查询。不要把首次查到的 nil 永久缓存。使用 `ra3ts api ThingEnum` 查询枚举。离线示例的单位 ID 与资源不能作为实机前提。
 
+### 单位身份与血量
+
+- `unit.id` 是运行时对象 ID。`unit.get_instance_id()` 读取模板 ID，同模板的多个单位可以相同。按对象查询用 `UnitHelper.get_unit_from_id(unit.id)`。
+- `unit.unit_table` 是引擎句柄。按 ID 或句柄构造 Unit 时，助手会调用 `SET_UNIT_REFERENCE`，传入 `name_temp_name__id_<ID>` 和句柄。若只需句柄，可用 `UnitModule.from_id` 避免命名。重名和重绑行为尚未实机确认。
+- `unit.get_health()` 读当前值，`unit.get_max_health()` 用运行时 ID 调用 `exObjectGetMaxHealth` 读当前上限（找不到对象时原生返回 -1）。初始值另用 `ObjectGetInitialHealth(unit.unit_table)` 或 `ObjectGetInitialHealth(unit.id)`。写入整数血量用 `unit.set_health(100)`，封装会将句柄转换为原生接口要求的数字 ID。
+- 创建事件按新对象 ID 分发，死亡事件按死亡对象 ID 分发。载荷中的 `*_object_instance_id` 是模板 ID，`owner_player_name` 是所属玩家名。死亡时攻击者 ID 可为空，即使有攻击者 ID，查不到对象时其模板 ID 也可为空。
+
 ## 事件和调度
 
 ```ts

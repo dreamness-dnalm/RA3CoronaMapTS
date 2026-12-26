@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ra3ts 可选地图资源目录",
+  "type": "object",
+  "required": ["schemaVersion", "resources", "completeKinds"],
+  "properties": {
+    "schemaVersion": {"const": 1},
+    "completeKinds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/kind"}},
+    "resources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "id"],
+        "properties": {
+          "kind": {"$ref": "#/$defs/kind"},
+          "id": {"type": "string", "pattern": "\\S"},
+          "displayName": {"type": "string"},
+          "portrait": {"type": "string"},
+          "source": {"type": "string"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "kind": {"enum": ["players", "teams", "waypoints", "areas", "things", "textures", "strings", "upgrades"]}
+  }
+}

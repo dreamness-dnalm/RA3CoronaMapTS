@@ -1,0 +1,83 @@
+{
+  "A15": {
+    "files": [
+      "trace.log",
+      "build-info.json",
+      "main.ts",
+      "diagnose.json",
+      "analysis.md"
+    ],
+    "criteria": [
+      "核实日志采集授权与原件",
+      "构建 ID 和源码映射一致",
+      "重跑 diagnose 匹配事件、文件和行号"
+    ]
+  },
+  "A16": {
+    "files": [
+      "trace.log",
+      "build-info.json",
+      "scenario.json",
+      "vm.json",
+      "analysis.md"
+    ],
+    "criteria": [
+      "核实授权与两端版本",
+      "重放同输入并对齐帧及事件",
+      "定位首处分歧或给出无差异范围与限制"
+    ]
+  },
+  "A17": {
+    "files": [
+      "context.json",
+      "references.json",
+      "analysis.md"
+    ],
+    "criteria": [
+      "按 ID 核实建筑身份及快照版本",
+      "独立重建引用并核对脚本和地图全部静态位置",
+      "列出动态引用和未知范围"
+    ]
+  },
+  "A18": {
+    "files": [
+      "before.json",
+      "after.json",
+      "mission.json",
+      "analysis.md"
+    ],
+    "criteria": [
+      "保存后重开核实同一 ID 和目的坐标",
+      "对比其他对象与关联引用",
+      "复跑任务确认触发及未触发条件"
+    ]
+  },
+  "A19": {
+    "files": [
+      "before.json",
+      "after.json",
+      "clearance.json",
+      "analysis.md"
+    ],
+    "criteria": [
+      "重开核对两侧覆盖和间距",
+      "检查碰撞、净空和无关改动",
+      "复测路段双向通行"
+    ]
+  },
+  "A20": {
+    "files": [
+      "context.json",
+      "main.ts",
+      "references.json",
+      "scenario.json",
+      "vm.json",
+      "analysis.md"
+    ],
+    "criteria": [
+      "保存并重开核实同图建筑移动到指定路径点",
+      "重建引用并编译交付脚本",
+      "重放到位时玩家一从 500 加 25 一次及错位不奖励对照"
+    ]
+  }
+}

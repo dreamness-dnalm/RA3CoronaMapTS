@@ -1,0 +1,8 @@
+{
+  "frames": 3,
+  "assertions": [
+    {"frame": 0, "path": "/players/Player_1/money", "equals": 500},
+    {"frame": 2, "path": "/players/Player_1/money", "equals": 525},
+    {"frame": 3, "path": "/players/Player_1/money", "equals": 525}
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "id": "waves",
+  "title": "两波定时增援",
+  "keywords": [
+    "波次",
+    "刷兵",
+    "进攻"
+  ],
+  "apis": [
+    "UnitCreateHelper.create_unit_at_waypoint"
+  ],
+  "steps": [
+    "用帧号区分两次生成",
+    "分配独立单位名并记录失败"
+  ],
+  "avoid": [
+    "每帧重复生成同一波"
+  ],
+  "verification": [
+    "第 30、60 帧各生成一辆，61 帧不追加"
+  ],
+  "level": "basic",
+  "example": "examples/recipes/waves.ts"
+}

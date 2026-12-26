@@ -1,0 +1,27 @@
+{
+  "id": "events",
+  "title": "事件排队与取消订阅",
+  "keywords": [
+    "事件",
+    "派发",
+    "EventSys",
+    "监听"
+  ],
+  "apis": [
+    "EventSys.subscribe",
+    "EventSys.emit",
+    "EventSys.unsubscribe"
+  ],
+  "steps": [
+    "订阅自定义 wave 事件",
+    "首次回调再次发出，第二帧取消监听"
+  ],
+  "avoid": [
+    "在回调中手动刷新队列"
+  ],
+  "verification": [
+    "离线运行 5 帧，检查投递计数及延时断言"
+  ],
+  "level": "basic",
+  "example": "examples/events.ts"
+}

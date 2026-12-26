@@ -5,15 +5,27 @@ import re
 import zipfile
 from pathlib import Path
 
+if __package__:
+    from .skill_knowledge import validate_guide
+else:
+    from skill_knowledge import validate_guide
+
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = "skills/ra3ts/"
 LINK = re.compile(r"\]\(([^)]+)\)")
 
 
 def skill_files(version):
+    validate_guide()
+    regression = 'scripts/accept_buttons.py'
     sources = {SKILL + key: key for key in
-               ("SKILL.md", "agents/openai.yaml", "assets/main.ts", "references/patterns.md")}
-    for doc in ("LANGUAGE", "SYNTAX", "VERIFICATION", "PROJECT_CONTEXT"):
+               ("SKILL.md", "agents/openai.yaml", "assets/main.ts", regression)}
+    for path in sorted((ROOT / SKILL / "references").glob("*.md")):
+        sources[path.relative_to(ROOT).as_posix()] = "references/" + path.name
+    for path in [*sorted((ROOT / "recipes").glob("*.json")), ROOT / "metadata/api.json"]:
+        key = path.relative_to(ROOT).as_posix()
+        sources[key] = "references/" + key
+    for doc in ("LANGUAGE", "SYNTAX", "VERIFICATION", "PROJECT_CONTEXT", "OFFLINE_VM"):
         sources[doc + ".md"] = f"references/{doc.lower()}.md"
     sources["stdlib/README.md"] = "references/stdlib.md"
     for name in ("api.txt", "fields.txt", "enums.txt", "order.txt", "safety.txt",
@@ -23,7 +35,7 @@ def skill_files(version):
         key = path.relative_to(ROOT).as_posix()
         sources[key] = "references/" + key
 
-    for path in [*sorted((ROOT / "schemas").glob("*.json")),
+    for path in [*sorted((ROOT / "schemas").glob("*.json")), *sorted((ROOT / "examples/vm").glob("*.json")),
                  ROOT / "examples/superwb/ra3ts/context.json", ROOT / "examples/superwb/ra3ts/ra3ts.json",
                  ROOT / "examples/resources/context.json", ROOT / "examples/resources/ra3ts.json",
                  ROOT / "examples/context/context.json", ROOT / "examples/context/ra3ts.json"]:

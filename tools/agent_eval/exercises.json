@@ -1,0 +1,22 @@
+[
+  ["refs", "使用 examples/context/context.json，提交 main.ts，静态查询敌军基地-1 的位置和 guard01 单位，各一次。"],
+  ["reward", "提交 main.ts，玩家一初始资金 500，仅第 2 帧增加 25。"],
+  ["purchase", "提交 main.ts，两玩家初始 99 和 100，第 2 帧玩家一加 1，第 3 帧玩家二加 100。每帧加款后尝试购买，仅第 1、2 帧余额至少 100 时扣 100。"],
+  ["debug", "对 examples/vm/main.ts 调试构建，定位 init.lua 中 set_player_money 埋点，记录原文件名及行号。"],
+  ["negative", "用 examples/vm/purchase-wrong.json 验证 examples/vm/purchase.ts，记录首个失败的帧、路径、实际与期望值。"],
+  ["context", "从 examples/context/ra3ts.json 找出入口、地图修订和资源完整性并标记缺失证据。"],
+  ["dynamic", "把 guard01 查询改为参数传入，列出无法静态定位的引用及源码行列。"],
+  ["rename", "将 EnemyBase 符号重命名并保持地图值不变，复查跨模块引用。"],
+  ["resource", "用离线快照检查 Mod_Tank，区分模板缺失和属性未知。"],
+  ["wave", "在第 30 和 60 帧各生成一波敌人，核验数量和队伍。"],
+  ["area", "首次进入 DefenseZone 发奖，离开重入不得重复领取。"],
+  ["death", "guard01 死亡触发一次失败结算，覆盖单位不存在的情况。"],
+  ["events", "订阅 wave，收到一次后取消，再次派发不得重复处理。"],
+  ["button", "实现购买按钮并验证冷却期间连点只扣一次款。"],
+  ["alliance", "第 5 帧切换双向同盟，核验前后两方关系。"],
+  ["save", "读档后恢复波次和计时器，检查监听器没有重复注册。"],
+  ["proof", "为扣费函数写余额非负契约并提供边界反例。"],
+  ["migration", "迁移零值判断和数组遍历到 Lua4 语义，覆盖空数组。"],
+  ["manifest", "核对构建清单顺序、禁用的读档步骤与过期产物。"],
+  ["stale", "混入旧 buildId 日志，分离失配事件并说明不能定位的原因。"]
+]

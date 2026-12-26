@@ -1,0 +1,133 @@
+{
+  "$defs": {
+    "digest": {"type": ["string", "null"], "pattern": "^[a-f0-9]{64}$"}
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ra3ts Evidence Bundle v1 manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "schemaVersion",
+    "buildId",
+    "buildMatch",
+    "business",
+    "entriesSha256",
+    "entries"
+  ],
+  "properties": {
+    "format": {
+      "const": "ra3ts.evidence"
+    },
+    "schemaVersion": {
+      "const": 1
+    },
+    "buildId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1
+    },
+    "buildMatch": {
+      "enum": [
+        "matched",
+        "unknown",
+        "mismatch"
+      ]
+    },
+    "business": {
+      "enum": [
+        "passed",
+        "failed",
+        "unknown"
+      ]
+    },
+    "entriesSha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "source",
+          "path",
+          "sha256",
+          "buildId",
+          "buildMatch",
+          "business"
+        ],
+        "properties": {
+          "identity": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["scope"],
+            "properties": {
+              "scope": {"enum": ["single", "comparison"]},
+              "variant": {"enum": ["normal", "debug", null]},
+              "buildInfoSha256": {"$ref": "#/$defs/digest"},
+              "sourceMapSha256": {"$ref": "#/$defs/digest"},
+              "manifestSha256": {"$ref": "#/$defs/digest"},
+              "logSha256": {"$ref": "#/$defs/digest"}
+            }
+          },
+          "kind": {
+            "enum": [
+              "build-info",
+              "source-map",
+              "verify",
+              "diagnose",
+              "compare"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "pattern": "^(?!.*[. ](?:/|$))[^/\\\\:\\u0000]+(?:/[^/\\\\:\\u0000]+)*$"
+          },
+          "path": {
+            "enum": [
+              "build-info.json",
+              "source-map.json",
+              "verify.json",
+              "diagnose.json",
+              "compare.json"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "buildId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1
+          },
+          "buildMatch": {
+            "enum": [
+              "matched",
+              "unknown",
+              "mismatch"
+            ]
+          },
+          "business": {
+            "enum": [
+              "passed",
+              "failed",
+              "unknown",
+              "n/a"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

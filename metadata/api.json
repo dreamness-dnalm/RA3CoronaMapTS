@@ -1,0 +1,189 @@
+{
+  "MoneyModule.add_player_money": {
+    "description": "按增量修改指定玩家资金",
+    "effects": [
+      "writeState"
+    ],
+    "execution": [
+      "在同步逻辑中只执行一次"
+    ],
+    "verification": [
+      "比对同帧其他收支和余额差"
+    ],
+    "recipes": [
+      "economy",
+      "cooldown",
+      "area"
+    ]
+  },
+  "UnitCreateHelper.create_unit_at_waypoint": {
+    "description": "按名称、物体、队伍、路径点创建单位，返回 Unit 或 nil",
+    "effects": [
+      "writeState"
+    ],
+    "execution": [
+      "在已导出路径点生成，每次使用唯一名称"
+    ],
+    "verification": [
+      "核对归属、位置和创建失败分支"
+    ],
+    "recipes": [
+      "spawn",
+      "waves"
+    ]
+  },
+  "EventSys.subscribe": {
+    "description": "注册监听器并返回订阅编号",
+    "effects": [
+      "writeState"
+    ],
+    "execution": [
+      "初始化时注册，保留编号用于清理"
+    ],
+    "verification": [
+      "重复进入阶段时每次事件只回调一次"
+    ],
+    "recipes": [
+      "top-button",
+      "events",
+      "dialog"
+    ]
+  },
+  "EventSys.take_over_engine_event": {
+    "description": "接管或释放指定引擎事件源",
+    "effects": [
+      "writeState"
+    ],
+    "execution": [
+      "先订阅再接管，共享源由统一入口管理"
+    ],
+    "verification": [
+      "触发真实输入并观察下一次队列派发"
+    ],
+    "recipes": [
+      "top-button",
+      "dialog"
+    ]
+  },
+  "EventSys.emit": {
+    "description": "把类型、来源和载荷放入事件队列",
+    "effects": [
+      "enqueueEvent"
+    ],
+    "execution": [
+      "回调内再次入队会推迟到下一帧"
+    ],
+    "verification": [
+      "按帧核对 seq 和投递次数"
+    ],
+    "recipes": [
+      "events"
+    ]
+  },
+  "EventSys.unsubscribe": {
+    "description": "按订阅编号移除监听",
+    "effects": [
+      "writeState"
+    ],
+    "execution": [
+      "阶段退出时清理，当前组快照仍会执行"
+    ],
+    "verification": [
+      "再次发出事件，确认不再收到"
+    ],
+    "recipes": [
+      "events"
+    ]
+  },
+  "TopButtonModule.add_or_update_button": {
+    "description": "创建或更新顶部栏第 1 到 6 格",
+    "effects": [
+      "ui"
+    ],
+    "execution": [
+      "初始化时指定纹理、文案和接收玩家"
+    ],
+    "verification": [
+      "检查图标及回调中的 button_index"
+    ],
+    "recipes": [
+      "top-button"
+    ]
+  },
+  "DialogModule.show_choice_dialog": {
+    "description": "向指定玩家展示带选项的对话框",
+    "effects": [
+      "ui"
+    ],
+    "execution": [
+      "先准备唯一编号和选项数组"
+    ],
+    "verification": [
+      "核对 dialog_id、btn_index 和玩家"
+    ],
+    "recipes": [
+      "dialog"
+    ]
+  },
+  "DialogModule.get_auto_dialog_id": {
+    "description": "分配对话框编号",
+    "effects": [
+      "writeState"
+    ],
+    "execution": [
+      "每次新建对话框时调用一次"
+    ],
+    "verification": [
+      "多个窗口的编号应不同"
+    ],
+    "recipes": [
+      "dialog"
+    ]
+  },
+  "AreaModule.is_unit_in_area": {
+    "description": "按单位名或对象查询区域，命中返回 1",
+    "effects": [
+      "readState"
+    ],
+    "execution": [
+      "帧内采样，nil 也可能来自无效输入"
+    ],
+    "verification": [
+      "检查进入、停留、离开和单位消失"
+    ],
+    "recipes": [
+      "area",
+      "victory"
+    ]
+  },
+  "GameModule.game_over_with_victory_screen": {
+    "description": "结束游戏并显示胜利画面",
+    "effects": [
+      "writeState"
+    ],
+    "execution": [
+      "单人关卡结算时调用"
+    ],
+    "verification": [
+      "验证胜利画面只出现一次"
+    ],
+    "recipes": [
+      "victory"
+    ]
+  },
+  "GameModule.game_over_with_defeat_screen": {
+    "description": "结束游戏并显示失败画面",
+    "effects": [
+      "writeState"
+    ],
+    "execution": [
+      "单人关卡结算时调用"
+    ],
+    "verification": [
+      "验证失败优先级与策划规则一致"
+    ],
+    "recipes": [
+      "victory"
+    ]
+  }
+}

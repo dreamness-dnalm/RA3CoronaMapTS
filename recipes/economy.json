@@ -1,0 +1,25 @@
+{
+  "id": "economy",
+  "title": "定期发放资金",
+  "keywords": [
+    "经济",
+    "金钱",
+    "收入",
+    "奖励"
+  ],
+  "apis": [
+    "MoneyModule.add_player_money"
+  ],
+  "steps": [
+    "确认收款玩家和首发帧",
+    "每次发放后推进下一次到期帧"
+  ],
+  "avoid": [
+    "每帧无条件加钱"
+  ],
+  "verification": [
+    "第 29 帧无收入，第 30 和 60 帧各增加 100"
+  ],
+  "level": "basic",
+  "example": "examples/recipes/economy.ts"
+}

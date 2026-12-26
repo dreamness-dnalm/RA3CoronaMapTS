@@ -1,0 +1,15 @@
+{
+  "frames": 4,
+  "assertions": [
+    {"frame": 0, "path": "/players/Player_1/money", "equals": 0},
+    {"frame": 0, "path": "/players/Player_2/money", "equals": 0},
+    {"frame": 1, "path": "/players/Player_1/money", "equals": 100},
+    {"frame": 1, "path": "/players/Player_2/money", "equals": 50},
+    {"frame": 2, "path": "/players/Player_1/money", "equals": 100},
+    {"frame": 2, "path": "/players/Player_2/money", "equals": 50},
+    {"frame": 3, "path": "/players/Player_1/money", "equals": 200},
+    {"frame": 3, "path": "/players/Player_2/money", "equals": 50},
+    {"frame": 4, "path": "/players/Player_1/money", "equals": 200},
+    {"frame": 4, "path": "/players/Player_2/money", "equals": 100}
+  ]
+}

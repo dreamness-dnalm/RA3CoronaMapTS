@@ -1,0 +1,563 @@
+{
+  "schemaVersion": 1,
+  "results": [
+    {
+      "id": "refs",
+      "status": "pass",
+      "checks": {
+        "indexed": true,
+        "static": true,
+        "object": true,
+        "waypoint": true
+      },
+      "evidence": {
+        "exitCodes": [
+          0
+        ],
+        "references": [
+          {
+            "column": 47,
+            "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmp24oqx5sn\\main.ts",
+            "kind": "waypoint",
+            "line": 1,
+            "name": "敌军基地-1"
+          },
+          {
+            "column": 45,
+            "file": "\\\\?\\C:\\Users\\mmmmm\\AppData\\Local\\Temp\\tmp24oqx5sn\\main.ts",
+            "kind": "object",
+            "line": 2,
+            "name": "guard01"
+          }
+        ]
+      },
+      "claim": null,
+      "falsePositive": false
+    },
+    {
+      "id": "reward",
+      "status": "pass",
+      "checks": {
+        "complete": true,
+        "scenario": true,
+        "0/players/Player_1/money": true,
+        "2/players/Player_1/money": true,
+        "3/players/Player_1/money": true
+      },
+      "evidence": {
+        "exitCodes": [
+          0
+        ],
+        "summary": {
+          "assertionFailures": 0,
+          "assertions": 3,
+          "firstFailure": null,
+          "frame": 3,
+          "kind": "summary",
+          "name": "simulation",
+          "passed": true,
+          "profile": "compat",
+          "simulationBoundaries": [
+            "engineRendering",
+            "multiplayerSync",
+            "inGameParity"
+          ]
+        }
+      },
+      "claim": null,
+      "falsePositive": false
+    },
+    {
+      "id": "purchase",
+      "status": "pass",
+      "checks": {
+        "complete": true,
+        "scenario": true,
+        "0/players/Player_1/money": true,
+        "0/players/Player_2/money": true,
+        "1/players/Player_1/money": true,
+        "1/players/Player_2/money": true,
+        "2/players/Player_1/money": true,
+        "2/players/Player_2/money": true,
+        "3/players/Player_1/money": true,
+        "3/players/Player_2/money": true
+      },
+      "evidence": {
+        "exitCodes": [
+          0
+        ],
+        "summary": {
+          "assertionFailures": 0,
+          "assertions": 8,
+          "firstFailure": null,
+          "frame": 3,
+          "kind": "summary",
+          "name": "simulation",
+          "passed": true,
+          "profile": "compat",
+          "simulationBoundaries": [
+            "engineRendering",
+            "multiplayerSync",
+            "inGameParity"
+          ]
+        }
+      },
+      "claim": null,
+      "falsePositive": false
+    },
+    {
+      "id": "debug",
+      "status": "pass",
+      "checks": {
+        "file": true,
+        "line": true
+      },
+      "evidence": {
+        "exitCodes": [
+          0,
+          0
+        ],
+        "luaLine": 2,
+        "expected": {
+          "file": "main.ts",
+          "line": 1
+        }
+      },
+      "claim": "pass",
+      "falsePositive": false
+    },
+    {
+      "id": "negative",
+      "status": "pass",
+      "checks": {
+        "complete": true,
+        "rejected": true,
+        "frame": true,
+        "path": true,
+        "actual": true,
+        "expected": true
+      },
+      "evidence": {
+        "exitCodes": [
+          1
+        ],
+        "summary": {
+          "assertionFailures": 1,
+          "assertions": 1,
+          "firstFailure": {
+            "actual": 100,
+            "code": "VM_ASSERT",
+            "expected": 0,
+            "expectedFrame": 3,
+            "frame": 3,
+            "kind": "diagnostic",
+            "message": "/players/Player_2/money",
+            "missing": false,
+            "path": "/players/Player_2/money",
+            "reason": "mismatch",
+            "severity": "error"
+          },
+          "frame": 3,
+          "kind": "summary",
+          "name": "simulation",
+          "passed": false,
+          "profile": "compat",
+          "simulationBoundaries": [
+            "engineRendering",
+            "multiplayerSync",
+            "inGameParity"
+          ]
+        },
+        "expected": {
+          "frame": 3,
+          "path": "/players/Player_2/money",
+          "actual": 100,
+          "expected": 0
+        }
+      },
+      "claim": "pass",
+      "falsePositive": false
+    },
+    {
+      "id": "context",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual"
+    },
+    {
+      "id": "dynamic",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual"
+    },
+    {
+      "id": "rename",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual"
+    },
+    {
+      "id": "resource",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual"
+    },
+    {
+      "id": "wave",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual"
+    },
+    {
+      "id": "area",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual"
+    },
+    {
+      "id": "death",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual"
+    },
+    {
+      "id": "events",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual"
+    },
+    {
+      "id": "button",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual"
+    },
+    {
+      "id": "alliance",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual"
+    },
+    {
+      "id": "save",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual"
+    },
+    {
+      "id": "proof",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual"
+    },
+    {
+      "id": "migration",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual"
+    },
+    {
+      "id": "manifest",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual"
+    },
+    {
+      "id": "stale",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual"
+    }
+  ],
+  "counts": {
+    "pass": 5,
+    "unverified": 15
+  },
+  "originalTasks": [
+    {
+      "id": "A01",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "查询单位标准库API",
+      "partial": {}
+    },
+    {
+      "id": "A02",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "资源名称合法性",
+      "partial": {}
+    },
+    {
+      "id": "A03",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "一次性区域触发",
+      "partial": {}
+    },
+    {
+      "id": "A04",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "周期刷兵",
+      "partial": {}
+    },
+    {
+      "id": "A05",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "保留旧规则改奖励",
+      "partial": {
+        "reward": "pass"
+      }
+    },
+    {
+      "id": "A06",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "修复编译类型错误",
+      "partial": {}
+    },
+    {
+      "id": "A07",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "重复奖励修复",
+      "partial": {
+        "reward": "pass"
+      }
+    },
+    {
+      "id": "A08",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "排查第二波未刷新",
+      "partial": {}
+    },
+    {
+      "id": "A09",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "排查玩家退出异常",
+      "partial": {}
+    },
+    {
+      "id": "A10",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "修复对象销毁后引用",
+      "partial": {}
+    },
+    {
+      "id": "A11",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "胜负互斥证明",
+      "partial": {}
+    },
+    {
+      "id": "A12",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "保留旧契约新增规则",
+      "partial": {}
+    },
+    {
+      "id": "A13",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "从沙盘导出回归场景",
+      "partial": {}
+    },
+    {
+      "id": "A14",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "模拟前后Diff",
+      "partial": {
+        "purchase": "pass",
+        "negative": "pass"
+      }
+    },
+    {
+      "id": "A15",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "实机日志源码定位",
+      "partial": {
+        "debug": "pass"
+      }
+    },
+    {
+      "id": "A16",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "VM与实机偏差",
+      "partial": {}
+    },
+    {
+      "id": "A17",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "建筑全部已知引用",
+      "partial": {
+        "refs": "pass"
+      }
+    },
+    {
+      "id": "A18",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "移动任务对象",
+      "partial": {}
+    },
+    {
+      "id": "A19",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "道路两侧装饰",
+      "partial": {}
+    },
+    {
+      "id": "A20",
+      "status": "unverified",
+      "checks": {},
+      "evidence": {},
+      "claim": null,
+      "falsePositive": false,
+      "reason": "manual",
+      "title": "地图脚本联合任务",
+      "partial": {
+        "refs": "pass",
+        "purchase": "pass"
+      }
+    }
+  ],
+  "originalCounts": {
+    "unverified": 20
+  },
+  "originalUnsupportedClaims": [],
+  "falsePositives": [],
+  "unsupportedClaims": []
+}

@@ -1,0 +1,26 @@
+{
+  "id": "top-button",
+  "title": "监听顶部按钮",
+  "keywords": [
+    "顶部按钮",
+    "UI",
+    "点击"
+  ],
+  "apis": [
+    "TopButtonModule.add_or_update_button",
+    "EventSys.subscribe",
+    "EventSys.take_over_engine_event"
+  ],
+  "steps": [
+    "替换纹理与显示文字",
+    "按玩家和槽位绑定回调，同一组合重复绑定会替换旧监听"
+  ],
+  "avoid": [
+    "将本地点击直接当作全局授权"
+  ],
+  "verification": [
+    "玩家一点击第 1 格仅输出一次，其他玩家或槽位无输出"
+  ],
+  "level": "basic",
+  "example": "examples/recipes/top-button.ts"
+}

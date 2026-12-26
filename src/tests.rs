@@ -330,8 +330,99 @@ fn filters_arrays_and_returns() {
 }
 
 #[test]
+fn init_barrier_event_before_step() {
+    let p = compile(
+        r#"let ticks = 0;
+EventSys.subscribe("wave", (event: MapEvent): void => { ticks++; });
+function step(): void { ticks++; }
+frame { step(); }"#,
+    )
+    .unwrap();
+    let step = p.init.find("function cts_step").unwrap();
+    assert!(step < p.init.find("cts_ticks = 0").unwrap());
+    let site = p
+        .init
+        .lines()
+        .position(|s| s.starts_with("EventSys.subscribe"))
+        .unwrap()
+        + 1;
+    assert!(
+        p.locations
+            .iter()
+            .any(|r| r["lua"] == "init.lua" && r["luaLine"] == site && r["line"] == 2)
+    );
+    for state in 0..=2 {
+        let vm = Vm::new();
+        assert!(vm.run("reports=0 function print(s) reports=reports+1 report=s end EventSys={}"));
+        if state != 0 {
+            assert!(vm.run(
+                "function EventSys.subscribe(k,f) assert(cts_step ~= nil and cts_ticks == 0) end"
+            ));
+            if state == 1 {
+                assert!(vm.run("function EventSys.subscribe(k,f) error('original') end"));
+            }
+            assert_eq!(vm.run(&p.init), state == 2);
+        }
+        for _ in 0..3 {
+            assert!(vm.run(&p.frame));
+        }
+        if state == 2 {
+            assert!(vm.run("assert(ra3ts_init_state == 2 and reports == 0 and cts_ticks == 3)"));
+        } else {
+            let line = if state == 0 { 0 } else { site };
+            let expected = format!(
+                r#"[RA3TS] {{"kind":"init","name":"RA3TS_INIT_INCOMPLETE","state":{state},"lua":"init.lua","luaLine":{line}}}"#
+            );
+            assert!(vm.run(&format!(
+                "assert(reports == 1 and report == {}) assert((cts_ticks or 0) == 0)",
+                quote(&expected)
+            )));
+        }
+    }
+}
+
+#[test]
+fn init_barrier_keeps_namespace_and_class_dependencies() {
+    let p = compile(
+        r#"
+        export namespace Score {
+            export let n: number = 1;
+            export function add(): void { Score.n++; }
+        }
+        Score.add();
+        class Box { n:number; constructor(){this.n=Score.n;} }
+        const box = new Box();
+        function step(): void { assert(box.n == 2); }
+        frame { step(); }
+    "#,
+    )
+    .unwrap();
+    run_program(&p, 2).unwrap();
+}
+
+#[test]
+fn init_barrier_phases_and_order() {
+    for src in [
+        "frame { print(1); }",
+        "frame { assert(true && true); }",
+        "print(1);",
+    ] {
+        let p = compile(src).unwrap();
+        assert!(!p.init.contains("ra3ts_init_") && !p.frame.contains("ra3ts_init_"));
+    }
+    let p = compile(
+        "print(1); function value(): number { return 2; } print(value()); frame { print(3); }",
+    )
+    .unwrap();
+    let vm = Vm::new();
+    assert!(vm.run("n=0 function print(x) n=n+1 assert(n==x) end"));
+    assert!(vm.run(&p.init) && vm.run(&p.frame) && vm.run("assert(n==3)"));
+}
+
+#[test]
 fn projects() {
     let p = compile_file("examples/project/main.ts").unwrap();
+    assert!(p.init.find("function cts_ra3ts_module").unwrap() < p.init.find("_ticks = 0").unwrap());
     assert_eq!(p.init.matches("_ticks = 0").count(), 1);
     run_program(&p, 5).unwrap();
     let dir = std::path::Path::new("target").join(format!("project-test-{}", std::process::id()));
@@ -457,6 +548,11 @@ fn migrated_modules_preserve_public_surface() {
         assert!(vm.run(include_str!("../tools/mock.lua")));
         assert!(vm.run(std::str::from_utf8(old).unwrap()));
         assert!(vm.run(&format!("original = {ns} {ns}=nil")));
+        match ns {
+            "DialogModule" => assert!(vm.run("original.register_dialog_click_listener=nil")),
+            "TopButtonModule" => assert!(vm.run("original.register_button_click_callback=nil")),
+            _ => {}
+        }
         assert!(vm.run(std::str::from_utf8(bytes).unwrap()));
         assert!(vm.run(&format!("for k,v in original do assert(type(v)==type({ns}[k])) end for k,v in {ns} do assert(type(v)==type(original[k])) end")),"{ns}");
     }
@@ -985,90 +1081,54 @@ fn event_queue_and_native_adapters() {
 }
 
 #[test]
-fn event_helper_registration_and_dispatch() {
-    assert!(compile("function receive(): void {} EventHelper.register_hot_key(KeyboardKeyCodeEnum.K_A, nil, receive);").is_ok());
-    for lib in [LEGACY_LIBRARY.to_vec(), library().unwrap()] {
-        let vm = Vm::new();
-        assert!(vm.run(include_str!("../tools/mock.lua")));
-        for &(phase, path, bytes) in &lib {
-            if phase == "once" {
-                assert!(vm.run(std::str::from_utf8(bytes).unwrap()), "{path}");
-            }
-        }
-        assert!(vm.run(
+fn queued_chat_upgrade_and_hotspot_events() {
+    assert!(
+        compile(
             r#"
-            trace=""
-            function exRegisterHotKey(k,m,id) trace=trace..k.."/"..m.."/"..id..";" end
-            function key(p,c,x,y,z) trace=trace..p..c..x..y..z end
-            EventHelper.register_hot_key(KeyboardKeyCodeEnum.K_A,nil,key)
-            EventHelper.register_hot_key("42",KeyboardKeyCodeEnum.CONTROL,key)
-            assert(trace=="65/0/1;66/17/2;")
-            onUserHotKeyEvent("P",2,{X=0,Y=2,Z=3})
-            assert(trace=="65/0/1;66/17/2;P2023")
-        "#
-        ));
-        assert!(vm.run(
-            r#"
-            function FastHash(t) return 51 end
-            function exObjectRegisterCreateEvent(t) created_type=t end
-            function exObjectRegisterDieEvent(t) died_type=t end
-            function UnitHelper.get_unit_from_id(id) return {id=id} end
-            function created(u) trace=trace.."C"..u.id end
-            function died(u,k) assert(k==nil) trace=trace.."D"..u.id end
-            EventHelper.register_unit_create_event("Tank",created)
-            EventHelper.register_unit_die_event("Tank",died)
-            assert(created_type=="Tank" and died_type=="Tank")
-            trace=""
-            onUnitCreateEvent(7,51,"P")
-            onUnitDieEvent(7,nil,51,nil,"P")
-            onUnitCreateEvent(5,52,"P")
-            assert(trace=="C7D7")
-        "#
-        ));
-        assert!(vm.run(
-            r#"
-            function click(p,u) trace=trace..p..u.id end
-            EventHelper.register_unit_top_button_click_event({id=7},click)
-            onUnitTopBtnClickEvent("X",7)
-            assert(trace=="C7D7X7")
-        "#
-        ));
-        assert!(vm.run(
-            r#"
-            function top(p,s) trace=trace..p..s end
-            EventHelper.register_top_button_click_event(1,top)
-            onCenterTopBtnClickEvent("Y",1,1)
-            assert(trace=="C7D7X7Y1")
-        "#
-        ));
-        assert!(vm.run(
-            r#"
-            function active(k) trace=trace..k end
-            function MissionHotSpotModule.is_active(k) return k=="A" end
-            EventHelper.register_mission_hotspot_event("A",active)
-            EventHelper.register_mission_hotspot_event("B",active)
-        "#
-        ));
-        assert!(vm.run(
-            r#"
-            assert(getn(SchedulerModule._schedulers)==1)
-            mock_frame=1
-            SchedulerModule.__runner_function()
-            assert(trace=="C7D7X7Y1")
-            mock_frame=2
-            SchedulerModule.__runner_function()
-            mock_frame=3
-            SchedulerModule.__runner_function()
-        "#
-        ));
-        assert!(vm.run(
-            r#"
-            assert(trace=="C7D7X7Y1A")
-            assert(EventHelper._meta.mission_hotspot_funcs.A==nil)
-            assert(EventHelper._meta.mission_hotspot_funcs.B==active)
-        "#
-        ));
-    }
+        function receive(event: MapEvent): void {}
+        EventSys.subscribe(EventSys_EventType.CHAT_MESSAGE, receive);
+        EventSys.subscribe(EventSys_EventType.UPGRADE_COMPLETE, receive);
+        EventSys.subscribe(EventSys_EventType.MISSION_HOTSPOT, receive);
+        EventSys.watch_mission_hotspot("A", true);
+        EventSys.take_over_engine_event(nil, true);
+    "#
+        )
+        .is_ok()
+    );
+    let vm = library_vm(&library().unwrap());
+    assert!(vm.run(r#"
+        assert(EventHelper==nil)
+        received={}
+        function record(event) tinsert(received,event) end
+        function original_chat() end
+        onUserShortChatMsg=original_chat
+        EventSys.subscribe("*",record)
+        EventSys.take_over_engine_event(nil,true)
+        onUserShortChatMsg("P","hello")
+        onPlayerUpgradeCompleteEvent("P",12,7)
+        function MissionHotSpotModule.is_active(id) return id~="B" end
+        EventSys.watch_mission_hotspot("A",true)
+        EventSys.watch_mission_hotspot("A",true)
+        EventSys.watch_mission_hotspot("B",true)
+        EventSys.watch_mission_hotspot("C",true)
+        EventSys.watch_mission_hotspot("C",false)
+        assert(getn(received)==0)
+        EventSys.process_frame()
+        assert(getn(received)==3)
+        assert(received[1].event_type=="CHAT_MESSAGE" and received[1].payload.msg=="hello" and received[1].source=="P")
+        assert(received[2].event_type=="UPGRADE_COMPLETE" and received[2].source==12 and received[2].payload.object_id==7)
+        assert(received[3].event_type=="MISSION_HOTSPOT" and received[3].payload.hotspot_id=="A")
+        EventSys.process_frame()
+        assert(getn(received)==3)
+        EventSys.take_over_engine_event(nil,false)
+        assert(onUserShortChatMsg==original_chat and onPlayerUpgradeCompleteEvent==nil)
+        function MissionHotSpotModule.is_active(id) return 1 end
+        EventSys.process_frame()
+        assert(getn(received)==3)
+        EventSys.take_over_engine_event("MISSION_HOTSPOT",true)
+        EventSys.process_frame()
+        assert(getn(received)==4 and received[4].source=="B")
+    "#));
 }
 
 fn library_vm(scripts: &[Script]) -> Vm {
@@ -1452,11 +1512,6 @@ fn dialog_and_scoreboard_parity() {
             function exShowLongTextDialog(id,t,a,b,c) trace=t..a..b..c end
             DialogModule.show_long_text_dialog(3,"hello",{"!"},nil)
             assert(trace=="hello!")
-            function click(p,b,d) return d end
-            DialogModule.register_dialog_click_listener(click)
-            assert(onUserBtnChoiceDialogEvent("P",1,4)==4 and onUserLongTextDialogEvent==click)
-            DialogModule.register_dialog_click_listener(nil)
-            assert(onUserBtnChoiceDialogEvent==nil and onUserLongTextDialogEvent==nil)
             cells={}
             function exScoreBoardSetTextForPlayer(p,text,r,c)
                 assert(p=="P" and getn(cells)==(r-1)*3+c-1)
@@ -1543,15 +1598,35 @@ fn camera_and_top_controls_parity() {
             problem=nil
             TopButtonModule.set_button_enabled(7,true,"A")
             assert(problem~=nil and trace=="A60B60")
-            function selected(p,i,shift) last={p,i,shift} end
-            TopButtonModule.register_button_click_callback(selected)
-            onCenterTopBtnClickEvent("P",2,0)
-            assert(last[1]=="P" and last[2]==2 and last[3]==nil)
-            onCenterTopBtnClickEvent("P",2,1)
-            assert(last[3]==1)
         "#
         ));
     }
+}
+
+#[test]
+fn ui_events_use_queued_dispatch() {
+    let vm = library_vm(&library().unwrap());
+    assert!(vm.run(
+        r#"
+        assert(TopButtonModule.register_button_click_callback==nil)
+        assert(DialogModule.register_dialog_click_listener==nil)
+        received={}
+        function record(event) tinsert(received,event.payload) end
+        EventSys.subscribe("DIALOG_CHOICE_CLICK",record)
+        EventSys.subscribe("TOP_BUTTON_CLICK",record)
+        EventSys.take_over_engine_event("DIALOG_CHOICE_CLICK",true)
+        EventSys.take_over_engine_event("TOP_BUTTON_CLICK",true)
+        onUserBtnChoiceDialogEvent("P",1,4)
+        onUserLongTextDialogEvent("P",3,5)
+        onCenterTopBtnClickEvent("P",2,0)
+        assert(getn(received)==0)
+        EventSys.process_frame()
+        assert(getn(received)==3)
+        assert(received[1].dialog_id==4 and received[1].btn_index==1)
+        assert(received[2].dialog_id==5 and received[2].btn_index==3)
+        assert(received[3].player_name=="P" and received[3].button_index==2 and received[3].shift_pressed==nil)
+    "#
+    ));
 }
 
 #[test]
@@ -1694,10 +1769,10 @@ fn configuration_and_logging() {
 #[test]
 fn all_scripts_are_ported() {
     let status = library_status().unwrap();
-    assert_eq!(status["ra3ts"], 117);
+    assert_eq!(status["ra3ts"], 116);
     assert_eq!(status["lua"], 0);
     let lib = library().unwrap();
-    for (phase, count) in [("once", 113), ("frame", 3), ("disabled", 1)] {
+    for (phase, count) in [("once", 112), ("frame", 3), ("disabled", 1)] {
         assert_eq!(lib.iter().filter(|entry| entry.0 == phase).count(), count);
     }
 }

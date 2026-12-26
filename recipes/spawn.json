@@ -1,0 +1,26 @@
+{
+  "id": "spawn",
+  "title": "在路径点生成单位",
+  "keywords": [
+    "生成",
+    "刷兵",
+    "增援",
+    "路径点"
+  ],
+  "apis": [
+    "UnitCreateHelper.create_unit_at_waypoint"
+  ],
+  "steps": [
+    "替换路径点、物体和完整队伍 ID，例如 Player_1/teamPlayer_1",
+    "检查返回值后再操作单位"
+  ],
+  "avoid": [
+    "复用现存单位名"
+  ],
+  "verification": [
+    "检查矿车归属及位置",
+    "缺失路径点时记录失败"
+  ],
+  "level": "basic",
+  "example": "examples/recipes/spawn.ts"
+}

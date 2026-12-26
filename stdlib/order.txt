@@ -93,7 +93,6 @@ once lib/helper/FilterHelper.lua
 once lib/helper/RamdomHelper.lua
 once lib/helper/UnitHelper.lua
 once lib/helper/UnitCreateHelper.lua
-once lib/helper/EventHelper.lua
 once lib/helper/ChatLuaHelper.lua
 once lib/helper/WinAndFailedHelper.lua
 once lib/helper/TeamHelper.lua

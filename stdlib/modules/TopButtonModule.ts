@@ -1,6 +1,3 @@
-interface TopState { tmp_onCenterTopBtnClickEvent: function; }
-declare function getglobal(key: string): TopState;
-declare function setglobal(key: string, handler: function): void;
 export namespace TopButtonModule {
     export function set_visible(visible: boolean, player_name_list?: PlayerEnum|PlayerEnum[]|nil): void {
         let visible_value = 0;
@@ -304,21 +301,5 @@ export namespace TopButtonModule {
         } else {
             LoggerModule.error("TopButtonModule.set_button_enabled", "player_name_list type error:" + type(player_name_list));
         }
-    }
-
-    function onClick(player: string, index: number, shift: number): void {
-        const state = getglobal("_meta");
-        const callback = state.tmp_onCenterTopBtnClickEvent;
-        callback(player, index, shift == 1 ? 1 : nil);
-    }
-
-    export function register_button_click_callback(func: function): void {
-        if (type(func) !== "function") {
-            LoggerModule.error("TopButtonModule.register_button_click_callback", "func type error:" + type(func));
-            return;
-        }
-        const state = getglobal("_meta");
-        state.tmp_onCenterTopBtnClickEvent = func;
-        setglobal("onCenterTopBtnClickEvent", onClick);
     }
 }

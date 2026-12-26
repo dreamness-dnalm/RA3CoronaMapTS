@@ -1,5 +1,24 @@
 use std::{fs, path::Path};
 fn main() {
+    for path in ["recipes", "metadata/api.json"] {
+        println!("cargo:rerun-if-changed={path}");
+    }
+    let mut recipes: Vec<_> = fs::read_dir("recipes")
+        .expect("recipes")
+        .map(|e| e.unwrap().path())
+        .filter(|p| p.extension().is_some_and(|s| s == "json"))
+        .collect();
+    recipes.sort();
+    let data: Vec<_> = recipes
+        .iter()
+        .map(|p| fs::read_to_string(p).unwrap())
+        .collect();
+    let api = fs::read_to_string("metadata/api.json").expect("metadata/api.json");
+    fs::write(
+        Path::new(&std::env::var("OUT_DIR").unwrap()).join("catalog.rs"),
+        format!("({api:?}, &{data:?})"),
+    )
+    .unwrap();
     let mut c = cc::Build::new();
     c.include("vendor/lua/include")
         .include("vendor/lua/src")

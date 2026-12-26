@@ -1,5 +1,16 @@
 # RA3 Corona Map TS
 
+[超级地编离线工具和 RA3VM 验收](OFFLINE_VM.md) 介绍同目录模拟、工程版本锁和打包校验。
+
+[调试构建与日志定位](DEBUG_AGENT.md)：用独立目录执行 `build --debug`，再用 `diagnose` 对照同一次构建的源码映射。
+
+从 [Agent CLI 指南](AGENT_CLI.md) 查看工程发现、资源查询、规则诊断和 RA3VM 验收命令；从 [ra3ts Skill](skills/ra3ts/SKILL.md) 选择玩法配方和迁移步骤。模拟不验证游戏渲染、实际资源或多人同步。
+
+**点击事件迁移（不兼容变更）**：顶部按钮和对话框不再直接注册回调。用 `EventSys.subscribe(事件类型, handler)` 订阅，再调用 `EventSys.take_over_engine_event(事件类型, true)` 接管。回调签名为 `(event: MapEvent): void`，由每帧运行的 EventSysRunner 派发，无需手动调用 `process_frame()`。
+
+- `TopButtonModule.register_button_click_callback` 和 `EventHelper.register_top_button_click_event` → `EventSys_EventType.TOP_BUTTON_CLICK`，按载荷的 `button_index` 筛选按钮。
+- `DialogModule.register_dialog_click_listener` → `EventSys_EventType.DIALOG_CHOICE_CLICK`，读取 `dialog_id` 和 `btn_index`。两种事件均可在判空后用 `TableUtil.get_or_default(payload, "player_name", nil)` 读取玩家名。
+
 [阅读 ra3ts 语言手册](LANGUAGE.md)，按主题学习语法、运行示例并查看与标准 TypeScript 的差异。
 
 **SuperWB 地图工程**：在含 `*.ra3msln` 的地图根使用 [ra3ts/src/main.ts](examples/superwb/ra3ts/src/main.ts) 和 [ra3ts/ra3ts.json](examples/superwb/ra3ts/ra3ts.json)，输出到 `ra3ts/compiled/`。版本锁为 `ra3ts/superwb.json`。详见[项目发现规则](PROJECT_CONTEXT.md)。从编辑器导出真实快照后执行 `ra3ts check`、`ra3ts build`。Windows 包的 `examples/superwb/` 和独立技能包的 `references/examples/superwb/` 只供离线演示，不要把示例快照写入地图。解压后可用 `ra3ts check --project examples/superwb/ra3ts/ra3ts.json` 验包。
@@ -36,6 +47,16 @@ ra3ts stdlib
 标准库的字符串枚举允许直接传入自定义资源名，例如 `UIModule.show_unit_intro("MyModTank");`。已知资源仍推荐 `ThingEnum.SovietMiner`。字符串按原值传给游戏，编译器无法验证资源是否存在。
 
 check 检查类型、执行 prove 并校验 Lua 语法。run 默认执行一帧，指定 0 只做初始化。build 默认更新同名产物并清理过期脚本。按 manifest.json 的数组顺序导入独立脚本，保留文件名、enabled、runOnce 和 interval 配置。RA3 在每层先执行脚本，再按顺序进入子文件夹。导入时保留清单中的目录层级和同级顺序，先放 lib/，再放 main/。库内的 auto_load/ 排在最后。主程序依次执行 main/init.lua（一次）和 main/frame.lua（每帧），空脚本省略。仅导入清单所列文件。
+
+普通顶层具名函数的 Lua 定义在用户初始化语句之前生成。源码仍按声明顺序检查，函数体只在调用时执行。模块初始化、命名空间和类的创建、变量赋值、事件订阅等保持原有执行顺序。
+
+同时生成用户初始化和帧逻辑时，只有初始化正常结束才会执行帧逻辑。Lua 全局 `ra3ts_init_state` 为 nil 表示尚未开始，1 表示正在执行或已经中断，2 表示完成。`ra3ts_init_site` 记录最后进入的顶层初始化语句在 `main/init.lua` 中的起始行（从 1 开始，无位置时报告 0）。若初始化未完成，帧脚本跳过本帧并只打印一次诊断，例如：
+
+```text
+[RA3TS] {"kind":"init","name":"RA3TS_INIT_INCOMPLETE","state":1,"lua":"init.lua","luaLine":42}
+```
+
+未开始时报告的 state 和 luaLine 均为 0。调试构建还会带上 buildId。请结合首次 Lua 异常排查，顶层行号只表示进入位置，错误可能发生在被调用函数中。帧脚本不会重试初始化。只有帧逻辑的程序无需等待初始化。
 
 ### 清理构建产物
 

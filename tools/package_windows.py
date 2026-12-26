@@ -32,7 +32,7 @@ def package():
     for path in sorted((root / "examples").rglob("*.ts")):
         files[path.relative_to(root).as_posix()] = path
 
-    for path in [*sorted((root / "schemas").glob("*.json")),
+    for path in [*sorted((root / "schemas").glob("*.json")), root / "examples/vm/scenario.json",
                  root / "examples/superwb/ra3ts/context.json", root / "examples/superwb/ra3ts/ra3ts.json",
                  root / "examples/resources/context.json", root / "examples/resources/ra3ts.json",
                  root / "examples/context/context.json", root / "examples/context/ra3ts.json"]:
@@ -45,7 +45,7 @@ def package():
             z.writestr(f"{name}/skills/ra3ts/{item}", data)
         for item, path in files.items():
             z.write(path, f"{name}/{item}")
-        for doc in ("README.md", "LANGUAGE.md", "SYNTAX.md", "VERIFICATION.md", "DESIGN.md", "PROJECT_CONTEXT.md"):
+        for doc in ("README.md", "LANGUAGE.md", "SYNTAX.md", "VERIFICATION.md", "DESIGN.md", "PROJECT_CONTEXT.md", "OFFLINE_VM.md"):
             text = (root / doc).read_text(encoding="utf8")
             prefix = f"https://github.com/dreamness-dnalm/RA3CoronaMapTS/blob/v{version}/"
             text = re.sub(r"\]\(((?:src|stdlib|tools|vendor)/[^)]+)\)", rf"]({prefix}\1)", text)

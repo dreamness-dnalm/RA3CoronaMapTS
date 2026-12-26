@@ -102,6 +102,12 @@ pub fn all(root: &Path, session: &CompilerSession) -> Result<(), Value> {
 }
 
 pub fn print_description(v: &Value) {
+    if let Some(description) = v["description"].as_str() {
+        println!("{description}");
+        for key in ["effects", "execution", "verification", "recipes"] {
+            println!("{key} {}", v[key]);
+        }
+    }
     println!("{}", v["name"].as_str().unwrap());
     if let Some(file) = v["file"].as_str() {
         println!("{} -> {}", file, v["luaPath"].as_str().unwrap());

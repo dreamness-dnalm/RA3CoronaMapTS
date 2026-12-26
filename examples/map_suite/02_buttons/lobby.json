@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "seed": 42,
+  "localPlayer": "Player_1",
+  "rules": {"startingMoney": 10000, "spawnStartingUnits": false},
+  "players": [
+    {"slot": 1, "type": "human", "faction": "Allied", "alliance": 1, "spawn": 1},
+    {"slot": 2, "type": "human", "faction": "Soviet", "alliance": 2, "spawn": 2}
+  ]
+}

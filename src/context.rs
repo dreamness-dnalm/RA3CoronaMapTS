@@ -166,6 +166,12 @@ pub struct CompilerSession {
     context: Option<ProjectContext>,
 }
 impl CompilerSession {
+    pub fn resource_facts(&self) -> Option<&Value> {
+        self.context.as_ref()?.resource_facts()
+    }
+    pub fn catalog(&self, kind: &str) -> Option<&Value> {
+        self.context.as_ref()?.catalog(kind)
+    }
     pub fn provenance(&self) -> Value {
         let Some(c) = &self.context else {
             return Value::Null;
@@ -259,6 +265,31 @@ impl Parser<'_> {
         name: &str,
         index: usize,
     ) -> R<()> {
+        if self.out.tracing
+            && e.ty != "nil"
+            && HOST.as_ref().is_ok_and(|host| host.contains_key(name))
+            && let Some(kind) = resources::map_kind(name, index, want, &e.ty)
+        {
+            // Conditional candidates are not a unique map target.
+            let mut row = self.at(pos, "", "");
+            row["kind"] = json!(kind);
+            row["value"] = json!(self.map_value((pos, self.i)));
+            self.out.map_refs.push(row);
+        }
+        if self.out.tracing
+            && e.ty != "nil"
+            && let Some(kind) = resources::reference_kind(name, index, want)
+        {
+            for (at, value) in self.resource_values((pos, self.i), 0) {
+                let mut row = self.at(at, "", "");
+                row["kind"] = json!(kind);
+                row["api"] = json!(name);
+                row["index"] = json!(index);
+                row["actualType"] = json!(e.ty);
+                row["value"] = json!(value);
+                self.out.resource_refs.push(row);
+            }
+        }
         let Some(ctx) = self.context else {
             return Ok(());
         };

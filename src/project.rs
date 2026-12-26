@@ -33,6 +33,9 @@ pub(super) fn compile_with(
                 .locations
                 .iter_mut()
                 .chain(&mut program.effects)
+                .chain(&mut program.resource_refs)
+                .chain(&mut program.map_refs)
+                .chain(&mut program.user_calls)
                 .chain(&mut program.runtime_checks)
             {
                 g.locate(row);
@@ -46,6 +49,17 @@ pub(super) fn compile_with(
                             | "luaLine"
                             | "effects"
                             | "api"
+                            | "execution"
+                            | "loop"
+                            | "depth"
+                            | "kind"
+                            | "value"
+                            | "index"
+                            | "actualType"
+                            | "caller"
+                            | "event"
+                            | "enable"
+                            | "handler"
                             | "call"
                             | "requiresCount"
                     )

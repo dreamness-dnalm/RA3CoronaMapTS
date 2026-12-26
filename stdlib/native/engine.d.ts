@@ -37,7 +37,7 @@ declare function ObjectGetBezierProjectileTargetId(projectile: SystemUnitTable):
 declare function ObjectGetBuildPagesNextIndices(unit_table: table): table;
 declare function ObjectGetContainedPassengers(unit_table: SystemUnitTable): [SystemUnitTable[]|nil,number];
 declare function ObjectGetContainerObject(unit_table: SystemUnitTable): SystemUnitTable|nil;
-declare function ObjectGetCurrentHealth(unit_table: SystemUnitTable): number;
+declare function ObjectGetCurrentHealth(unit: SystemUnitTable|number): number|nil;
 declare function ObjectGetGatheredOreAmount(unit_table: SystemUnitTable): number;
 declare function ObjectGetId(unit_table: SystemUnitTable): number|nil;
 declare function ObjectGetInitialHealth(unit_table: SystemUnitTable|number): number|nil;
@@ -238,7 +238,7 @@ declare function exObjectDeleteTextAtTopForPlayer(player_name: string, object_id
 declare function exObjectGetCurrentHealth(object_id: number): number;
 declare function exObjectGetCurrentLocomotorSpeed(object_id: number): number;
 declare function exObjectGetCurrentSecondaryDamage(object_id: number): number;
-declare function exObjectGetInstanceId(object_id: number): unknown;
+declare function exObjectGetInstanceId(object_id: number): number;
 declare function exObjectGetMaxHealth(object_id: number): number;
 declare function exObjectGetRallyPointPos(object_id: number): number[]|nil;
 declare function exObjectGetShroudClearingDistance(object_id: number): number;
@@ -250,7 +250,7 @@ declare function exObjectRegisterDieEvent(thing: ThingEnum): unknown;
 declare function exObjectSetCurrentLocomotorSpeed(object_id: number, speed_value: number): unknown;
 declare function exObjectSetFixedScale(object_id: number, scale: number): unknown;
 declare function exObjectSetGeometryMajorRadius(object_id: number, radius: number): unknown;
-declare function exObjectSetHealth(object_id: SystemUnitTable|number, health: number): unknown;
+declare function exObjectSetHealth(object_id: number, health: number): number;
 declare function exObjectSetRallyPointPos(object_id: number, x: number, y: number, z: number): unknown;
 declare function exObjectSetShroudClearingDistance(object_id: number, distance: number): unknown;
 declare function exObjectSetVisionRange(object_id: number, distance: number): unknown;

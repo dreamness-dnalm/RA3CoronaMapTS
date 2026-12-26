@@ -85,17 +85,9 @@ CustomTextModule.update_visibility unknown number boolean PlayerEnum|nil?
 DialogModule.get_auto_dialog_id number
 DialogModule.hide_choice_dialog unknown PlayerEnum|PlayerEnum[]|nil
 DialogModule.hide_long_text_dialog unknown PlayerEnum|PlayerEnum[]|nil
-DialogModule.register_dialog_click_listener unknown function|nil
 DialogModule.show_choice_dialog unknown number string string[] PlayerEnum|PlayerEnum[]|nil
 DialogModule.show_long_text_dialog unknown number string string[] PlayerEnum|PlayerEnum[]|nil
 EvaluateCondition boolean string ...
-EventHelper.register_hot_key unknown string string|nil function|nil
-EventHelper.register_mission_hotspot_event unknown string function|nil
-EventHelper.register_mouse_position_event unknown PlayerEnum boolean
-EventHelper.register_top_button_click_event unknown number function|nil
-EventHelper.register_unit_create_event unknown ThingEnum function|nil
-EventHelper.register_unit_die_event unknown ThingEnum function|nil
-EventHelper.register_unit_top_button_click_event unknown Unit function|nil
 EventSys._dispatch_one unknown table
 EventSys._snapshot_list table table|nil
 EventSys.emit unknown string any table|nil
@@ -104,6 +96,7 @@ EventSys.process_frame unknown
 EventSys.push_event unknown table|nil
 EventSys.subscribe number string function
 EventSys.take_over_engine_event unknown string|nil boolean
+EventSys.watch_mission_hotspot unknown string boolean
 EventSys.unsubscribe unknown number
 ExecuteAction unknown string ...
 FP.filter table table function
@@ -260,7 +253,7 @@ ObjectGetBezierProjectileTargetId number SystemUnitTable
 ObjectGetBuildPagesNextIndices table table
 ObjectGetContainedPassengers SystemUnitTable[]|nil,number SystemUnitTable
 ObjectGetContainerObject SystemUnitTable|nil SystemUnitTable
-ObjectGetCurrentHealth number SystemUnitTable
+ObjectGetCurrentHealth number|nil SystemUnitTable|number
 ObjectGetGatheredOreAmount number SystemUnitTable
 ObjectGetId number|nil SystemUnitTable
 ObjectGetInitialHealth number|nil SystemUnitTable|number
@@ -439,7 +432,6 @@ TextureModule.create_packed_texture_image number|nil string number number number
 ThreatLevelModule.get_threat_level number PlayerEnum
 ThreatLevelModule.set_threat_level unknown PlayerEnum number
 TopButtonModule.add_or_update_button unknown number string string PlayerEnum|PlayerEnum[]|nil?
-TopButtonModule.register_button_click_callback unknown function
 TopButtonModule.set_button_enabled unknown number boolean PlayerEnum|PlayerEnum[]|nil?
 TopButtonModule.set_button_highlight unknown number boolean PlayerEnum|PlayerEnum[]|nil?
 TopButtonModule.set_button_hp_bar_value unknown number number PlayerEnum|PlayerEnum[]|nil?
@@ -806,7 +798,7 @@ exObjectDeleteTextAtTopForPlayer unknown string number
 exObjectGetCurrentHealth number number
 exObjectGetCurrentLocomotorSpeed number number
 exObjectGetCurrentSecondaryDamage number number
-exObjectGetInstanceId unknown number
+exObjectGetInstanceId number number
 exObjectGetMaxHealth number number
 exObjectGetRallyPointPos number[]|nil number
 exObjectGetShroudClearingDistance number number
@@ -818,7 +810,7 @@ exObjectRegisterDieEvent unknown ThingEnum
 exObjectSetCurrentLocomotorSpeed unknown number number
 exObjectSetFixedScale unknown number number
 exObjectSetGeometryMajorRadius unknown number number
-exObjectSetHealth unknown SystemUnitTable|number number
+exObjectSetHealth number number number
 exObjectSetRallyPointPos unknown number number number number
 exObjectSetShroudClearingDistance unknown number number
 exObjectSetVisionRange unknown number number

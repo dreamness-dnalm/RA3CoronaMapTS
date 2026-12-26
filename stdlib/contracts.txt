@@ -68,9 +68,9 @@ AllegianceModule.get_player_relation AllegianceEnum|nil PlayerEnum PlayerEnum
 WinAndFailedHelper.kill_player unknown PlayerEnum KillPlayerMethodEnum|nil
 ObjectGetContainerObject SystemUnitTable|nil SystemUnitTable
 ObjectGetContainedPassengers SystemUnitTable[]|nil,number SystemUnitTable
-ObjectGetCurrentHealth number SystemUnitTable
+ObjectGetCurrentHealth number|nil SystemUnitTable|number
 ObjectGetInitialHealth number|nil SystemUnitTable|number
-exObjectSetHealth unknown SystemUnitTable|number number
+exObjectSetHealth number number number
 UnitHealthModule.get_health number|nil SystemUnitTable
 UnitHealthModule.get_max_health number|nil number
 Unit:get_health number|nil
@@ -131,12 +131,6 @@ EventSys.make_event table string any table|nil
 EventSys.push_event unknown table|nil
 EventSys._snapshot_list table table|nil
 EventSys._dispatch_one unknown table
-EventHelper.register_hot_key unknown string string|nil function|nil
-EventHelper.register_mission_hotspot_event unknown string function|nil
-EventHelper.register_top_button_click_event unknown number function|nil
-EventHelper.register_unit_create_event unknown ThingEnum function|nil
-EventHelper.register_unit_die_event unknown ThingEnum function|nil
-EventHelper.register_unit_top_button_click_event unknown Unit function|nil
 KeyboardModule.register_hot_key unknown string string|nil number
 KeyboardModule.register_hot_key_listener unknown function|nil
 ObjectPlayerScriptName PlayerEnum SystemUnitTable|string

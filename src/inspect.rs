@@ -1,6 +1,16 @@
 //! Offline queries over the same sources and signatures used by the compiler.
 use super::*;
 use std::{fs, path::Path};
+const DATA: (&str, &[&str]) = include!(concat!(env!("OUT_DIR"), "/catalog.rs"));
+pub static METADATA: LazyLock<Value> = LazyLock::new(|| {
+    serde_json::from_str(DATA.0.trim_start_matches('\u{feff}')).expect("metadata/api.json")
+});
+pub static RECIPES: LazyLock<Vec<Value>> = LazyLock::new(|| {
+    DATA.1
+        .iter()
+        .map(|s| serde_json::from_str(s.trim_start_matches('\u{feff}')).expect("recipes/*.json"))
+        .collect()
+});
 const PORTS: &[&str] = include!(concat!(env!("OUT_DIR"), "/ports.rs"));
 const SAFETY: &str = include_str!("../stdlib/safety.txt");
 const CONTRACTS: &str = include_str!("../stdlib/contracts.txt");
@@ -145,7 +155,15 @@ pub fn source(name: &str, lua: bool) -> R<String> {
 fn entries(filter: &str, exact: bool) -> Vec<Value> {
     let mut out = vec![];
     for (kind, rows) in [("function", API), ("enum", ENUMS), ("field", MEMBERS)] {
-        for row in rows.lines().filter(|s| s.contains(filter)) {
+        let query = filter.to_lowercase();
+        for row in rows.lines().filter(|s| {
+            s.contains(filter)
+                || !exact
+                    && (s.to_lowercase().contains(&query)
+                        || METADATA
+                            .get(s.split_whitespace().next().unwrap_or(""))
+                            .is_some_and(|v| v.to_string().to_lowercase().contains(&query)))
+        }) {
             let mut words = row.split_whitespace();
             let Some(name) = words.next() else { continue };
             let owner = name.split(['.', ':']).next().unwrap();
@@ -154,6 +172,9 @@ fn entries(filter: &str, exact: bool) -> Vec<Value> {
             }
             let mut v = json!({"kind":kind,"name":name});
             if kind == "function" {
+                if let Some(meta) = METADATA[name].as_object() {
+                    v.as_object_mut().unwrap().extend(meta.clone());
+                }
                 v["effects"] = effects(name);
                 v["returns"] = json!(words.next());
                 let params = words.collect::<Vec<_>>();
@@ -193,9 +214,21 @@ pub(super) fn effects(name: &str) -> Value {
                 })
                 .collect()
         });
-    INDEX
-        .get(name)
-        .map_or_else(|| json!(["unknown"]), |tags| json!(tags))
+    let mut tags = INDEX.get(name).cloned().unwrap_or_default();
+    for tag in METADATA[name]["effects"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+    {
+        if !tags.contains(&tag) {
+            tags.push(tag)
+        }
+    }
+    if tags.is_empty() {
+        tags.push("unknown")
+    }
+    json!(tags)
 }
 pub fn describe(name: &str) -> R<Value> {
     let items = entries(name, true);
@@ -204,6 +237,10 @@ pub fn describe(name: &str) -> R<Value> {
         .flat_map(|i| i["resourceParameters"].as_array().into_iter().flatten())
         .collect();
     let mut result = json!({"name":name,"items":items,"resourceParameters":resources});
+    if let Some(meta) = METADATA[name].as_object() {
+        result.as_object_mut().unwrap().extend(meta.clone());
+        result["effects"] = effects(name);
+    }
     if let Some(d) = DEFS.get(name) {
         result["file"] = json!(PORTS[d.file]);
         result["luaPath"] = json!(MIGRATIONS[d.file].0);

@@ -1,0 +1,25 @@
+{
+  "id": "area",
+  "title": "首次进入区域领奖",
+  "keywords": [
+    "区域",
+    "触发",
+    "占领"
+  ],
+  "apis": [
+    "AreaModule.is_unit_in_area",
+    "MoneyModule.add_player_money"
+  ],
+  "steps": [
+    "核对 guard 与 Goal 名称",
+    "首次命中后锁定奖励"
+  ],
+  "avoid": [
+    "把 nil 当作单位死亡"
+  ],
+  "verification": [
+    "停留或重入不重复发奖"
+  ],
+  "level": "basic",
+  "example": "examples/recipes/area.ts"
+}

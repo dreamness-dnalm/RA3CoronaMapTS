@@ -21,15 +21,18 @@ export namespace UnitHealthModule {
             LoggerModule.error("UnitHealthModule.set_health", "health should be an integer");
             return;
         }
-        exObjectSetHealth(unit_table, health);
+        const object_id = ObjectGetId(unit_table);
+        if (object_id !== nil) {
+            exObjectSetHealth(object_id, health);
+        }
     }
 
-    export function get_max_health(unit_table: number): number|nil {
-        if (type(unit_table) !== "number") {
-            LoggerModule.error("UnitHealthModule.get_max_health", "unit_table should be table");
+    export function get_max_health(object_id: number): number|nil {
+        if (type(object_id) !== "number") {
+            LoggerModule.error("UnitHealthModule.get_max_health", "object_id should be number");
             return nil;
         }
-        return ObjectGetInitialHealth(unit_table);
+        return exObjectGetMaxHealth(object_id);
     }
 
     export function set_max_health(unit_name: string, max_health: number): void {

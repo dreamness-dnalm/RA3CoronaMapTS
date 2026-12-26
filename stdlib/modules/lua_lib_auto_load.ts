@@ -101,7 +101,6 @@ if (getglobal("_meta") == nil) {
         "RamdomHelper.lua",
         "UnitHelper.lua",
         "UnitCreateHelper.lua",
-        "EventHelper.lua",
         "ChatLuaHelper.lua",
         "WinAndFailedHelper.lua",
         "TeamHelper.lua",

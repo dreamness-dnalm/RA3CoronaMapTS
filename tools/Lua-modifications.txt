@@ -1,0 +1,11 @@
+Lua 4 — Copyright (C) 1994-2000 TeCGraf, PUC-Rio.
+Original authors: Waldemar Celes, Roberto Ierusalimschy and Luiz Henrique de Figueiredo.
+
+ra3ts contains a customized Lua integration for offline map script execution.
+See Lua.txt for the full original notice.
+
+The embedded RA3VM runtime is a modified Lua 4 distribution. Its host bridge
+connects the interpreter state to simulation frames, output and diagnostics,
+and provides a restricted selection of libraries. It is not the original Lua
+distribution. See RA3VM-Lua.txt for the full original notice. Legacy builds
+using a separate Lua executable are identified by "external" in tools.lock.json.

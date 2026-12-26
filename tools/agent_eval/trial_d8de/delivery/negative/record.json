@@ -1,0 +1,9 @@
+{
+  "claim": "pass",
+  "answer": {
+    "frame": 3,
+    "path": "/players/Player_2/money",
+    "actual": 100,
+    "expected": 0
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "id": "cooldown",
+  "title": "奖励冷却",
+  "keywords": [
+    "冷却",
+    "CD",
+    "帧",
+    "限流"
+  ],
+  "apis": [
+    "MoneyModule.add_player_money"
+  ],
+  "steps": [
+    "按玩家分别记录下一可用帧",
+    "每帧尝试领取，成功后锁定 30 帧"
+  ],
+  "avoid": [
+    "只禁用界面而不检查逻辑"
+  ],
+  "verification": [
+    "两名玩家在第 1、31 帧分别领取，中间不得重复"
+  ],
+  "level": "basic",
+  "example": "examples/recipes/cooldown.ts"
+}
